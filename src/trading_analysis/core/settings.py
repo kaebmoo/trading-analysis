@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     rights_grants_file: Path = Field(
         Path(".private/rights/grants.json"), description="Project-relative private grants path"
     )
+    rights_audit_enabled: bool = Field(
+        True, description="Enable the project-local rights audit log"
+    )
 
     def __init__(self, **values: object) -> None:
         """Validate explicit values without invoking the default settings sources."""

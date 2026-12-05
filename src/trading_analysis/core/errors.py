@@ -29,3 +29,12 @@ class UnavailableError(TradingAnalysisError):
 
     code: ClassVar[str] = "UNAVAILABLE"
     exit_code: ClassVar[int] = 4
+
+
+class AuditUnavailableError(UnavailableError):
+    """A required rights decision could not be recorded."""
+
+    code: ClassVar[str] = "AUDIT_UNAVAILABLE"
+
+    def __init__(self, message: str = "rights audit log unavailable") -> None:
+        super().__init__(message)

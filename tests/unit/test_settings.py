@@ -25,6 +25,7 @@ def test_tc_004c_offline_defaults(env_file: Path | None) -> None:
     assert settings.csv_max_rows == 100000
     assert settings.rights_audit_log == Path(".private/audit/rights.jsonl")
     assert settings.rights_grants_file == Path(".private/rights/grants.json")
+    assert settings.rights_audit_enabled is True
 
 
 def _has_example_token(lines: list[str]) -> bool:
@@ -38,11 +39,9 @@ def _has_example_token(lines: list[str]) -> bool:
 def test_tc_004c_example_contains_only_documented_defaults() -> None:
     contents = EXAMPLE.read_text(encoding="utf-8")
     lines = [line for line in contents.splitlines() if line.strip()]
-    *lines, grants_assignment = lines
     comments, assignments = lines[::2], lines[1::2]
-    assert len(comments) == len(assignments) == 7
+    assert len(comments) == len(assignments) == 9
     assert all(line.startswith("# ") for line in comments)
-    assignments.append(grants_assignment)
     assert assignments == [
         "TRADING_ANALYSIS_DATABASE_URL=sqlite:///trading_analysis.db",
         "TRADING_ANALYSIS_CSV_IMPORT_ENABLED=true",
@@ -52,6 +51,7 @@ def test_tc_004c_example_contains_only_documented_defaults() -> None:
         "TRADING_ANALYSIS_CSV_MAX_ROWS=100000",
         "TRADING_ANALYSIS_RIGHTS_AUDIT_LOG=.private/audit/rights.jsonl",
         "TRADING_ANALYSIS_RIGHTS_GRANTS_FILE=.private/rights/grants.json",
+        "TRADING_ANALYSIS_RIGHTS_AUDIT_ENABLED=true",
     ]
     assert not _has_example_token(assignments)
 
@@ -192,3 +192,12 @@ def test_tc_004c_settings_are_frozen() -> None:
     settings = load_settings({})
     with pytest.raises(ValidationError, match="frozen_instance"):
         settings.csv_import_enabled = False
+
+
+def test_tc_004c_rights_audit_accepts_false() -> None:
+    assert load_settings({PREFIX + "RIGHTS_AUDIT_ENABLED": "false"}).rights_audit_enabled is False
+
+
+def test_tc_004c_rights_audit_rejects_maybe() -> None:
+    with pytest.raises(ConfigurationError, match="rights_audit_enabled"):
+        load_settings({PREFIX + "RIGHTS_AUDIT_ENABLED": "maybe"})

@@ -101,11 +101,13 @@ IMPORT_GRANT = matching_grant(Op.IMPORT, Dest.LOCAL_DATABASE)
 
 @pytest.mark.parametrize("grants", [[], [IMPORT_GRANT]], ids=["deny", "allow"])
 def test_tc_011a_required_sink_failure_blocks_access(grants: list[Grant]) -> None:
+    from trading_analysis.core.errors import AuditUnavailableError
+
     error = RuntimeError("injected sink failure")
     sinks = FakeSinks(error)
-    with pytest.raises(RuntimeError) as failure:
+    with pytest.raises(AuditUnavailableError) as failure:
         service(FakeGrantSource(grants), sinks).run(IMPORT, sinks.protect)
-    assert failure.value is error
+    assert (failure.value.code, failure.value.exit_code) == ("AUDIT_UNAVAILABLE", 4)
     assert sinks.order == ["append"]
 
 

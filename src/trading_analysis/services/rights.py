@@ -13,7 +13,11 @@ from typing import Protocol
 from uuid import uuid4
 
 from trading_analysis.core.clock import Clock
-from trading_analysis.core.errors import ConfigurationError, UnauthorizedError
+from trading_analysis.core.errors import (
+    AuditUnavailableError,
+    ConfigurationError,
+    UnauthorizedError,
+)
 from trading_analysis.domain.rights import (
     DestinationClass,
     Grant,
@@ -59,31 +63,56 @@ class RightsService:
         self._new_correlation_id = new_correlation_id
 
     def authorize(self, request: RightsRequest) -> Authorization:
-        grants = self._grants.current_grants()
-        now = self._clock()
-        decision = decide(request, grants, now)
+        decision, now = self._evaluate(request)
         correlation_id = self._new_correlation_id()
         if decision.record_required:
-            self._sink.append(
-                RightsEvent(
-                    occurred_at=now,
-                    correlation_id=correlation_id,
-                    actor=request.actor,
-                    series_id=request.series_id,
-                    operation=request.operation,
-                    destination=request.destination,
-                    grant_version=decision.grant_version,
-                    outcome=decision.outcome,
-                    reason=decision.reason,
-                )
-            )
+            self._record(request, decision, now, correlation_id)
         if decision.outcome is Outcome.DENY:
             raise UnauthorizedError(decision.reason.value)
         return Authorization(request, decision, correlation_id)
 
+    def recheck(self, authorization: Authorization) -> None:
+        """Reevaluate current rights immediately before publishing unpublished work."""
+        request = authorization.request
+        decision, now = self._evaluate(request)
+        original = authorization.decision
+        if decision.outcome is Outcome.DENY or (
+            decision.record_required
+            and (not original.record_required or decision.grant_version != original.grant_version)
+        ):
+            self._record(request, decision, now, authorization.correlation_id)
+        if decision.outcome is Outcome.DENY:
+            raise UnauthorizedError(decision.reason.value)
+
     def run[T](self, request: RightsRequest, action: Callable[[], T]) -> T:
         self.authorize(request)
         return action()
+
+    def _evaluate(self, request: RightsRequest) -> tuple[RightsDecision, datetime]:
+        grants = self._grants.current_grants()
+        now = self._clock()
+        return decide(request, grants, now), now
+
+    def _record(
+        self, request: RightsRequest, decision: RightsDecision, now: datetime, correlation_id: str
+    ) -> None:
+        event = RightsEvent(
+            occurred_at=now,
+            correlation_id=correlation_id,
+            actor=request.actor,
+            series_id=request.series_id,
+            operation=request.operation,
+            destination=request.destination,
+            grant_version=decision.grant_version,
+            outcome=decision.outcome,
+            reason=decision.reason,
+        )
+        try:
+            self._sink.append(event)
+        except AuditUnavailableError:
+            raise
+        except Exception:
+            raise AuditUnavailableError() from None
 
 
 def _parse_grant(entry: object) -> Grant:

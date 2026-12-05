@@ -158,3 +158,10 @@ Use `P1-Dnn` for each entry. Record date, context, choice, reason, affected IDs,
 - SQLite has no database roles and the approved local profile uses one owner role. Review role separation at deployment review before P05. Governed purge after rights expiry requires an explicit, separately authorized migration or procedure.
 - Affected IDs are P01-T02.2, TC-006b, TC-008b to TC-008d, P0-DATA-003 and NFR-PIT-001. Compatibility tests include `test_tc_006b_market_sealed_rows`, `test_tc_006b_market_marker_once`, `test_tc_006b_market_trigger_catalog_and_truncate`, `test_tc_006b_aborted_market_upgrade` and `test_tc_006a_market_seal_downgrade`.
 - Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D08 · CSV parser boundary · 2026-12-06.** Accept bytes and an explicit versioned profile. Enforce byte and record limits before parsing values, and hash the original bytes including any UTF-8 BOM. Strict single-line CSV records preserve physical line numbers. Match trimmed headers case-sensitively and reject ambiguous aliases. Fatal file errors return no rows. Each bad record yields one rejection for its first invalid field, with a fixed safe detail.
+
+- Sort source rows by date and physical line. Leave sign, price order, duplicates, sessions and finality to later slices. The synthetic daily profile uses month/day/year with explicit decimal and grouping separators. A real source profile requires D02/D03 admission.
+- The local reader rejects traversal, final symlinks and unreadable or nonregular files. It checks the opened file size before reading, caps the read at the byte limit plus one and sanitizes the basename. Classify a UTF-16 BOM as an encoding error and other inputs containing NUL as unsupported.
+- Affected IDs are P01-T02.3, TC-007a, TC-007b and NFR-SEC-001. Compatibility tests include `test_tc_007a_descending_export`, `test_tc_007a_row_issue`, `test_tc_007b_file_errors`, `test_tc_007b_row_limit` and `test_tc_007b_read_cap`.
+- Independent reviewer to confirm at the Phase 1 gate.

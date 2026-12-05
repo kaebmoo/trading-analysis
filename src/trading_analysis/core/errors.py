@@ -17,6 +17,13 @@ class ConfigurationError(TradingAnalysisError):
     exit_code: ClassVar[int] = 2
 
 
+class InvalidInputError(TradingAnalysisError):
+    """Reject invalid input with a diagnostic that omits input values."""
+
+    code: ClassVar[str] = "INVALID_INPUT"
+    exit_code: ClassVar[int] = 2
+
+
 class UnauthorizedError(TradingAnalysisError):
     """Reject an operation with a stable rights reason code."""
 

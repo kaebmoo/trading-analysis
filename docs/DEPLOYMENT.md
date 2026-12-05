@@ -6,7 +6,7 @@ Proposed V1 operating procedures. [Observability](OBSERVABILITY.md) defines chec
 
 ## Environments
 
-Phase 1 targets a clean Python 3.12 environment under D15. Resolve and lock dependencies as their consumers arrive. Start with SQLAlchemy 2, Alembic, Pydantic/Settings and the CI tools. Introduce HTTPX for the provider transport. Add pandas, NumPy, SciPy and presentation libraries when a task uses them. TA-Lib remains optional. Use pyproject.toml, reviewed lock, Makefile and versioned configs. Confirm licensing before adding LICENSE. Record fresh install tests on ARM and deployment target.
+Under the D15 amendment, Phase 1 pins CPython 3.13.9 locally. Code targets Python 3.12 with Ruff `py312`, mypy `3.12` and `requires-python = ">=3.12,<3.14"`. The Python 3.12 trial runs in remote CI and remains NOT VERIFIED until a remote run exists. Resolve and lock dependencies as their consumers arrive. Start with SQLAlchemy 2, Alembic, Pydantic/Settings and the CI tools. Introduce HTTPX for the provider transport. Add pandas, NumPy, SciPy and presentation libraries when a task uses them. TA-Lib remains optional. Use pyproject.toml, reviewed lock, Makefile and versioned configs. Confirm licensing before adding LICENSE. Record fresh install tests on ARM and deployment target.
 
 Local path without Docker or keys: create environment, migrate isolated SQLite with foreign keys, preview and import CSV, inspect quality, run analysis in approved mode, compare and render reports. Local jobs can run inline through the same work service. Start API and dashboard on loopback only when needed. Document actual commands and troubleshooting as delivered.
 

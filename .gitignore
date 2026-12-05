@@ -3,6 +3,12 @@
 /docs/DATA_QUALITY_REPORT.md
 /docs/reviews/V1_PHASE_0_REVIEW_REPORT.md
 
+# Only samples under data are eligible for version control.
+/data/*
+!/data/samples/
+/reports/
+/.private/
+
 # Local secrets. Keep the root placeholder template available.
 .env
 .env.*
@@ -15,3 +21,15 @@
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+
+# Python environments, caches and build outputs
+/.venv/
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+/build/
+/dist/
+*.egg-info/
+.DS_Store

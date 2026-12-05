@@ -179,7 +179,7 @@ Status values: OPEN, RESOLVED, VERIFIED, ACCEPTED_RISK, DEFERRED. Only the owner
 | P0-TEST-002 | LOW | Some acceptance results not measurable | Start of each phase | OPEN |
 | P0-REQ-004 | LOW | Minor inconsistencies | P01-T01 | OPEN |
 | P0-REQ-005 | LOW | Full first-review report is local-only, finding details and fixtures unversioned (R2) | Before another checkout or agent relies on it | VERIFIED (R3) |
-| P0-SEC-002 | LOW | Ignore rules cover three named paths only (R2) | P01-T01 | OPEN |
+| P0-SEC-002 | LOW | Ignore rules cover three named paths only (R2) | P01-T01 | RESOLVED |
 | P0-DATA-004 | INFORMATIONAL | No rights-cleared real data source for V1 | G1 | OPEN |
 | P0-ROADMAP-001 | INFORMATIONAL | Extension points adequate, roadmap items beyond PLAN | Release planning | OPEN |
 | P0-QUANT-009 | INFORMATIONAL | Documented fixtures and data figures reproduced | — | VERIFIED |
@@ -240,7 +240,7 @@ Reviewer note, R2: the classification above is correct and the hash matches. The
   - Reviewer note, R6: the owner's rights logging amendment changes TC-011c and adds five case groups. A permitted read in the private local session needs no log entry. Denials, writes and exports still do. Verified as consistent in R6.
 - [ ] P0-REQ-004 — Choose and record the interpreter. Do not add unused dependencies.
   - Reviewer note, R5: the checks are specified in TC-004a and TC-004b. P0-REQ-004 and P0-SEC-002 close when P01-T01.1 and P01-T01.2 deliver.
-- [ ] P0-SEC-002 — In P01-T01 ignore `data/` with an allowlist for `data/samples/`, ignore `reports/`, designate one ignored folder for documents quoting source values, add Python and operating-system artefacts. Check the paths with `git check-ignore`.
+- [x] P0-SEC-002 — Added root data, reports and private-directory rules, the samples exception, and Python, build and OS artefact rules. TC-004b includes `test_tc_004b_private_paths_ignored`. In the bootstrap environment, `PYTHONPATH=src python -m pytest -q -p no:cacheprovider -k tc_004b` exited 0 with 47 passed and 0 skipped. Independent verification is pending.
 
 ### Before actual-file ingestion
 

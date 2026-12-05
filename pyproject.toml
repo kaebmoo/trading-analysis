@@ -6,7 +6,15 @@ build-backend = "hatchling.build"
 name = "trading-analysis"
 version = "0.1.0"
 requires-python = ">=3.12,<3.14"
-dependencies = ["pydantic==2.14.4", "pydantic-settings==2.16.4"]
+dependencies = [
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "sqlalchemy==2.1.10",
+    "alembic==1.20.1",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]==3.3.9"]
 
 [dependency-groups]
 dev = [

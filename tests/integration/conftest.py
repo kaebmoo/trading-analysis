@@ -13,6 +13,7 @@ from sqlalchemy.exc import ArgumentError
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 from trading_analysis.core.errors import ConfigurationError
+from trading_analysis.database import schema
 from trading_analysis.database.engine import create_engine_for_url
 from trading_analysis.database.migrations import upgrade
 from trading_analysis.database.schema import instruments, series, session_profiles
@@ -130,3 +131,87 @@ def row_count(engine: sa.Engine, table: sa.Table) -> int:
     """Read a committed row count in a fresh transaction."""
     with engine.connect() as conn:
         return int(conn.execute(sa.select(sa.func.count()).select_from(table)).scalar_one())
+
+
+@pytest.fixture
+def market_rows(
+    registry_rows: dict[sa.Table, dict[str, object]],
+) -> dict[sa.Table, dict[str, object]]:
+    """Build an unpublished synthetic receipt, issue, bar and first revision."""
+    from decimal import Decimal
+
+    receipt_id, bar_id = uuid4(), uuid4()
+    end = datetime(2000, 1, 2, tzinfo=UTC)
+    return {
+        schema.data_imports: {
+            "id": receipt_id,
+            "series_id": registry_rows[series]["id"],
+            "generation": 1,
+            "request_digest": "a" * 64,
+            "checksum": "b" * 64,
+            "source_name": "synthetic",
+            "parser_version": "1",
+            "authority": {"version": 1, "kind": "synthetic"},
+            "evidence": {"version": 1},
+            "imported_at": end,
+            "available_at": None,
+            "original": 1,
+            "valid": 1,
+            "inserted": 1,
+            **dict.fromkeys(("rejected", "duplicates", "updated", "unchanged"), 0),
+            "first_end": end,
+            "last_end": end,
+            "row_map": {"version": 1},
+            "status": "ACCEPTED",
+        },
+        schema.data_quality_issues: {
+            "id": uuid4(),
+            "import_id": receipt_id,
+            "location": "2",
+            "field": "ROW",
+            "rule": "SYNTH-INFO",
+            "severity": "INFO",
+            "disposition": "ACCEPT",
+            "detail": "Synthetic issue",
+        },
+        schema.market_data: {
+            "id": bar_id,
+            "series_id": registry_rows[series]["id"],
+            "timeframe": "1D",
+            "timestamp": end,
+            "session_date": end.date(),
+            "session_start": datetime(2000, 1, 1, tzinfo=UTC),
+        },
+        schema.market_data_revisions: {
+            "id": uuid4(),
+            "bar_id": bar_id,
+            "revision_no": 1,
+            "previous_id": None,
+            "import_id": receipt_id,
+            "row_number": 1,
+            **dict.fromkeys(("open", "high", "low", "close"), Decimal("1")),
+            "volume": Decimal("2"),
+            "is_final": False,
+            "withdrawn": False,
+            "validation": "ACCEPTED",
+            "evidence_kind": "PARTIAL",
+            "vintage": None,
+            "published_at": None,
+            "content_hash": "c" * 64,
+        },
+    }
+
+
+def next_market_revision(
+    engine: sa.Engine, rows: dict[sa.Table, dict[str, object]], number: int = 2
+) -> dict[str, object]:
+    """Insert the next synthetic receipt and return the corresponding revision values."""
+    receipt = rows[schema.data_imports] | dict(
+        id=uuid4(), generation=number, request_digest=str(number) * 64, inserted=0, updated=1
+    )
+    with engine.begin() as conn:
+        conn.execute(schema.data_imports.insert(), receipt)
+    first = rows[schema.market_data_revisions]
+    return first | dict(
+        id=uuid4(), revision_no=number, previous_id=first["id"], import_id=receipt["id"]
+    )

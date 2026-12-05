@@ -5,6 +5,62 @@ from alembic import op
 revision = "0002"
 down_revision = "0001"
 
+_SEALED_TABLES = ("data_imports", "data_quality_issues", "market_data", "market_data_revisions")
+
+
+def _create_seal_triggers(sqlite: bool) -> None:
+    receipt_fields = (
+        "id series_id generation request_digest checksum source_name parser_version authority "
+        "evidence imported_at original valid rejected duplicates inserted updated unchanged "
+        "first_end last_end row_map status"
+    )
+    equality = "IS" if sqlite else "IS NOT DISTINCT FROM"
+    marker = " AND ".join(
+        ["OLD.available_at IS NULL", "NEW.available_at IS NOT NULL"]
+        + [f"OLD.{name} {equality} NEW.{name}" for name in receipt_fields.split()]
+    )
+    if not sqlite:
+        op.execute("""
+            CREATE FUNCTION fn_reject_sealed_change() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN
+                RAISE EXCEPTION 'sealed row' USING ERRCODE = 'restrict_violation';
+                RETURN NULL;
+            END;
+            $$
+        """)
+        op.execute(f"""
+            CREATE FUNCTION fn_data_imports_marker_only() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN
+                IF {marker} THEN
+                    RETURN NEW;
+                END IF;
+                RAISE EXCEPTION 'sealed row' USING ERRCODE = 'restrict_violation';
+                RETURN NULL;
+            END;
+            $$
+        """)
+
+    for table in _SEALED_TABLES:
+        for event in ("update", "delete") if sqlite else ("update", "delete", "truncate"):
+            name = f"tr_{table}_no_{event}"
+            marker_only = (table, event) == ("data_imports", "update")
+            if sqlite:
+                when = f"WHEN NOT ({marker})" if marker_only else ""
+                op.execute(f"""
+                    CREATE TRIGGER {name} BEFORE {event} ON {table}
+                    FOR EACH ROW {when}
+                    BEGIN SELECT RAISE(ABORT, 'sealed row'); END
+                """)
+            else:
+                function = (
+                    "fn_data_imports_marker_only" if marker_only else "fn_reject_sealed_change"
+                )
+                level = "STATEMENT" if event == "truncate" else "ROW"
+                op.execute(f"""
+                    CREATE TRIGGER {name} BEFORE {event} ON {table}
+                    FOR EACH {level} EXECUTE FUNCTION {function}()
+                """)
+
 
 def _labels(table: str, names: str, *, nullable: bool = False) -> str:
     required = "" if nullable else " NOT NULL"
@@ -215,15 +271,27 @@ def upgrade() -> None:
     """)
     op.create_index("ix_market_data_revisions_previous_id", revisions, ["previous_id"])
     op.create_index("ix_market_data_revisions_import_id", revisions, ["import_id"])
+    _create_seal_triggers(sqlite)
 
 
 def downgrade() -> None:
     """Drop market input indexes and tables in reverse dependency order."""
+    sqlite = op.get_bind().dialect.name == "sqlite"
+    for table in _SEALED_TABLES:
+        for event in ("update", "delete") if sqlite else ("update", "delete", "truncate"):
+            name = f"tr_{table}_no_{event}"
+            op.execute(f"DROP TRIGGER {name}" if sqlite else f"DROP TRIGGER {name} ON {table}")
     op.drop_index("ix_market_data_revisions_import_id", table_name="market_data_revisions")
     op.drop_index("ix_market_data_revisions_previous_id", table_name="market_data_revisions")
+    if sqlite:
+        # DROP TABLE implicitly deletes rows, including SQLite's self-referenced predecessors.
+        op.execute("PRAGMA defer_foreign_keys = ON")
     op.drop_table("market_data_revisions")
     op.drop_table("market_data")
     op.drop_table("data_quality_issues")
     op.drop_index("ix_data_imports_series_id_checksum", table_name="data_imports")
     op.drop_index("ix_data_imports_series_id_available_at_generation", table_name="data_imports")
     op.drop_table("data_imports")
+    if not sqlite:
+        op.execute("DROP FUNCTION fn_data_imports_marker_only()")
+        op.execute("DROP FUNCTION fn_reject_sealed_change()")

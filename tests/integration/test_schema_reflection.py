@@ -196,3 +196,25 @@ def test_tc_006a_postgres_url_guard(endpoint: str) -> None:
     """Reject prohibited targets without constructing a database engine."""
     with pytest.raises(ConfigurationError, match="PostgreSQL test URL"):
         checked_postgres_url(f"postgresql+psycopg://{endpoint}/postgres")
+
+
+def test_tc_006a_market_seal_downgrade(
+    migrated_url: str,
+    registry_rows: dict[sa.Table, dict[str, object]],
+    market_rows: dict[sa.Table, dict[str, object]],
+) -> None:
+    from tests.integration.conftest import next_market_revision
+    from tests.integration.test_migration_rollback import seal_objects
+    from trading_analysis.database.schema import market_data_revisions
+
+    engine = create_engine_for_url(migrated_url)
+    try:
+        insert_registry(engine, registry_rows | market_rows)
+        revision = next_market_revision(engine, market_rows)
+        with engine.begin() as conn:
+            conn.execute(market_data_revisions.insert(), revision)
+        downgrade(migrated_url, "0001")
+        assert current_revision(migrated_url) == "0001"
+        assert seal_objects(engine) == (set(), set())
+    finally:
+        engine.dispose()

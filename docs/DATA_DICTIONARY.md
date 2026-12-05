@@ -216,6 +216,8 @@ Set values explicitly. Test domains through the shared validators and portable d
 
 **Revision states (N9).** An accepted partial is nonfinal and unwithdrawn, with `ACCEPTED` validation, `PARTIAL` evidence, and all four prices present. An accepted final is final and unwithdrawn, with `ACCEPTED` validation, `EXPORT`, `LATER_ROW` or `PROVIDER` evidence, and all four prices present. Volume is optional for both. A withdrawal is nonfinal and withdrawn, with `WITHDRAWN` validation, `WITHDRAWAL` evidence, null OHLCV and a required predecessor. Administrative corrections use the finality evidence they carry. Use `PARTIAL` when reopening a bar or without finality evidence, `EXPORT` for a trusted capture attestation and `PROVIDER` for an explicit provider flag. `LATER_ROW` requires a source row, so a correction with null `row_number` cannot use it. The receipt's `authority` object identifies the correction.
 
+**Sealed rows (Phase 1).** Triggers reject every UPDATE and DELETE on `data_quality_issues`, `market_data` and `market_data_revisions`. They reject every DELETE on `data_imports` and allow one update per receipt to set its `available_at` visibility marker from NULL to a value, with all other columns equal under null-safe comparison. PostgreSQL also rejects TRUNCATE on all four tables. The triggers leave inserts unrestricted.
+
 ### Publication and integrity checks
 
 1. Require current grants and the validated profile before accepting inputs. Source approval is independent of synthetic fixture approval. Profile and series definitions are immutable. Exclude mutable enabled/generation state from identity hashes. Recheck current permissions even for historical reads and exact retries.

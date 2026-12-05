@@ -150,3 +150,11 @@ Use `P1-Dnn` for each entry. Record date, context, choice, reason, affected IDs,
 - Domain CHECKs cover label and text lengths, digest form, positive-version receipt objects, and integer storage for SQLite counts and instants and 0/1 SQLite flags. Decimal columns are never compared in SQL for market inputs. Price order, same-series bar and receipt pairs, and contiguous predecessor links are transactional checks of the writer in slices 14 to 17. Slice 26 adds append-only triggers and constraint probes.
 - Affected IDs are P01-T02.2, TC-006a, TC-006b, P0-DATA-003 and N9. Compatibility tests are `test_tc_006a_registry_migration`, `test_tc_006a_market_input_fresh`, `test_tc_006a_market_input_upgrade`, `test_tc_006a_market_input_metadata` and `test_tc_006a_market_input_downgrade`.
 - Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D07 · Append-only enforcement in the database · 2026-12-06.** Unreleased revision `0002` creates the four market input tables and seals them in the same migration.
+
+- Triggers reject UPDATE and DELETE on `data_quality_issues`, `market_data` and `market_data_revisions`. On `data_imports` they reject DELETE and allow a single UPDATE from NULL to a non-NULL `available_at` when every other column is unchanged under null-safe equality. Inserts remain unrestricted by the triggers. PostgreSQL also rejects TRUNCATE on all four tables.
+- SQLite aborts the statement with `sealed row`. PostgreSQL raises `sealed row` with SQLSTATE `23001` (`restrict_violation`). Downgrade removes the triggers and PostgreSQL functions. SQLite defers foreign-key checks within that downgrade transaction so the self-referencing revision table can be dropped with rows present.
+- SQLite has no database roles and the approved local profile uses one owner role. Review role separation at deployment review before P05. Governed purge after rights expiry requires an explicit, separately authorized migration or procedure.
+- Affected IDs are P01-T02.2, TC-006b, TC-008b to TC-008d, P0-DATA-003 and NFR-PIT-001. Compatibility tests include `test_tc_006b_market_sealed_rows`, `test_tc_006b_market_marker_once`, `test_tc_006b_market_trigger_catalog_and_truncate`, `test_tc_006b_aborted_market_upgrade` and `test_tc_006a_market_seal_downgrade`.
+- Independent reviewer to confirm at the Phase 1 gate.

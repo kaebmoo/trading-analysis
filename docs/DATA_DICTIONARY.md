@@ -116,6 +116,8 @@ Set values explicitly. Test domains through the shared validators and portable d
 | available_at | Instant | – | First local use permitted |
 | profile_hash | Digest | – | Hash of versioned semantic fields |
 
+**Profile identity and rules (N9).** `profile_hash` hashes the canonical envelope with `kind` set to `session-profile` and `version` set to 1. Its semantic fields are `name`, `profile_version` (the edition label), `zone`, `tzdata_version`, `rules`, `grace_seconds` and `verification`. The hash excludes `id` because it is an opaque row identifier and `available_at` because it records when this installation knew about the profile. Rules schema version 1 uses `version`, `weekdays`, `open`, `close`, `close_day_offset`, `coverage` (`start`, `end`), `exceptions` (date keys with `closed`, or overrides using `open`, `close`, `close_day_offset`, `open_utc_offset`, `close_utc_offset`), `week_start` and `finality` (`trusted_evidence`, `refresh_guarantee`).
+
 #### series
 
 | Column | Type | Key | Meaning |

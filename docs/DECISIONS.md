@@ -114,3 +114,9 @@ Use `P1-Dnn` for each entry. Record date, context, choice, reason, affected IDs,
 - Affected IDs include P01-T01.6, TC-005a and P0-DATA-003. P0-DATA-003 stays OPEN pending P01-T02.2.
 - Compatibility tests are `test_tc_005a_definition_hash_envelope_and_exclusions`, `test_tc_005a_hash_changes_for_each_semantic_field` and `test_tc_005a_duplicate_registration_writes_nothing`.
 - Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D02 · Session profile identity and rules · 2026-12-06.** N9 part (a) requires stable inputs for `profile_hash`. Adopt the seven semantic fields and version 1 rules schema recorded in the data dictionary. Equivalent editions hash equally across installations. Resolve timezones exclusively from the pinned `tzdata` package and check its IANA version against the stored profile. Nonexistent and ambiguous boundaries require an explicit offset from the pinned rules for that boundary. These choices make both the identity and UTC schedule reproducible across hosts. [Profile identity and rules (N9)](DATA_DICTIONARY.md#session_profiles)
+
+- Affected IDs include P01-T01.7, TC-005b and P0-DATA-003. P0-DATA-003 stays OPEN pending P01-T02.2. N10 remains with D03 at source admission.
+- Compatibility tests are `test_tc_005b_hash_envelope_and_exclusions`, `test_tc_005b_hash_changes_for_each_field`, `test_tc_005b_boundary_offsets`, `test_tc_005b_tzdata_mismatch` and `test_tc_005b_registration_and_resolution`.
+- Independent reviewer to confirm at the Phase 1 gate.

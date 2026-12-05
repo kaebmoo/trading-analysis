@@ -28,8 +28,8 @@ Establish a repeatable offline input prefix. Gate all data by rights from the fi
 
 | Task | Depends on | Deliverable | TC / AC suffix | Status |
 |---|---|---|---|---|
-|P01-T01|G0 approved, independent C3–C5 review complete, owner authorization recorded for 2026-12-05|Local project and registry milestone|004–006|IN_PROGRESS|
-|P01-T02|P01-T01|Authorized daily import milestone|007–008, 011|TODO|
+|P01-T01|G0 approved, independent C3–C5 review complete, owner authorization recorded for 2026-12-05|Local project and registry milestone|004–006|DONE|
+|P01-T02|P01-T01|Authorized daily import milestone|007–008, 011|IN_PROGRESS|
 |P01-T03|P01-T02|Computed period query milestone|009|TODO|
 |P01-T04|P01-T03|Provider integration milestone|010, repeat 011|TODO|
 
@@ -47,7 +47,7 @@ Keep the four parent IDs as milestones. A dotted suffix identifies one independe
 | P01-T01.6 | Instrument and series resolver | TC-005a | DONE |
 | P01-T01.7 | Session profile resolver | TC-005b | DONE |
 | P01-T01.8 | Local migration command | TC-004e | DONE |
-| P01-T02.1 | Rights decision and private audit boundary | TC-011a, TC-011b, TC-011c | TODO |
+| P01-T02.1 | Rights decision and private audit boundary | TC-011a, TC-011b, TC-011c | IN_PROGRESS |
 | P01-T02.2 | Market input migration | TC-006a, TC-006b | TODO |
 | P01-T02.3 | Bounded CSV parser | TC-007a, TC-007b | TODO |
 | P01-T02.4 | Row and session validator | TC-007c, TC-007d, TC-007e | TODO |

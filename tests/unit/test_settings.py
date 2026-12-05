@@ -24,6 +24,7 @@ def test_tc_004c_offline_defaults(env_file: Path | None) -> None:
     assert settings.csv_max_bytes == 10485760
     assert settings.csv_max_rows == 100000
     assert settings.rights_audit_log == Path(".private/audit/rights.jsonl")
+    assert settings.rights_grants_file == Path(".private/rights/grants.json")
 
 
 def _has_example_token(lines: list[str]) -> bool:
@@ -37,9 +38,11 @@ def _has_example_token(lines: list[str]) -> bool:
 def test_tc_004c_example_contains_only_documented_defaults() -> None:
     contents = EXAMPLE.read_text(encoding="utf-8")
     lines = [line for line in contents.splitlines() if line.strip()]
+    *lines, grants_assignment = lines
     comments, assignments = lines[::2], lines[1::2]
     assert len(comments) == len(assignments) == 7
     assert all(line.startswith("# ") for line in comments)
+    assignments.append(grants_assignment)
     assert assignments == [
         "TRADING_ANALYSIS_DATABASE_URL=sqlite:///trading_analysis.db",
         "TRADING_ANALYSIS_CSV_IMPORT_ENABLED=true",
@@ -48,6 +51,7 @@ def test_tc_004c_example_contains_only_documented_defaults() -> None:
         "TRADING_ANALYSIS_CSV_MAX_BYTES=10485760",
         "TRADING_ANALYSIS_CSV_MAX_ROWS=100000",
         "TRADING_ANALYSIS_RIGHTS_AUDIT_LOG=.private/audit/rights.jsonl",
+        "TRADING_ANALYSIS_RIGHTS_GRANTS_FILE=.private/rights/grants.json",
     ]
     assert not _has_example_token(assignments)
 
@@ -113,6 +117,10 @@ def test_tc_004c_loads_only_explicit_sources(
         ("RIGHTS_AUDIT_LOG", ".private/audit/inside/../rights.jsonl"),
         ("RIGHTS_AUDIT_LOG", ".private/audit-other/rights.jsonl"),
         ("RIGHTS_AUDIT_LOG", ".private/audit"),
+        ("RIGHTS_GRANTS_FILE", "/tmp/grants.json"),
+        ("RIGHTS_GRANTS_FILE", ".private/rights/nested/../grants.json"),
+        ("RIGHTS_GRANTS_FILE", ".private/rights-other/grants.json"),
+        ("RIGHTS_GRANTS_FILE", ".private/rights"),
     ],
 )
 def test_tc_004c_rejects_invalid_values(name: str, value: str) -> None:
@@ -141,6 +149,13 @@ def test_tc_004c_accepts_postgresql_and_normalizes_audit_path() -> None:
     )
     assert settings.database_url == "postgresql+psycopg://localhost/trading_analysis"
     assert settings.rights_audit_log == Path(".private/audit/nested/rights.jsonl")
+
+
+def test_tc_004c_normalizes_grants_path() -> None:
+    settings = load_settings(
+        {PREFIX + "RIGHTS_GRANTS_FILE": "./.private/rights//nested/grants.json"}
+    )
+    assert settings.rights_grants_file == Path(".private/rights/nested/grants.json")
 
 
 @pytest.mark.parametrize("key", [None, "", " "])

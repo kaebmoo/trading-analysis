@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     rights_audit_log: Path = Field(
         _AUDIT_ROOT / "rights.jsonl", description="Project-relative private audit log path"
     )
+    rights_grants_file: Path = Field(
+        Path(".private/rights/grants.json"), description="Project-relative private grants path"
+    )
 
     def __init__(self, **values: object) -> None:
         """Validate explicit values without invoking the default settings sources."""
@@ -66,6 +69,14 @@ class Settings(BaseSettings):
     def _check_audit_path(cls, value: Path) -> Path:
         if value == _AUDIT_ROOT or not value.is_relative_to(_AUDIT_ROOT) or ".." in value.parts:
             raise ValueError("expected a path inside the private audit directory")
+        return value
+
+    @field_validator("rights_grants_file")
+    @classmethod
+    def _check_grants_path(cls, value: Path) -> Path:
+        root = Path(".private/rights")
+        if value == root or not value.is_relative_to(root) or ".." in value.parts:
+            raise ValueError("expected a path inside the private rights directory")
         return value
 
     @property

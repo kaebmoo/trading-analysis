@@ -17,6 +17,13 @@ class ConfigurationError(TradingAnalysisError):
     exit_code: ClassVar[int] = 2
 
 
+class UnauthorizedError(TradingAnalysisError):
+    """Reject an operation with a stable rights reason code."""
+
+    code: ClassVar[str] = "UNAUTHORIZED"
+    exit_code: ClassVar[int] = 3
+
+
 class UnavailableError(TradingAnalysisError):
     """Report an unavailable resource with a safe diagnostic."""
 

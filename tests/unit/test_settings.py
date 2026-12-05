@@ -26,6 +26,14 @@ def test_tc_004c_offline_defaults(env_file: Path | None) -> None:
     assert settings.rights_audit_log == Path(".private/audit/rights.jsonl")
 
 
+def _has_example_token(lines: list[str]) -> bool:
+    return any(
+        re.search(r"[A-Za-z0-9+=_-]{20,}", line.partition("=")[2])
+        for line in lines
+        if not line.lstrip().startswith("#")
+    )
+
+
 def test_tc_004c_example_contains_only_documented_defaults() -> None:
     contents = EXAMPLE.read_text(encoding="utf-8")
     lines = [line for line in contents.splitlines() if line.strip()]
@@ -39,9 +47,15 @@ def test_tc_004c_example_contains_only_documented_defaults() -> None:
         "TRADING_ANALYSIS_PROVIDER_API_KEY=",
         "TRADING_ANALYSIS_CSV_MAX_BYTES=10485760",
         "TRADING_ANALYSIS_CSV_MAX_ROWS=100000",
-        "TRADING_ANALYSIS_RIGHTS_AUDIT_LOG=.private/audit/./rights.jsonl",
+        "TRADING_ANALYSIS_RIGHTS_AUDIT_LOG=.private/audit/rights.jsonl",
     ]
-    assert re.search(r"[A-Za-z0-9+/]{20,}", contents) is None
+    assert not _has_example_token(assignments)
+
+
+def test_tc_004c_token_scan_detects_planted_secret() -> None:
+    planted = "TRADING_ANALYSIS_PROVIDER_API_KEY=" + "a1" * 12
+    assert _has_example_token([planted])
+    assert not _has_example_token(EXAMPLE.read_text(encoding="utf-8").splitlines())
 
 
 @pytest.mark.parametrize("in_file", [False, True])

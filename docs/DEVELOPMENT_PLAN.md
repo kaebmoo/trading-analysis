@@ -42,7 +42,7 @@ Keep the four parent IDs as milestones. A dotted suffix identifies one independe
 | P01-T01.1 | Locked Python environment | TC-004a | DONE |
 | P01-T01.2 | Repository privacy rules | TC-004b | DONE |
 | P01-T01.3 | Offline settings | TC-004c | DONE |
-| P01-T01.4 | CI workflow | TC-004d | TODO |
+| P01-T01.4 | CI workflow | TC-004d | IN_PROGRESS |
 | P01-T01.5 | Registry migration | TC-006a, TC-006b | TODO |
 | P01-T01.6 | Instrument and series resolver | TC-005a | TODO |
 | P01-T01.7 | Session profile resolver | TC-005b | TODO |

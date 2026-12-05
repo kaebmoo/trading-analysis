@@ -4,15 +4,17 @@ import pytest
 import sqlalchemy as sa
 
 from tests.integration import expected_schema as c3
-from tests.integration.conftest import checked_postgres_url
+from tests.integration.conftest import checked_postgres_url, insert_registry
 from trading_analysis.core.errors import ConfigurationError
 from trading_analysis.database.engine import create_engine_for_url
 from trading_analysis.database.migrations import current_revision, downgrade, upgrade
 from trading_analysis.database.schema import metadata
 
+_COLUMNS = c3.COLUMNS | c3.MARKET_COLUMNS
+
 
 def _columns(db: sa.Inspector, table: sa.Table) -> None:
-    expected = dict(pair.partition(":")[::2] for pair in c3.COLUMNS[table.name].split())
+    expected = dict(pair.partition(":")[::2] for pair in _COLUMNS[table.name].split())
     actual = db.get_columns(table.name)
     assert list(expected) == list(table.c.keys()) == [col["name"] for col in actual]
     dialect = db.bind.dialect
@@ -31,14 +33,14 @@ def _keys(db: sa.Inspector, table: sa.Table) -> None:
     pk = db.get_pk_constraint(name)
     assert pk["name"] == table.primary_key.name == f"pk_{name}"
     assert pk["constrained_columns"] == list(table.primary_key.columns.keys()) == c3.PRIMARY_KEY
-    unique = c3.UNIQUES[name]
-    uq_name = f"uq_{name}_{'_'.join(unique)}"
+    groups = [c3.UNIQUES[name]] if name in c3.UNIQUES else c3.MARKET_UNIQUES[name]
+    expected_uniques = {f"uq_{name}_{'_'.join(group)}": group for group in groups}
     actual = db.get_unique_constraints(name)
-    assert {u["name"]: u["column_names"] for u in actual} == {uq_name: unique}
+    assert {u["name"]: u["column_names"] for u in actual} == expected_uniques
     uniques = [u for u in table.constraints if isinstance(u, sa.UniqueConstraint)]
-    assert {u.name: u.columns.keys() for u in uniques} == {uq_name: unique}
-    fks = c3.FOREIGN_KEYS if name == "series" else {}
-    expected = {f"fk_series_{col}_{parent}": (col, parent) for col, parent in fks.items()}
+    assert {u.name: u.columns.keys() for u in uniques} == expected_uniques
+    fks = c3.FOREIGN_KEYS if name == "series" else c3.MARKET_FOREIGN_KEYS.get(name, {})
+    expected = {f"fk_{name}_{col}_{parent}": (col, parent) for col, parent in fks.items()}
     reflected = db.get_foreign_keys(name)
     assert {fk.name for fk in table.foreign_key_constraints} == expected.keys()
     assert {fk["name"] for fk in reflected} == expected.keys()
@@ -51,33 +53,47 @@ def _keys(db: sa.Inspector, table: sa.Table) -> None:
         col, parent = expected[str(fk["name"])]
         assert fk["constrained_columns"] == [col]
         assert fk["referred_columns"] == ["id"] and fk["referred_table"] == parent
+        assert fk["referred_schema"] is None
         assert fk["options"]["onupdate"] == fk["options"]["ondelete"] == "RESTRICT"
-    indexes = c3.INDEXES if name == "series" else {}
+    indexes = c3.INDEXES if name == "series" else c3.MARKET_INDEXES.get(name, {})
     assert all(not idx.unique for idx in table.indexes)
     assert {idx.name: list(idx.columns.keys()) for idx in table.indexes} == indexes
-    backing = {uq_name: unique} if db.bind.dialect.name == "postgresql" else {}
+    backing = expected_uniques if db.bind.dialect.name == "postgresql" else {}
     assert {idx["name"]: idx["column_names"] for idx in db.get_indexes(name)} == indexes | backing
     assert {idx["name"] for idx in db.get_indexes(name) if idx["unique"]} == backing.keys()
 
 
 def _checks(db: sa.Inspector, name: str) -> None:
-    postgres = db.bind.dialect.name == "postgresql"
-    instrument_check = "tick_size_positive" if postgres else "enabled_flag"
-    suffixes = {
-        "instruments": ["public_key_upper", "display_scale_range", instrument_check],
-        "session_profiles": ["grace_seconds_min", "verification_enum"],
-        "series": ["generation_min"],
-    }[name]
-    if name == "session_profiles" and not postgres:
-        suffixes.append("available_at_integer")
-    for pair in c3.COLUMNS[name].split():
-        col, _, logical = pair.partition(":")
-        if logical.rstrip("?") in {"Label", "Text"}:
-            suffixes.append(f"{col}_length")
-        if logical == "Digest":
-            suffixes.append(f"{col}_digest")
+    dialect_checks = (
+        c3.POSTGRES_CHECKS if db.bind.dialect.name == "postgresql" else c3.SQLITE_CHECKS
+    )
+    suffixes = c3.CHECKS[name].split() + dialect_checks.get(name, "").split()
     reflected = db.get_check_constraints(name)
     assert sorted(str(ck["name"]) for ck in reflected) == sorted(f"ck_{name}_{s}" for s in suffixes)
+
+
+def _market_schema(db: sa.Inspector) -> None:
+    names = set(db.get_table_names())
+    assert "aggregate_inputs" not in names
+    assert names == {*_COLUMNS, "alembic_version"}
+    assert len(names - {"alembic_version"}) == 7
+    for name in _COLUMNS:
+        _columns(db, metadata.tables[name])
+        _keys(db, metadata.tables[name])
+        _checks(db, name)
+
+
+def _registry_contents(engine: sa.Engine) -> dict[str, list[dict[str, object]]]:
+    with engine.connect() as conn:
+        return {
+            name: [
+                dict(row)
+                for row in conn.execute(
+                    sa.select(metadata.tables[name]).order_by(metadata.tables[name].c.id)
+                ).mappings()
+            ]
+            for name in c3.COLUMNS
+        }
 
 
 def test_tc_006a_registry_migration(database_url: str) -> None:
@@ -86,17 +102,91 @@ def test_tc_006a_registry_migration(database_url: str) -> None:
     try:
         for _ in range(2):
             assert current_revision(database_url) is None
-            upgrade(database_url)
+            upgrade(database_url, "0001")
             assert current_revision(database_url) == "0001"
             db = sa.inspect(engine)
             assert set(db.get_table_names()) == {*c3.COLUMNS, "alembic_version"}
-            assert set(metadata.tables) == c3.COLUMNS.keys()
-            for table in metadata.tables.values():
+            registry_tables = set(metadata.tables) - c3.MARKET_COLUMNS.keys()
+            assert registry_tables == c3.COLUMNS.keys()
+            for name in registry_tables:
+                table = metadata.tables[name]
                 _columns(db, table)
                 _keys(db, table)
                 _checks(db, table.name)
             downgrade(database_url, "base")
             assert set(sa.inspect(engine).get_table_names()) <= {"alembic_version"}
+    finally:
+        engine.dispose()
+
+
+def test_tc_006a_market_input_fresh(database_url: str) -> None:
+    """Reflect all seven tables after a fresh migration to head."""
+    assert current_revision(database_url) is None
+    upgrade(database_url)
+    assert current_revision(database_url) == "0002"
+    engine = create_engine_for_url(database_url)
+    try:
+        _market_schema(sa.inspect(engine))
+    finally:
+        engine.dispose()
+
+
+def test_tc_006a_market_input_upgrade(
+    database_url: str, registry_rows: dict[sa.Table, dict[str, object]]
+) -> None:
+    """Upgrade a populated registry and compare the schema and original rows."""
+    upgrade(database_url, "0001")
+    assert current_revision(database_url) == "0001"
+    engine = create_engine_for_url(database_url)
+    try:
+        insert_registry(engine, registry_rows)
+        before = _registry_contents(engine)
+        assert before == {table.name: [row] for table, row in registry_rows.items()}
+        upgrade(database_url)
+        assert current_revision(database_url) == "0002"
+        _market_schema(sa.inspect(engine))
+        assert _registry_contents(engine) == before
+    finally:
+        engine.dispose()
+
+
+def test_tc_006a_market_input_metadata(migrated_url: str) -> None:
+    """Compare every migrated table to its Core definition and the C3 contract."""
+    engine = create_engine_for_url(migrated_url)
+    try:
+        db = sa.inspect(engine)
+        assert set(db.get_table_names()) - {"alembic_version"} == set(metadata.tables)
+        assert set(metadata.tables) == _COLUMNS.keys()
+        for table in metadata.tables.values():
+            _columns(db, table)
+            _keys(db, table)
+    finally:
+        engine.dispose()
+
+
+def test_tc_006a_market_input_downgrade(
+    migrated_url: str, registry_rows: dict[sa.Table, dict[str, object]]
+) -> None:
+    """Remove only market input tables and indexes and allow re-upgrade."""
+    engine = create_engine_for_url(migrated_url)
+    try:
+        insert_registry(engine, registry_rows)
+        before = _registry_contents(engine)
+        original_indexes = sa.inspect(engine).get_multi_indexes()
+        downgrade(migrated_url, "0001")
+        assert current_revision(migrated_url) == "0001"
+        db = sa.inspect(engine)
+        assert set(db.get_table_names()) == {*c3.COLUMNS, "alembic_version"}
+        assert db.get_multi_indexes() == {
+            key: indexes
+            for key, indexes in original_indexes.items()
+            if key[1] not in c3.MARKET_COLUMNS
+        }
+        assert _registry_contents(engine) == before
+        upgrade(migrated_url)
+        assert current_revision(migrated_url) == "0002"
+        _market_schema(sa.inspect(engine))
+        assert _registry_contents(engine) == before
     finally:
         engine.dispose()
 

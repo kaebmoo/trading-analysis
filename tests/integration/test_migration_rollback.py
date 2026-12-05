@@ -103,8 +103,8 @@ def test_tc_006b_aborted_migration_rolls_back(
         downgrade(database_url, "base", script_location=scripts)
         assert current_revision(database_url) is None
         assert set(sa.inspect(engine).get_table_names()) <= {"alembic_version"}
-        upgrade(database_url, "0001")
-        assert current_revision(database_url) == "0001"
+        upgrade(database_url)
+        assert current_revision(database_url) == "0002"
         assert set(sa.inspect(engine).get_table_names()) == {*metadata.tables, "alembic_version"}
     finally:
         engine.dispose()

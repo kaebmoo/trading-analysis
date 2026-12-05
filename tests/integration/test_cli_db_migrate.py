@@ -24,8 +24,8 @@ DATABASE_URL = "TRADING_ANALYSIS_DATABASE_URL"
 PROVIDER_KEY = "TRADING_ANALYSIS_PROVIDER_API_KEY"
 PROVIDER_CANARY = "provider-canary-do-not-print"
 MIGRATE = ("db", "migrate")
-INITIAL = "db migrate: empty -> 0001\n"
-UNCHANGED = "db migrate: 0001 -> 0001 (no change)\n"
+INITIAL = "db migrate: empty -> 0002\n"
+UNCHANGED = "db migrate: 0002 -> 0002 (no change)\n"
 INTERNAL_ERROR = "error: INTERNAL_ERROR: unexpected failure\n"
 
 

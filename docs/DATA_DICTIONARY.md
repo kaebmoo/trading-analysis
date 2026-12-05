@@ -165,6 +165,8 @@ Set values explicitly. Test domains through the shared validators and portable d
 | row_map | Object | – | Versioned row → disposition, evidence and revision reference map |
 | status | Label | – | ACCEPTED, WITH_ISSUES or REJECTED |
 
+**Whole-file rejection (N9).** An input that passes the rights check and has a computable request identity but fails as a whole, for example because of an invalid header or encoding, commits one receipt with `status = REJECTED`, `valid = inserted = updated = unchanged = 0`, null `first_end` and `last_end`, and at least one issue at location `FILE`. The receipt uses one generation because `generation` is required and unique within the series. It publishes zero market facts and leaves revision history unchanged. A rights denial, a file over the byte limit or an unreadable upload prevents receipt creation and uses no generation. The private rights log records rights denials.
+
 #### data_quality_issues
 
 | Column | Type | Key | Meaning |
@@ -211,6 +213,8 @@ Set values explicitly. Test domains through the shared validators and portable d
 | vintage | Label? | – | External vintage when supplied |
 | published_at | Instant? | – | External publication instant when supplied |
 | content_hash | Digest | – | Normalized OHLCV, finality, withdrawal and validation state |
+
+**Revision states (N9).** An accepted partial is nonfinal and unwithdrawn, with `ACCEPTED` validation, `PARTIAL` evidence, and all four prices present. An accepted final is final and unwithdrawn, with `ACCEPTED` validation, `EXPORT`, `LATER_ROW` or `PROVIDER` evidence, and all four prices present. Volume is optional for both. A withdrawal is nonfinal and withdrawn, with `WITHDRAWN` validation, `WITHDRAWAL` evidence, null OHLCV and a required predecessor. Administrative corrections use the finality evidence they carry. Use `PARTIAL` when reopening a bar or without finality evidence, `EXPORT` for a trusted capture attestation and `PROVIDER` for an explicit provider flag. `LATER_ROW` requires a source row, so a correction with null `row_number` cannot use it. The receipt's `authority` object identifies the correction.
 
 ### Publication and integrity checks
 

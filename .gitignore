@@ -1,0 +1,17 @@
+# Local market data and documents quoting source observations
+/data/raw/
+/docs/DATA_QUALITY_REPORT.md
+/docs/reviews/V1_PHASE_0_REVIEW_REPORT.md
+
+# Local secrets. Keep the root placeholder template available.
+.env
+.env.*
+!/.env.example
+
+# Local databases and SQLite journal, WAL and shared-memory files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*

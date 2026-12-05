@@ -1,0 +1,85 @@
+# Requirements traceability matrix
+
+V1 design · [Gate and review status](PROGRESS.md) · [Documentation index](INDEX.md)
+
+Join [requirements](REQUIREMENTS.md), [tasks](DEVELOPMENT_PLAN.md) and named test/acceptance pairs in [Acceptance criteria](ACCEPTANCE_CRITERIA.md). Mapping is design coverage only.
+
+The task is the accountable integration milestone. Cross-cutting controls apply from first exposure and at every subsequent gate. TC identifiers denote verification specifications. TC-001–003 are planning checks. TC-004 onward are planned. All 47 rows map to V1, including three planning rows. Review and owner approval are additional gates.
+
+| Requirement | Component | Task | Test | Acceptance | Product |
+|---|---|---|---|---|---|
+|GOV-001|Inspection|P00-T01|TC-001|AC-001|V1|
+|GOV-002|Design|P00-T02|TC-002|AC-002|V1|
+|GOV-003|Governance|P00-T03|TC-003|AC-003|V1|
+|NFR-STACK-001|Composition|P01-T01|TC-004|AC-004|V1|
+|FR-DATA-001|Registry|P01-T01|TC-005|AC-005|V1|
+|NFR-DB-001|Storage|P01-T01|TC-006|AC-006|V1|
+|FR-DATA-002|Importer|P01-T02|TC-007|AC-007|V1|
+|FR-DATA-003|Revision store|P01-T02|TC-008|AC-008|V1|
+|FR-DATA-004|Calendar|P01-T03|TC-009|AC-009|V1|
+|FR-DATA-005|Providers|P01-T04|TC-010|AC-010|V1|
+|NFR-RIGHTS-001|Policy|P01-T02|TC-011|AC-011|V1|
+|FR-IND-001|Indicators|P02-T01|TC-012|AC-012|V1|
+|FR-IND-002|Indicators|P02-T01|TC-013|AC-013|V1|
+|FR-IND-003|Indicators|P02-T01|TC-014|AC-014|V1|
+|FR-SWING-001|Swings|P02-T02|TC-015|AC-015|V1|
+|FR-IND-004|Divergence|P02-T02|TC-016|AC-016|V1|
+|FR-STRUCT-001|Structure|P02-T02|TC-017|AC-017|V1|
+|FR-FIB-001|Geometry|P02-T03|TC-018|AC-018|V1|
+|FR-FIB-002|Selection|P02-T03|TC-019|AC-019|V1|
+|FR-ZONE-001|Zones|P02-T04|TC-020|AC-020|V1|
+|FR-TREND-001|Trend|P02-T04|TC-021|AC-021|V1|
+|FR-SCEN-001|Scenarios|P02-T04|TC-022|AC-022|V1|
+|NFR-QUANT-001|Domain|P02-T04|TC-023|AC-023|V1|
+|FR-HIST-001|History|P03-T01|TC-024|AC-024|V1|
+|FR-HIST-002|Outcome ledger|P03-T02|TC-025|AC-025|V1|
+|FR-HIST-003|Comparison|P03-T03|TC-026|AC-026|V1|
+|NFR-PIT-001|Knowledge filter|P03-T03|TC-027|AC-027|V1|
+|FR-BT-001|Replay|P04-T01|TC-028|AC-028|V1|
+|FR-BT-002|Metrics|P04-T02|TC-029|AC-029|V1|
+|FR-BT-003|Validation|P04-T03|TC-030|AC-030|V1|
+|FR-API-001|HTTP|P05-T01|TC-031|AC-031|V1|
+|FR-API-002|Jobs|P05-T02|TC-032|AC-032|V1|
+|NFR-SEC-001|Access|P05-T03|TC-033|AC-033|V1|
+|FR-UI-001|Dashboard|P06-T01|TC-034|AC-034|V1|
+|FR-UI-002|Dashboard|P06-T02|TC-035|AC-035|V1|
+|FR-AI-001|Interpretation|P07-T01|TC-036|AC-036|V1|
+|FR-AI-002|AI Analyst|P07-T02|TC-037|AC-037|V1|
+|FR-REPORT-001|Reporting|P08-T01|TC-038|AC-038|V1|
+|FR-AUTO-001|Scheduler|P08-T02|TC-039|AC-039|V1|
+|FR-BOT-001|Telegram|P08-T03|TC-040|AC-040|V1|
+|FR-CLI-001|CLI|P09-T01|TC-041|AC-041|V1|
+|NFR-OPS-001|Operations|P09-T01|TC-042|AC-042|V1|
+|NFR-PERF-001|Operations|P09-T01|TC-043|AC-043|V1|
+|NFR-QA-001|CI|P09-T02|TC-044|AC-044|V1|
+|FR-RELEASE-001|Release|P09-T03|TC-045|AC-045|V1|
+|NFR-DOC-001|Handoff|P09-T03|TC-046|AC-046|V1|
+|NFR-SCOPE-001|Boundaries|P09-T03|TC-047|AC-047|V1|
+
+## Phase 1 contributions and PLAN §§7–8
+
+The four P01 parent IDs remain in the matrix. [Child tasks](DEVELOPMENT_PLAN.md) bind each individual test to its implementation deliverable. The [acceptance checklist](ACCEPTANCE_CRITERIA.md) expands the test inputs and pass conditions. AC suffixes match TC suffixes. Keep each named field and variant as a separate test parameter.
+
+| Bundle | Contributing milestones | Coverage | Tests |
+|---|---|---|---|
+| NFR-STACK-001 | P01-T01, P01-T02, P01-T04 | Lock, privacy, safe defaults, CI and offline workflow | TC-004a–e, TC-007i, TC-010f |
+| FR-DATA-001 | P01-T01, P01-T04 | Instrument identity, exchange/session profile, spot basis, no futures fallback | TC-005a–b, TC-010d |
+| NFR-DB-001 | P01-T01, P01-T02, P01-T03 | Canonical instrument_id and source via series, timeframe, timestamp, session_date, open/high/low/close, volume, is_final, imported_at and data_revision via revision and receipt | TC-006a–b, TC-008e, TC-009a |
+| FR-DATA-002 | P00-T01, P01-T02 | Source inspection, aliases and date/numeric formats, K/M and NULL, sorting, all OHLC violations, conflicts, gaps, finality, counts, warnings, hash and timestamps | TC-001, TC-007a–i |
+| FR-DATA-003 | P01-T02, P01-T03, P01-T04 | Overlap, incremental import, correction history, stale retries, same-price finalization and withdrawal | TC-008a–e, TC-009c–d, TC-010f |
+| FR-DATA-004 | P01-T01, P01-T02, P01-T03 | Holidays vs missing labels, incomplete D/W/M, ordered inputs, intraday refusal | TC-005b, TC-007e–g, TC-009a–d |
+| FR-DATA-005 | P01-T02, P01-T04 | CSV, mock, conditional API, history/latest/health, timeouts/backoff, quota, validation, logs, freshness, typed errors and offline use | TC-007i, TC-010a–f |
+| NFR-RIGHTS-001 | P01-T01, P01-T02, P01-T04 | Private log path, recorded denials, writes and exports, local read exception, rollback and sink failure. Repeat at each later disclosure boundary | TC-004b, TC-011a–c, TC-010d |
+
+Shared obligations start in P01. FR-CLI-001 uses TC-004e, TC-007i and TC-010f. NFR-SEC-001 uses TC-004b–c, TC-007b and TC-011a–c. NFR-QA-001 uses TC-004d. NFR-PIT-001 uses TC-008e and TC-009c–d. NFR-DOC-001 requires evidence at each phase gate. The primary rows above retain the later end-to-end checks.
+
+## Future gates only
+
+| Requirement | Component | Verification and acceptance | Product |
+|---|---|---|---|
+|V2-ASSET-001|[Multi-asset analysis](MULTI_ASSET_DESIGN.md)|[G2](PRODUCT_ROADMAP.md)|V2|
+|V3-VINTAGE-001|[Macro and fundamentals](MACRO_FUNDAMENTAL_DESIGN.md)|[G3](PRODUCT_ROADMAP.md)|V3|
+|V4-MODEL-001|[AI market intelligence](AI_INTELLIGENCE_DESIGN.md)|[G4](PRODUCT_ROADMAP.md)|V4|
+|V5-AGENT-001|[Agentic investment research](MCP_ARCHITECTURE.md)|[G5](PRODUCT_ROADMAP.md)|V5|
+
+Assign task/test IDs only after separate planning approval. Changes to bundled requirements need a matrix update, an acceptance delta and review.

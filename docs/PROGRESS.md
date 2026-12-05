@@ -1,0 +1,158 @@
+# Progress and review handoff
+
+Phase 0 complete · Phase 1 unstarted · [Documentation index](INDEX.md)
+
+Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-05, Asia/Bangkok.
+
+## G0 approved for Phase 0 only · 2026-12-05
+
+The project owner replied **“อนุมัติ G0 ตาม R5 เฉพาะ Phase 0”** in this session (Asia/Bangkok). This confirms [D01–D15](DECISIONS.md) within their recorded limits, including the seven-table D05/D06 amendment. Weekly and monthly results carry their ordered daily inputs and are computed on read. D07–D13 remain deferred.
+
+**Phase 1 authorization pending.** All 27 implementation tasks remain TODO. Only documentation and review may continue. P01-T01 requires a separate explicit owner instruction. C6 restricts development to synthetic data until written rights and the session calendar are approved. C7 requires corrections and independent review at the respective pre-P02, pre-P03 and pre-P04 gates. PLAN §25 actual-file acceptance remains on hold.
+
+[Claude’s R5](reviews/V1_PHASE_0_REVIEW_REPORT_R5.md) returned **APPROVED WITH CONDITIONS**. C1–C5 are met at design level. P0-DATA-002 became VERIFIED. Of 31 findings, 7 are verified and 24 remain open (0 critical, 0 high, 13 medium, 9 low, 2 informational). The owner decision retains the [register's deadlines](REVIEW_REPORT.md). The [risk owners](RISK_REGISTER.md) remain accountable at those checkpoints.
+
+The owner separately amended rights logging after R5. R6 verified the amendment and closed N11/N12. See the post-R6 entry below. Earlier records below describe the gate and files at each review.
+
+## Phase 0 deliverables and R1–R2
+
+| Task | Status | Author evidence |
+|---|---|---|
+| P00-T01 | DONE | Local inspection in `DATA_QUALITY_REPORT.md`, source review, repository and environment inventory |
+| P00-T02 | DONE | [Architecture](ARCHITECTURE.md), methodology, controls and nine Mermaid diagrams |
+| P00-T03 | DONE | [Traceability](REQUIREMENTS_TRACEABILITY.md), case/phase checks and [report](PHASE_0_SUMMARY.md) |
+
+The author submitted the package as READY_FOR_INDEPENDENT_REVIEW. On 2026-12-05 Claude, the independent reviewer, returned **APPROVED WITH CONDITIONS**. The review recorded 0 critical, 0 high, 17 medium, 9 low and 3 informational findings. The author reproduced the original 34-document digest before editing the handoff. See the [review register](REVIEW_REPORT.md) for the evidence revision, deadlines and conditions C1–C7.
+
+On 2026-12-05 the owner authorized adding `.gitignore` and testing the change with a dry run. Claude independently verified P0-SEC-001 in [R2](reviews/V1_PHASE_0_REVIEW_REPORT_R2.md). **C1 met · P0-SEC-001 VERIFIED.** R2 retained the verdict **APPROVED WITH CONDITIONS**.
+
+| Severity | R2 total | Open at R2 | Verified at R2 |
+|---|---:|---:|---:|
+| Critical | 0 | 0 | 0 |
+| High | 0 | 0 | 0 |
+| Medium | 17 | 16 | 1 |
+| Low | 11 | 11 | 0 |
+| Informational | 3 | 2 | 1 |
+
+R2 §2 pins the 38-file input set before publication of R2 and the updated register. The author confirmed the recorded SHA-256 values of the ignore rules and both private reports. The Git index is empty on `master` with zero commits. G0 was unsigned at R2. All 27 implementation tasks remain TODO. The G1 actual-file exercise is held on D02–D04.
+
+## Review protocol
+
+Use [G0 checklist](ACCEPTANCE_CRITERIA.md) and [reviewer.md](../reviewer.md). The independent reviewer writes docs/REVIEW_REPORT.md with finding ID, severity, file/line, description, evidence, expected behavior, correction, test, owner and resolution.
+
+| Severity | Interpretation and disposition |
+|---|---|
+| CRITICAL | Unsafe disclosure, severe data loss or invalid core research. Stop affected work and resolve before approval |
+| HIGH | Material incorrect results, leakage, authorization or unmet mandatory gate. Resolve before approval |
+| MEDIUM | Bounded defect. Resolve or document owner, deadline and accepted residual risk |
+| LOW | Minor defect. Track with owner |
+| INFORMATIONAL | Observation or optional improvement |
+
+Reviewer verdict is APPROVED, APPROVED WITH CONDITIONS or REJECTED. Neither a conditional verdict nor author task completion grants permission. Record reviewer, date, evidence revision, findings, retest and separate owner authorization with exact next-phase scope here. Do not create a verdict on the reviewer's behalf.
+
+## Owner record after R2 · 2026-12-05
+
+The owner selected single-user operation on a personal machine with SQLite and occasional CSV uploads. The owner approved the scoped D01–D06, D14 and D15 decisions and deferred D07–D13 to the specified milestones. The [decision log](DECISIONS.md) records the limits and dates. The owner authorized archiving the original brief and preparing a redacted R1 for independent confirmation.
+
+## Independent re-review R3 · 2026-12-05
+
+Claude marked P0-ARCH-001, P0-REQ-002, P0-REQ-003 and P0-REQ-005 **VERIFIED** and rechecked TC-002. **C1 and C2 met.** The verdict is **APPROVED WITH CONDITIONS**. At R3, 6 of 31 findings were verified. Open counts were 0 critical, 0 high, 14 medium, 9 low and 2 informational. G0 was unsigned at R3. See [R3 §7–11](reviews/V1_PHASE_0_REVIEW_REPORT_R3.md) and the [finding register](REVIEW_REPORT.md).
+
+### Author checks on the package received after R3
+
+- Reconstructed the 41-file R3 input by reversing the R3 register edits in memory and excluding R3 itself. SHA-256 of the per-file hash listing in path order matched R3 §2. The R3 report digest is `fd3df95cb5cdfdda67c9c8afbda0f7f6f7895dd62bb8fc4a42eec879034f6385`.
+- Matched the C2 selections to the owner's session responses and compared the archived brief to the original attachment byte for byte. Rendered all nine diagrams offline to SVG with Mermaid 11.12.0.
+- Compared the redacted R1 to the original. Only the seven declared lines differ. Both appendices match. A scan for exact numeric tokens matched one synthetic A4 constant. Its context and the original fixture support keeping it. The probability quoted in R3 lacks a stated sampling model.
+- The 42 eligible files after R3 contained 239 working local links. All 47 requirement/test/criterion mappings and 30 task IDs reconciled. The three private paths were ignored and the Git index was empty.
+
+## Independent re-review R4 · 2026-12-05
+
+Claude retained **APPROVED WITH CONDITIONS**. At R4, 25 findings were OPEN and 6 VERIFIED. C1/C2 were met on the eight-table baseline. R4 confirmed the timing of deferred decisions and attached N5–N7 to existing findings. [R4](reviews/V1_PHASE_0_REVIEW_REPORT_R4.md) has SHA-256 `f9d6589f5518d8a959f4f9b7526bd013a5813daca4fe0352b625ae645c939e21`.
+
+Before editing, the author reproduced the 42-file R4 input digest using the pre-R4 register hash. The subsequent tree had 43 eligible files. A read-only check confirmed 8,040 distinct prices with two textual forms each. On the R4 §5 model the combined collision estimates reproduce to the reported precision. The individual shares span approximately 0.10%–11.79%, so the stated 5–6% range per constant needs correction. For each constant x and half-width w in integer cents, count unique prices in [x−w,x+w] and divide by 2w+1. The combined estimate assumes independent uniform draws. The fixture provenance is the reason for retaining it.
+
+## Owner amendment and author submission after R4 · 2026-12-05
+
+The owner selected weekly/monthly computation on read and explicitly approved **seven physical application tables** and ordered daily revision references in the result. [D05/D06](DECISIONS.md) supersede the earlier allocation. This is a change to the scope verified in R3. At submission the seven-table design and C3–C5 awaited independent review. G0 was unsigned.
+
+| Scope | Author submission | Next check |
+|---|---|---|
+| C2 amendment and C3 | [Seven tables, 88 columns, glossary and read rules](DATA_DICTIONARY.md) | Reviewer checks D05/D06, all keys and knowledge-time semantics. At P01 exit compare actual schema by TC-006a |
+| C4, N5 | [Date-only evidence and replay rules](DATA_SOURCES.md) | Recalculate stale export, later witness, grace boundary and fresh same-price confirmation |
+| C5, N1/N6/N7 | [24 child tasks](DEVELOPMENT_PLAN.md), [36 test/criterion pairs](ACCEPTANCE_CRITERIA.md), [matrix](REQUIREMENTS_TRACEABILITY.md) and [denial log](SECURITY.md) | Check each PLAN §§7–8 variant, computed period withdrawal and early TC-011 enforcement |
+| C6 | D02 hold and synthetic-only fixtures | Owner/data lead verify actual rights, source and calendar exceptions before admission |
+| C7 | Methodology findings retain their scheduled gates | Quant lead and independent reviewer before P02–04. N2 applies at D12, N3 before P02 and N4 at V4/V5 planning |
+
+### Design revision submitted to R5
+
+SHA-256 `83e79121b9de7bad9c6b9b9303f049641890076aa68bec0ad7bb25f9e3038da6` covers the ten design/index files edited after R4. Progress and the review register remain outside this digest so reviewer status updates leave the design identifier intact. The following command identifies a revision in zsh or bash at the repository root. On the later working tree it yields the post-R5 digest below.
+
+```sh
+shasum -a 256 docs/{ACCEPTANCE_CRITERIA,ARCHITECTURE,DATA_DICTIONARY,DATA_SOURCES,DECISIONS,DEPLOYMENT,DEVELOPMENT_PLAN,INDEX,REQUIREMENTS_TRACEABILITY,SECURITY}.md | shasum -a 256
+```
+
+### Author verification and limits
+
+`git add -A --dry-run` listed 43 paths and excluded the three restricted files. `git ls-files --stage` was empty. Checked 277 relative links within the eligible set. The original four files and all historical review reports retained their recorded hashes. No application code, migrations or commits were produced.
+
+Read-only checks parsed the dictionary, test and task tables. Every child test resolves to a criterion and a task. Recomputed the eight-row receipt, four period variants and three timezone conversions independently. All nine diagrams rendered to SVG offline. These checks establish specification consistency. Migration reflection, privacy probes, importer, audit failure, concurrency and recovery tests are implementation obligations. P0-SEC-002 remains due at P01-T01, including the proposed private audit directory.
+
+## Post-R5 handoff · 2026-12-05
+
+R5 §5 acknowledged the correction to the individual shares in R4. R5 verified the design fixtures, including 14 finality cases. The reviewer could not repeat the attachment comparison or diagram rendering. The author evidence for these checks is recorded above.
+
+| Item | Responsibility and next check |
+|---|---|
+| D02 logging amendment | Security lead and independent reviewer to check [TC-011a–c](ACCEPTANCE_CRITERIA.md) against the revised [policy](SECURITY.md) at P01-T02.1 and on adapter integration. Successful private reads leave no rights-log trail. No new table |
+| N11/N12 | Author clarified stored partials and preview, specified 13 daily projection fields in TC-008e and CLI exit 4 in TC-011c. Data lead to verify at P01-T02.5–.8 and CLI integration |
+| N9 | Data lead at P01-T01.5–.7 and T02.2 to define identity hash inputs, permitted states including correction evidence, and receipt/generation behavior on file rejection. Reflect constraints at each migration |
+| N10 | Owner and data lead at D03 admission to decide whether routine calendar extensions can fork a series, require re-import and split knowledge history |
+| N8 | Data lead and reviewer before P03 to specify typed references for computed bars, series-before-stream lock order and lineage keys in the snapshot schema |
+
+The logging amendment and N11/N12 edits followed R5. They were submitted for independent checking in R6. No reviewer finding was closed by the author. The private log path still needs ignore coverage and access controls under P0-SEC-002 before use. Follow [agent instructions](../AGENTS.md) on continuation.
+
+### Evidence revisions
+
+The R5 report has SHA-256 `3b7703ab041d1e932a2cf9711753ce66b38dc75cd19d31df5b7613ea8b0161d9`. Before editing, the ten-file digest matched R5 §2. The 43-path input digest also matched when substituting the reviewer's pre-update register hash. The earlier register bytes were not independently recovered.
+
+At R6 submission the ten-file command above yielded `9d9a0e4cb03c18fb10df32499567510c7899fa65251c5e863bc1f9ccfd362e6b`. The records below allow comparison of the two uncommitted document sets.
+
+<details>
+<summary>R5 input hashes for paths changed during this handoff</summary>
+
+For Progress and the review register use the two input hashes in R5 §2. For other changed paths use the following SHA-256 values. For unchanged paths use the file bytes. Exclude the R5 report itself from the original 43-path listing.
+
+```text
+a9f87f389cab50347c2bd31f57cedd082514a5b5c340e7ccb070b64c26c23b85  AGENTS.md
+b4ddc69d059d9e7c958a1190e9f623a07ba20d97282c7a5a603ddf0c3d031fec  README.md
+9695d1e01eb486b4ddd6f0dab054a213f39aff6ef8ae1fccc517f1802ab13641  docs/ACCEPTANCE_CRITERIA.md
+c632b29ff0be7dae9e2c5f6579c542db59a7341c1ddc14bc5fe4a07d0e4e1577  docs/DATA_DICTIONARY.md
+780bc02a17e693118bef260c5bbf3d88c5689dafa3048be09515ca387662f990  docs/DATA_SOURCES.md
+74ca26175cf1dda5cbce884230959373dd881d18e4033ff7c028f30573018b72  docs/DECISIONS.md
+9509b519eaf6dee43ff6ee930f64eca25483f03597fa12b991cd5d08d6f86d6b  docs/DEVELOPMENT_PLAN.md
+804180e2f22f600b0e7a4742c174b7d7682583da2029511261cee8ff7762dd96  docs/INDEX.md
+ccb8fce25b428218f3b46b08cb7f4fce7256b5f7a5cfe7a3e20241ebc3c1da2f  docs/PRODUCT_ROADMAP.md
+fd3a07118021c5341aa05d5b9734d5cc336deb9cb25c05f64facd3bc56c77f46  docs/REQUIREMENTS_TRACEABILITY.md
+f78436b3172b093f83157fe2a37623bfaa41ddca5690c36e4628c449ee9aa1d6  docs/RISK_REGISTER.md
+caf06da9c5ca53699150dd301b9520b8def02589e0e6614bd95cff668b633abe  docs/SECURITY.md
+```
+
+</details>
+
+### Author checks after G0
+
+- `git status -sb --ignored`, `git check-ignore`, `git add -A --dry-run` and `git ls-files --stage` confirmed 44 eligible paths, the three restricted originals excluded and an empty index. Branch `master` has no commits. The handoff changed 14 Markdown files. The only AGENTS change was the gate banner. No staging, commit, push or configuration change.
+- Read-only checks reconciled 306 relative links, 47 parent mappings, 30 tasks, 24 Phase 1 child tasks, 36 child test pairs, seven tables and 88 columns. Compared the 13 TC-008e names to PLAN §7 and checked the five TC-011 case groups. TC-003 now distinguishes the original unsigned submission from checks after an owner decision.
+- Recomputed the eight-row receipt, four aggregate cases and three timezone conversions. Matched the archived brief to the attachment and verified hashes of the original inputs and review reports. The price-token scan found only the previously documented synthetic R1 fixture match.
+- No application tests, migrations, real-data analysis or service calls ran for this handoff. These edits were submitted to R6.
+
+### Status headers after R6 · 2026-12-05
+
+[R6](reviews/V1_PHASE_0_REVIEW_REPORT_R6.md) retained APPROVED WITH CONDITIONS. Following the reviewer's remark, only line 3 of ARCHITECTURE.md and DEPLOYMENT.md changed to link here. The ten-file command above now yields `cf23d49976147ed9cd5fc15c7aa6d87c26231f7a46c6659d58ea97dcc9205604`. For either R5 or R6 input, use these original hashes alongside the relevant review records.
+
+```text
+64cda6614636d3a8bb515c55fe852684a852703ff633d6de419a78015e96e15b  docs/ARCHITECTURE.md
+049416e89ef8682ccc47c0298446489e476ed03b1f4a69b2a11239eb72b7cfc7  docs/DEPLOYMENT.md
+```
+
+Restoring the previous headers in memory reproduced both hashes. Local links resolved and `git ls-files --stage` was empty. No commit or implementation. Phase 1 still requires separate owner authorization.

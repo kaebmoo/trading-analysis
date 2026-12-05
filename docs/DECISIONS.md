@@ -1,0 +1,94 @@
+# Architecture decisions and open approvals
+
+V1 design · C2 owner record and proposals · [Documentation index](INDEX.md)
+
+Review log for [architecture](ARCHITECTURE.md) and [risks](RISK_REGISTER.md). The [original brief](PHASE_0_BRIEF.md) supplements PLAN. The owner record below governs the scope of each decision.
+
+## Decision records
+
+The original design labels describe the submission to R1. P = proposed, H = on hold for evidence, R = reconciliation required by the brief/master. The dated C2 dispositions below take precedence. Reversibility describes the migration or verification cost.
+
+| ID / status | Context and alternatives | Selected approach and reason | Consequence, risk and reversal |
+|---|---|---|---|
+| D01 R | PLAN §§5,22 uses gold-specific examples. §31 retains short IDs, brief illustrates prefixed IDs | Keep project trading-analysis, use package trading_analysis and neutral CLI. Preserve Pnn-Tnn as canonical, V1- alias only | No client migration yet. Update examples before first release, low reversal cost |
+| D02 H | Owner identifies Investing.com. A download does not establish retention rights | Block use pending written permission. Synthetic tests for independent tasks. No scraping | May block §25. Licensed substitute needs approved acceptance change and new series |
+| D03 P | Date-only input, no authoritative cutoff or holidays | Verified profile for strict mode. Explicit UTC weekday assumption for reconstruction only | May split valid windows or move boundaries. Version profiles, replay unchanged source on new branch |
+| D04 P | Current-vintage replay vs actual local knowledge | Separate LIVE, STRICT_REPLAY and RECONSTRUCTION. Store receipt, publication, modeled time and immutable manifests | Less strict coverage, greater storage. Reversal would undermine evidence, preserve old reader |
+| D05 P | Services vs one deployable package | Modular monolith, typed service ports, SQLite/PostgreSQL, durable work table and one scheduler | Bounded throughput and worker contention. Extract a worker only on measured need |
+| D06 P | Latest-value updates vs normalized facts with sealed read models | Append revisions and events, seal payloads, carry snapshot references and atomically swap stream head | More joins and bytes. Verify digests, share unchanged inputs, migrate additively |
+| D07 P | Vendor seeds and repainting vs explicit M1 detectors | Exact quote geometry, pinned float statistics, confirmed swings, persistent slots, configurable thresholds | Lag, different vendor outputs and sparse setups. New method version plus paired replay required |
+| D08 P | PLAN §§14,16,20 provide different workflow orders | Score earlier obligations first on full post-availability bars. Arm on confirmation. Preserve ambiguous collisions | Delays reduce eligible outcomes. Use alternate policy only in isolated versioned study |
+| D09 P | Strategy returns vs analytical outcomes | Frozen chronological splits, mature cohorts, bounds and paired baselines | Exclusion bias and low power. Publish counts, revise protocol before new holdout |
+| D10 P | Free-form explanation vs bounded factual claims | Evidence paths and approved localized templates, model selects claims, deterministic fallback | Constrained chat expressiveness. Widen only after adversarial evaluation |
+| D11 P | Unconditional retry vs duplicate prevention | Fenced scheduler, outbox, UNKNOWN sends require reconciliation | May lose alerts. Change only with proven external idempotency |
+| D12 P | Raw slash symbols, public endpoints and broker vs scoped keys and bounded jobs | URL-safe registry IDs, permission checks at service boundary, database-backed polling | Key rotation and queue limits need operational ownership. Version breaking changes |
+| D13 H | Twelve Data aggregate vs Alpha Vantage price data | Prioritize documented spot OHLC after cost, calendar and rights review. Keep CSV/mock independent | Credential or storage constraints can prevent live adapter. Swap by new series, never splice |
+| D14 P | Implement future features now vs retain extension contracts | Use §31 gates plus brief's broader V2–V5 coverage. Defer scaffolding, API reference and user guide to owning phases | Potential schema change later. Preserve old contracts and test migrations |
+| D15 P | Single local user, intermittent uploads, untested dependency pins and recovery budgets | Python 3.12 isolated compatibility trial, CI from P01, proposed budgets in operations docs | Hardware/version drift. Benchmark and amend before release |
+
+## C2 · V1 operating profile
+
+On 2026-12-05 the project owner selected **one user on their own machine, SQLite and occasional manual CSV uploads**. One upload may cover many sessions. An unattended daily feed is outside the assumed workload. The owner also authorized preserving the original brief and preparing a redacted R1 for independent confirmation. The profile supplies the design context for D05, D08, D12 and D15.
+
+### Approved allocation by phase
+
+The allocation below incorporates the dated D05/D06 amendment after R4. The original C2 decision table and independent reports record the earlier scope.
+
+| Mechanism | Local V1 design | Trigger for more complexity |
+|---|---|---|
+| Identity and storage | One owner, isolated series, serialized SQLite writer, seven market-input tables and weekly/monthly calculations on read. See the [dictionary](DATA_DICTIONARY.md) | Test PostgreSQL portability from P01. Package the optional PostgreSQL deployment in P09 per PLAN §26 |
+| Inputs and rights | Intermittent CSV, mock feed, immutable revisions, calendar exceptions, per-series allowed uses and destinations in private settings | Add an external adapter on D13 clearance. A multi-user grants service requires another approved operating profile |
+| Analysis history | P03 snapshots and event ledger. Reconstruct ordered inputs from immutable revision history, generation, cutoff, pinned selection policy and digest. Verify exact membership on replay | Materialize manifest item lists only for selections that cannot be reproduced by the pinned query. Never discard referenced revisions |
+| Work and concurrency | Inline CLI work. Introduce durable jobs for long API tasks in P05 and a single scheduler with deduplicated delivery in P08 | Use leases and fencing where jobs can be reclaimed or processes compete. Distributed queues require demonstrated need |
+| Access and limits | Loopback API and dashboard, owner credentials, read-only grants for read clients, bounded jobs and scoped pagination | Shared deployments require separately reviewed identities, per-user quotas and isolation. Keep endpoint authorization and usage controls in both modes |
+| Reporting and automation | Offline templates, bilingual reports and optional authorized LLM/bot. Check session freshness before scheduled publication | Automated data updates require an approved feed. Delayed batch behavior is an explicit D08 decision |
+
+## C2 · Individual dispositions
+
+On 2026-12-05 (Asia/Bangkok) the project owner accepted all 15 proposed dispositions in this table with their stated limits and deadlines. APPROVED applies only to the named scope, including the deferrals within D03 and D15. DEFERRED reserves the substantive decision for its named milestone. The owner confirmed these dispositions and the D05/D06 amendment at G0 after R5.
+
+| ID | Scope or deferral accepted by the owner | Owner disposition | Approver / date |
+|---|---|---|---|
+| D01 | Approve neutral names and canonical task IDs | APPROVED | Project owner · 2026-12-05 |
+| D02 | Approve rights hold and synthetic-only work pending clearance | APPROVED | Project owner · 2026-12-05 |
+| D03 | Approve verified profiles for strict use. Defer actual calendar and reconstruction clock to real-data admission | APPROVED | Project owner · 2026-12-05 |
+| D04 | Approve knowledge-time boundaries and distinct modes | APPROVED | Project owner · 2026-12-05 |
+| D05 | Approve the modular monolith and phased local allocation above | APPROVED | Project owner · 2026-12-05 |
+| D06 | Approve append-only history and reproducible manifests, subject to C3 column review | APPROVED | Project owner · 2026-12-05 |
+| D07 | Defer method rules to the pre-P02 review | DEFERRED | Project owner · 2026-12-05 |
+| D08 | Defer delayed-batch and target timing to the pre-P03 review | DEFERRED | Project owner · 2026-12-05 |
+| D09 | Defer evaluation protocol to the pre-P04 review | DEFERRED | Project owner · 2026-12-05 |
+| D10 | Defer interpretation policy to the pre-P07 review | DEFERRED | Project owner · 2026-12-05 |
+| D11 | Defer delivery policy to the pre-P08 review | DEFERRED | Project owner · 2026-12-05 |
+| D12 | Defer HTTP and job contracts to the pre-P05 review. Enforce data rights from P01 | DEFERRED | Project owner · 2026-12-05 |
+| D13 | Defer provider selection to P01-T04 admission. Use CSV and mock contracts | DEFERRED | Project owner · 2026-12-05 |
+| D14 | Approve the brief's roadmap boundaries and separate release gates | APPROVED | Project owner · 2026-12-05 |
+| D15 | Approve Python 3.12 compatibility trial and CI. Defer operating budgets to pre-P09 | APPROVED | Project owner · 2026-12-05 |
+
+## D05/D06 amendment after R4 · 2026-12-05
+
+**APPROVED by the project owner** for the Phase 1 storage design. The owner first selected calculation on read, then explicitly approved seven physical application tables and ordered input references in the result. This supersedes the eight-table allocation reviewed in R3/R4. `aggregate_inputs` is now a result field. The owner decision applies to this amendment only. R5 verified the affected C2 allocation and C3–C5 at design level.
+
+For occasional uploads, computing from a consistent daily revision set avoids a second write and stale stored periods. The tradeoff is repeated reads. Pin the calendar, aggregation version, cutoff, generation and child identities. Require exact agreement on replay. If measured workloads later justify materialized periods, reopen D05/D06 with storage costs, an invalidation policy and a migration plan. Compare both designs against the same replay fixtures before switching.
+
+## Owner decisions after R5 · 2026-12-05
+
+**G0 approved for Phase 0 only.** The [gate ledger](PROGRESS.md) records the owner's response, R5 evidence and remaining conditions. Phase 1 still needs explicit authorization.
+
+**D02 local rights logging amendment.** The project owner selected “ให้อ่านในเครื่องได้ บันทึกการปฏิเสธ การเขียน และการส่งออก”. The R5 draft required a durable permission event for every operation. Under the amended [policy](SECURITY.md), successful read-only local use by the owner needs no ALLOW event. Denials, writes and exports still require logging. Reads continue through log outages only with current permission and a verified local destination. Successful local reads leave no rights-log trail. D02's source hold and D12's deferral remain in force. No schema or data migration is needed. Recheck TC-011a–c at P01-T02 and each later disclosure boundary.
+
+## Outstanding decisions
+
+For D07–D12 and the operating budgets in D15, a pre-phase review occurs at the preceding phase's exit gate. Record the disposition there before authorizing work in the named phase. D13 has its own P01-T04 admission checkpoint. D03's real-data decisions remain tied to source admission.
+
+| Owner and deadline | Evidence or decision needed | Impact if absent |
+|---|---|---|
+| Owner, before P01-T01 | Separately authorize Phase 1 scope within C6/C7 | No implementation |
+| Owner/data lead before real-data admission | D02–04 written rights, source basis/unit, session/day mapping, finality, gaps, flat bar and modeled-clock policy | Actual CSV held. Strict historical availability cannot be inferred even with permission |
+| Platform lead, P01 | License choice, dependency lock, SQL portability, data retention limits | No distributable package or untested pins |
+| Data lead, P01 adapter admission | D13 keyed fixture, quota, entitlement, cost cap, retention and destinations | Live integration pending, CSV/mock continue |
+| Quant lead and reviewer, P02–04 | D07–09 seeds, rank, gap reset, thresholds, expiry and study protocol | No validated numerical methodology or empirical claims |
+| Security/owner, P05–08 | Identity scopes, key rotation, egress/recipient permissions, provider terms, language templates and delivery policy | No external or sensitive access |
+| Operations/owner, P09 | Recovery/performance budgets, capacity, production deployment and license compliance | Production gate conditional on verified targets |
+
+No preexisting approved designs were found. Record future decisions with date, approver, affected IDs, alternatives, compatibility tests and superseding ID. Retain superseded records.

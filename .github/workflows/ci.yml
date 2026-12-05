@@ -1,4 +1,4 @@
-# The migration check joins with the registry migration (P01-T01.5).
+# make ci includes the migration checks (TC-006) on SQLite and the disposable PostgreSQL service.
 # Remote execution is NOT VERIFIED until the owner authorizes a push.
 name: CI
 

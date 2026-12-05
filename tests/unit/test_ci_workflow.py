@@ -40,6 +40,17 @@ def test_tc_004d_negative_control_is_executable_and_cleans_up() -> None:
     assert re.search(r"^trap .* EXIT$", script.read_text(encoding="utf-8"), re.MULTILINE)
 
 
+def test_tc_004d_make_ci_runs_migration_check() -> None:
+    contents = (ROOT / "Makefile").read_text(encoding="utf-8")
+    match = re.search(r"^ci:([^\n]*)$", contents, re.MULTILINE)
+    assert match is not None and "migration-check" in match[1].split()
+    assert re.search(
+        r'^migration-check:\n\t\.venv/bin/python -m pytest -q -k "tc_006"$',
+        contents,
+        re.MULTILINE,
+    )
+
+
 def test_tc_004d_secret_baseline_uses_only_relative_eligible_paths() -> None:
     baseline = json.loads((ROOT / ".secrets.baseline").read_text(encoding="utf-8"))
     for filename, findings in baseline["results"].items():

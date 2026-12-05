@@ -2,10 +2,12 @@
 
 import os
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
+import sqlalchemy as sa
 from sqlalchemy import URL, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.schema import CreateSchema, DropSchema
@@ -13,6 +15,7 @@ from sqlalchemy.schema import CreateSchema, DropSchema
 from trading_analysis.core.errors import ConfigurationError
 from trading_analysis.database.engine import create_engine_for_url
 from trading_analysis.database.migrations import upgrade
+from trading_analysis.database.schema import instruments, series, session_profiles
 
 
 def checked_postgres_url(value: str) -> URL:
@@ -66,3 +69,64 @@ def migrated_url(database_url: str) -> str:
     """Apply the current migration to the isolated database."""
     upgrade(database_url)
     return database_url
+
+
+@pytest.fixture
+def registry_rows() -> dict[sa.Table, dict[str, object]]:
+    """Provide one synthetic row for each registry table in insertion order."""
+    instrument_id, profile_id = uuid4(), uuid4()
+    return {
+        instruments: {
+            "id": instrument_id,
+            "public_key": "SYNTH-A",
+            "symbol": "SYNTH-A",
+            "asset_class": "synthetic",
+            "venue": "synthetic",
+            "base": "SYNTH",
+            "quote": "USD",
+            "price_unit": "USD",
+            "tick_size": None,
+            "display_scale": 2,
+            "enabled": True,
+        },
+        session_profiles: {
+            "id": profile_id,
+            "name": "SYNTH-calendar",
+            "version": "1",
+            "zone": "UTC",
+            "tzdata_version": "synthetic",
+            "rules": {"version": 1},
+            "grace_seconds": 0,
+            "verification": "SYNTHETIC",
+            "available_at": datetime(2000, 1, 1, tzinfo=UTC),
+            "profile_hash": "a" * 64,
+        },
+        series: {
+            "id": uuid4(),
+            "instrument_id": instrument_id,
+            "profile_id": profile_id,
+            "provider": "synthetic",
+            "provider_symbol": "SYNTH-A",
+            "quote_basis": "midpoint",
+            "adjustment": "raw",
+            "price_unit": "USD",
+            "volume_unit": None,
+            "capabilities": {"version": 1},
+            "rights_profile": "synthetic",
+            "definition_hash": "a" * 64,
+            "generation": 0,
+        },
+    }
+
+
+def insert_registry(engine: sa.Engine, rows: dict[sa.Table, dict[str, object]]) -> None:
+    """Commit the synthetic registry in foreign-key order."""
+    with engine.begin() as conn:
+        for table, row in rows.items():
+            conn.execute(table.insert(), row)
+
+
+def row_count(engine: sa.Engine, table: sa.Table) -> int:
+    """Read a committed row count in a fresh transaction."""
+    with engine.connect() as conn:
+        return int(conn.execute(sa.select(sa.func.count()).select_from(table)).scalar_one())

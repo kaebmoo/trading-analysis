@@ -1,12 +1,15 @@
-.PHONY: check ci test lint typecheck secret-scan audit negative-control install
+.PHONY: check ci test migration-check lint typecheck secret-scan audit negative-control install
 .NOTPARALLEL: ci
 
 check: lint typecheck test secret-scan
 
-ci: check audit
+ci: check migration-check audit
 
 test:
 	.venv/bin/python -m pytest -q
+
+migration-check:
+	.venv/bin/python -m pytest -q -k "tc_006"
 
 lint:
 	.venv/bin/ruff check .

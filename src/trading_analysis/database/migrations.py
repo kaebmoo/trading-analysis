@@ -9,23 +9,23 @@ from alembic import command
 from trading_analysis.database.engine import create_engine_for_url
 
 
-def _config(url: str) -> Config:
+def _config(url: str, *, script_location: Path | None = None) -> Config:
     config = Config()
     # ponytail: Migrations are located from the source checkout. Wheel packaging is Phase 9 work.
-    directory = Path(__file__).resolve().parents[3] / "alembic"
+    directory = script_location or Path(__file__).resolve().parents[3] / "alembic"
     config.set_main_option("script_location", str(directory).replace("%", "%%"))
     config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
     return config
 
 
-def upgrade(url: str, revision: str = "head") -> None:
+def upgrade(url: str, revision: str = "head", *, script_location: Path | None = None) -> None:
     """Apply revisions up to the requested revision."""
-    command.upgrade(_config(url), revision)
+    command.upgrade(_config(url, script_location=script_location), revision)
 
 
-def downgrade(url: str, revision: str) -> None:
+def downgrade(url: str, revision: str, *, script_location: Path | None = None) -> None:
     """Revert revisions down to the requested revision."""
-    command.downgrade(_config(url), revision)
+    command.downgrade(_config(url, script_location=script_location), revision)
 
 
 def current_revision(url: str) -> str | None:

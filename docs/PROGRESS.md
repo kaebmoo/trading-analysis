@@ -227,3 +227,30 @@ Add one dated entry per completed child task with its ID, commands, exit codes, 
   - With the supplied `TRADING_ANALYSIS_TEST_POSTGRES_URL`, `.venv/bin/python -m pytest -q -rs` exited 1 with 91 passed and 1 setup error. The sandbox denied the loopback connection to port 54329 before schema creation. Live PostgreSQL reflection and cleanup are BLOCKED pending the independent reviewer's run.
   - Offline PostgreSQL DDL compilation, the SQLite foreign-key PRAGMA readback and explicit mypy checking of both Alembic Python files exited 0. The migration import grep exited 1 with no matches. The standalone type tests passed locally (4 passed, exit 0) and were omitted from the submitted diff under the slice size fallback.
   - Worktree base `a99609d` on `ai/delegate-20261205-2346`. `git status --porcelain --untracked-files=all` and `git diff --check` exited 0 with only allowed paths changed and nothing staged. The reviewer regenerates `uv.lock` and runs the disposable PostgreSQL acceptance check. TC-006b follows in slice 06.
+
+- **2026-12-06 · P01-T01.4 · DONE.** Reviewer-observed evidence from macOS arm64, CPython 3.13.9, commit `a99609d`, recorded verbatim below.
+
+  - `uv lock` exit 0, 48 packages. `make audit` with network exit 0: pip-audit 2.10.1 reported no known vulnerabilities; the editable project was skipped.
+  - `make negative-control` exit 0: with the injected test `make check` failed (1 failed, 87 passed), after removal `make check` passed (87 passed) including the secret scan; no leftover file.
+  - A reviewer-planted AWS example key in a temporary tracked file made `make secret-scan` exit 2 with an AWS Access Key finding; the file was removed.
+  - `make check` exit 0: Ruff clean, mypy strict clean, 87 passed, 0 skipped, secret scan clean. `pytest -k tc_004d` 4 passed.
+  - Operational notes: the secret scan covers tracked files, so a new file is scanned once it is staged or committed; detect-secrets refuses to run while `.secrets.baseline` has unstaged changes.
+  - NOT VERIFIED: the remote CI run, its PostgreSQL service container and the Python 3.12 leg, because nothing is pushed.
+
+  The implementer's `.venv/bin/python -m pytest -q -k "tc_004d"` run exited 0 with 5 passed, 315 deselected and 0 skipped, including the new migration target and CI dependency assertions. `make -n ci` exited 0 and printed the offline checks followed by the TC-006 selection and dependency audit.
+
+- **2026-12-06 · P01-T01.5 · Slice 05 reviewer evidence.** Reviewer-observed evidence from commit `e913298`, recorded verbatim below.
+
+  - `uv lock` exit 0, 55 packages. `uv sync --frozen --extra postgres` exit 0.
+  - `make check` with the PostgreSQL variable unset exit 0: 91 passed, 1 skipped with reason `BLOCKED: no disposable PostgreSQL instance`.
+  - With `TRADING_ANALYSIS_TEST_POSTGRES_URL` pointing at the project's disposable PostgreSQL 16.4 cluster on 127.0.0.1:54329: `pytest -q -rs` exit 0, 92 passed, 0 skipped. TC-006a reflection passed on both engines: exactly 3 application tables, zero differences from the hand-transcribed C3 copy, zero `aggregate_inputs` tables.
+  - After the run the cluster contained 0 schemas named `ta_test_%` and 0 user tables.
+  - The existing PostgreSQL service on port 5432 was never contacted.
+
+- **2026-12-06 · P01-T01.5 · IN_PROGRESS (implementer, slice 06 round 1).** TC-006b checks used the existing `.venv` on CPython 3.13.9.
+
+  - With `TRADING_ANALYSIS_TEST_POSTGRES_URL` unset, `.venv/bin/python -m pytest -q` and `make check` each exited 0 with 254 passed and 66 skipped. Ruff lint and format, strict mypy on 24 source files including `alembic`, and the tracked-file secret scan passed. A direct offline scan of the three new test files reported zero findings (exit 0).
+  - `make migration-check` exited 0 with 166 passed, 66 skipped and 88 deselected. `.venv/bin/python -m pytest -q -k "tc_006b"` exited 0 with 162 passed, 65 skipped and 93 deselected. The SQLite-only integration selection `.venv/bin/python -m pytest -q tests/integration -k "tc_006b and sqlite"` exited 0 with 65 passed, 70 deselected and 0 skipped. `.venv/bin/python -m pytest -q tests/unit/test_database_types.py` exited 0 with 97 passed and 0 skipped. Every offline skip was `BLOCKED: no disposable PostgreSQL instance`.
+  - With the supplied PostgreSQL URL, `.venv/bin/python -m pytest -q -rs -x --tb=short` exited 1 with 3 passed and 1 setup error. The sandbox denied the connection to `127.0.0.1:54329` with `Operation not permitted` before schema creation. Live TC-006b and PostgreSQL cleanup verification are BLOCKED until the independent reviewer runs the suite on the disposable cluster.
+  - Worktree base `e913298` on `ai/delegate-20261205-2346`. `git status --porcelain --untracked-files=all` showed only the allowed paths. `git diff --check` and `git diff --cached --exit-code` exited 0. The diff from `e913298` for the reflection test, hand-transcribed schema and lockfile was empty. SQLite database files were confined to pytest temporary directories. The injected revision existed only in a temporary Alembic directory.
+  - Phase 1 remains within the recorded owner authorization and C6/C7. The independent reviewer runs TC-006b on both engines and verifies cleanup before P01-T01.5 can close. Phase 2 still requires separate owner authorization after independent Phase 1 review.

@@ -1,0 +1,17 @@
+"""Application errors with stable CLI exit codes."""
+
+from typing import ClassVar
+
+
+class TradingAnalysisError(Exception):
+    """Base application error. Supply only diagnostics safe to print."""
+
+    code: ClassVar[str] = "TRADING_ANALYSIS_ERROR"
+    exit_code: ClassVar[int] = 1
+
+
+class ConfigurationError(TradingAnalysisError):
+    """Reject invalid configuration with a diagnostic that omits input values."""
+
+    code: ClassVar[str] = "INVALID_CONFIGURATION"
+    exit_code: ClassVar[int] = 2

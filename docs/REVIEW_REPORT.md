@@ -177,7 +177,7 @@ Status values: OPEN, RESOLVED, VERIFIED, ACCEPTED_RISK, DEFERRED. Only the owner
 | P0-REQ-003 | LOW | Decision log has no owner disposition | G0 | VERIFIED (R3) |
 | P0-AI-001 | LOW | Claim-template approach underspecified | P07-T01 | OPEN |
 | P0-TEST-002 | LOW | Some acceptance results not measurable | Start of each phase | OPEN |
-| P0-REQ-004 | LOW | Minor inconsistencies | P01-T01 | OPEN |
+| P0-REQ-004 | LOW | Minor inconsistencies | P01-T01 | RESOLVED |
 | P0-REQ-005 | LOW | Full first-review report is local-only, finding details and fixtures unversioned (R2) | Before another checkout or agent relies on it | VERIFIED (R3) |
 | P0-SEC-002 | LOW | Ignore rules cover three named paths only (R2) | P01-T01 | RESOLVED |
 | P0-DATA-004 | INFORMATIONAL | No rights-cleared real data source for V1 | G1 | OPEN |
@@ -238,7 +238,8 @@ Reviewer note, R2: the classification above is correct and the hash matches. The
   - Reviewer note, R4 (N7): move the author's three cases from PROGRESS.md into the case register under TC-007, TC-008, TC-009 and TC-011. Align the task mapping of TC-011 with rights enforcement from the first import in P01-T02. A private structured log is acceptable for the Phase 1 denial record if its path is ignored, it holds no source values and a write failure denies the operation.
   - Reviewer note, R5: N7 is answered. N12, due in P01-T02.8: name the thirteen PLAN §7 canonical fields as the required output of the daily query in TC-008e, and give AUDIT_UNAVAILABLE an exit code in TC-011c. Both added by the author, verified in R6 on 2026-12-05.
   - Reviewer note, R6: the owner's rights logging amendment changes TC-011c and adds five case groups. A permitted read in the private local session needs no log entry. Denials, writes and exports still do. Verified as consistent in R6.
-- [ ] P0-REQ-004 — Choose and record the interpreter. Do not add unused dependencies.
+- [x] P0-REQ-004 — Choose and record the interpreter. Do not add unused dependencies.
+  - Evidence in [Progress](PROGRESS.md) and the [D15 amendment](DECISIONS.md). D15 records CPython 3.13.9, dependencies use exact pins, TC-004a enforces zero unused direct runtime dependencies, and the reviewer observed two identical clean lock installs at `819cf68`.
   - Reviewer note, R5: the checks are specified in TC-004a and TC-004b. P0-REQ-004 and P0-SEC-002 close when P01-T01.1 and P01-T01.2 deliver.
 - [x] P0-SEC-002 — Added root data, reports and private-directory rules, the samples exception, and Python, build and OS artefact rules. TC-004b includes `test_tc_004b_private_paths_ignored`. In the bootstrap environment, `PYTHONPATH=src python -m pytest -q -p no:cacheprovider -k tc_004b` exited 0 with 47 passed and 0 skipped. Independent verification is pending.
 

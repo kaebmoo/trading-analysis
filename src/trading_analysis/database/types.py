@@ -12,6 +12,7 @@ from sqlalchemy.dialects import postgresql as pg
 from sqlalchemy.engine import Dialect
 from sqlalchemy.exc import DontWrapMixin
 
+from trading_analysis.core import canonical
 from trading_analysis.core.errors import TradingAnalysisError
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
@@ -26,19 +27,10 @@ class StorageDomainError(TradingAnalysisError, DontWrapMixin):
 
 def canonical_decimal(value: Decimal) -> str:
     """Return exact fixed-point text for a finite NUMERIC(30,12) value."""
-    if not isinstance(value, Decimal) or not value.is_finite():
-        raise StorageDomainError("Expected a finite Decimal")
-    if value.is_zero():
-        return "0"
-    sign, digits, _ = value.as_tuple()
-    end = len(digits)
-    while digits[end - 1] == 0:
-        end -= 1
-    integer_places = value.adjusted() + 1
-    scale = end - integer_places
-    if integer_places > 18 or scale > 12:
-        raise StorageDomainError("Decimal exceeds storage precision")
-    return format(Decimal((sign, digits[:end], -scale)), "f")
+    try:
+        return canonical.canonical_decimal(value, bounds=(18, 12))
+    except canonical.CanonicalValueError as exc:
+        raise StorageDomainError(str(exc)) from None
 
 
 def _utc(value: datetime) -> datetime:

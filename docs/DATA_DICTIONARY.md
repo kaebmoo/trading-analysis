@@ -134,6 +134,8 @@ Set values explicitly. Test domains through the shared validators and portable d
 | definition_hash | Digest | U1 | Immutable semantic profile digest |
 | generation | Count | – | Last committed batch number, initially 0 |
 
+**Series identity (N9).** `definition_hash` is the canonical hash of an object with `kind` set to `series-definition` and `version` set to 1. The nine semantic fields are `instrument_public_key`, `profile_hash`, `provider`, `provider_symbol`, `quote_basis`, `adjustment`, `price_unit`, `volume_unit` (explicit null when unknown), and `capabilities`. Exclude `id`, `instrument_id`, and `profile_id` because they are opaque row identifiers. Exclude `generation` and `enabled` because they are mutable state. Exclude `rights_profile` because it references private grants resolved on every use.
+
 #### data_imports
 
 | Column | Type | Key | Meaning |

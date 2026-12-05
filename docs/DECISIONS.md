@@ -108,3 +108,9 @@ Local installs and tests establish 3.13.9 behaviour. Dependencies or runtime beh
 ### Phase 1 implementation decision records
 
 Use `P1-Dnn` for each entry. Record date, context, choice, reason, affected IDs, compatibility tests and reviewer flag.
+
+**P1-D01 · Series definition identity · 2026-12-06.** N9 part (a) requires a stable field set for `definition_hash`. Hash the canonical `series-definition` envelope at version 1 with the nine semantic fields recorded under [Series identity (N9)](DATA_DICTIONARY.md#series). The stable instrument key and profile digest let equivalent definitions hash equally across databases. Feed, basis, unit and capability changes affect identity. Opaque IDs, mutable state and the private rights reference are excluded so operational changes preserve identity and current grants can be resolved on every use. No schema migration is needed.
+
+- Affected IDs include P01-T01.6, TC-005a and P0-DATA-003. P0-DATA-003 stays OPEN pending P01-T02.2.
+- Compatibility tests are `test_tc_005a_definition_hash_envelope_and_exclusions`, `test_tc_005a_hash_changes_for_each_semantic_field` and `test_tc_005a_duplicate_registration_writes_nothing`.
+- Independent reviewer to confirm at the Phase 1 gate.

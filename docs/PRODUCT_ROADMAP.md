@@ -6,7 +6,7 @@ Maps PLAN §31 and the expanded brief to [V1 tasks](DEVELOPMENT_PLAN.md) and con
 
 ## G0 and G1
 
-Phase 0 establishes the design for independent review. G0 records the owner's Phase 0 decision after independent review. Starting Phase 1 also requires explicit authorization of its scope. See [Progress](PROGRESS.md) for both decisions. Phases 1–9 deliver V1.0, spot gold technical analysis from import through scheduled and interactive research. G1 requires every mandatory V1 criterion and the actual-file replay in [Acceptance criteria](ACCEPTANCE_CRITERIA.md). Conditional integrations carry separate readiness labels.
+Phase 0 establishes the design for independent review. G0 is approved. On 2026-12-05 the owner authorized Phase 1 (P01-T01 to P01-T04) within C6, C7 and the recorded limits. Phase 2 requires separate owner authorization after independent review of Phase 1. See [Progress](PROGRESS.md) for both decisions. Phases 1–9 deliver V1.0, spot gold technical analysis from import through scheduled and interactive research. G1 requires every mandatory V1 criterion and the actual-file replay in [Acceptance criteria](ACCEPTANCE_CRITERIA.md). Conditional integrations carry separate readiness labels.
 
 ## Sequential future gates
 

@@ -1,8 +1,8 @@
 # Instructions for repository agents
 
-Repository policy · G0 approved for Phase 0 only · Phase 1 requires separate owner authorization · [Documentation index](docs/INDEX.md)
+Repository policy · G0 approved · Owner authorized Phase 1 (P01-T01 to P01-T04) on 2026-12-05 within C6, C7 and the [recorded limits](docs/PROGRESS.md) · Phase 2 requires separate owner authorization after independent review of Phase 1 · [Documentation index](docs/INDEX.md)
 
-Applies to the entire trading-analysis repository. Phase 0 is documentation and read-only inspection only. Stop at independent review. Approval must be explicit and recorded.
+Applies to the entire trading-analysis repository. Phase 1 is the only authorized implementation scope. Stop at the Phase 1 independent review gate. Approval must be explicit and recorded.
 
 ## Start or resume
 

@@ -83,7 +83,7 @@ For D07–D12 and the operating budgets in D15, a pre-phase review occurs at the
 
 | Owner and deadline | Evidence or decision needed | Impact if absent |
 |---|---|---|
-| Owner, before P01-T01 | Separately authorize Phase 1 scope within C6/C7 | No implementation |
+| Owner, before P01-T01 | Separately authorize Phase 1 scope within C6/C7 | Satisfied 2026-12-05. See the [owner's authorization](PROGRESS.md) |
 | Owner/data lead before real-data admission | D02–04 written rights, source basis/unit, session/day mapping, finality, gaps, flat bar and modeled-clock policy | Actual CSV held. Strict historical availability cannot be inferred even with permission |
 | Platform lead, P01 | License choice, dependency lock, SQL portability, data retention limits | No distributable package or untested pins |
 | Data lead, P01 adapter admission | D13 keyed fixture, quota, entitlement, cost cap, retention and destinations | Live integration pending, CSV/mock continue |
@@ -92,3 +92,19 @@ For D07–D12 and the operating budgets in D15, a pre-phase review occurs at the
 | Operations/owner, P09 | Recovery/performance budgets, capacity, production deployment and license compliance | Production gate conditional on verified targets |
 
 No preexisting approved designs were found. Record future decisions with date, approver, affected IDs, alternatives, compatibility tests and superseding ID. Retain superseded records.
+
+## Owner decisions at Phase 1 start · 2026-12-05 to 2026-12-06
+
+On 2026-12-05 the project owner authorized P01-T01 to P01-T04 and their 24 children within C6, C7 and the recorded limits. The [gate ledger](PROGRESS.md) contains the verbatim authorization, subsequent owner replies and Git record. Phase 2 requires separate owner authorization after independent review of Phase 1.
+
+**D15 runtime amendment (owner, 2026-12-05 to 2026-12-06).** D15 previously called for an isolated Python 3.12 compatibility trial as the local runtime. The development machine lacks 3.12. The owner approved the installed Homebrew CPython 3.13.9 as the pinned local runtime. Retain Python 3.12 compatibility with Ruff target `py312`, mypy `python_version = "3.12"` and package metadata `requires-python = ">=3.12,<3.14"`. P01-T01.1 exercises the local pin. P01-T01.4 provides the remote-only 3.12 leg.
+
+Local installs and tests establish 3.13.9 behaviour. Dependencies or runtime behaviour can still differ on 3.12 despite static checks. Repeat TC-004a on a remote Python 3.12 runner, including both clean installs, direct-version comparison and offline imports. That trial and the remote CI run remain NOT VERIFIED until remote evidence exists. Run the applicable commands locally and record their results separately. Reversal would require provisioning 3.12 locally, rebuilding the environment, revalidating the lock and repeating TC-004a and the local suite. No data migration is involved. D15 operating budgets remain due before P09.
+
+**PostgreSQL test boundary (owner, 2026-12-06).** Use the installed PostgreSQL 16.4 binaries for a disposable project cluster if disk use permits. Keep its data directory outside the repository, bind only to `127.0.0.1:54329`, supply `TRADING_ANALYSIS_TEST_POSTGRES_URL` to the tests and delete the cluster at the end of the work. Never contact the existing PostgreSQL 16.4 service on port 5432 or any other existing server. If the variable is absent, skip with `BLOCKED: no disposable PostgreSQL instance` and record the PostgreSQL half of TC-006 as BLOCKED until fresh/upgrade, constraint and recovery results exist on the disposable cluster.
+
+**Commit rule (owner, 2026-12-05).** “Commit ต่อ slice + เพดาน 45”. After independent review passes, the planner may make a local commit for that slice on `ai/delegate-20261205-2346`. Stage by explicit path only. Broad staging, forced staging and pushing remain prohibited.
+
+### Phase 1 implementation decision records
+
+Use `P1-Dnn` for each entry. Record date, context, choice, reason, affected IDs, compatibility tests and reviewer flag.

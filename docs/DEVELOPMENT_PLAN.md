@@ -8,7 +8,7 @@ The canonical task ledger preserves PLAN §31 IDs. Prefixing any ID with V1- giv
 
 Read approved inputs → define cases → implement only authorized tasks → run listed tests and earlier regressions → check criteria → update docs → independent review → resolve findings → rerun → obtain explicit owner approval. Every phase after P00 depends on the signed previous gate. Rows within a phase run in order. TC numbers in each row refer to same-numbered AC entries in [Acceptance criteria](ACCEPTANCE_CRITERIA.md). Ranges are inclusive.
 
-Task DONE requires its artifact and passing applicable evidence. Phase completion additionally requires updated scope, risks, decisions, progress and test records, zero unresolved CRITICAL/HIGH findings, independent verdict and owner sign-off. P00 DONE rows mean planning deliverables were checked by the author. The owner approved G0 for Phase 0 only after R5. Phase 1 requires a separate explicit start decision. TODO means unstarted, IN_PROGRESS means active, BLOCKED requires evidence, owner and unblock condition. Later phases remain TODO until authorized. Apply [testing](TESTING_STRATEGY.md) and [security](SECURITY.md) incrementally, including schema changes beyond P01.
+Task DONE requires its artifact and passing applicable evidence. Phase completion additionally requires updated scope, risks, decisions, progress and test records, zero unresolved CRITICAL/HIGH findings, independent verdict and owner sign-off. P00 DONE rows mean planning deliverables were checked by the author. G0 is approved. On 2026-12-05 the owner authorized Phase 1 (P01-T01 to P01-T04) within C6, C7 and the recorded limits. Phase 2 requires separate owner authorization after independent review of Phase 1. TODO means unstarted, IN_PROGRESS means active, BLOCKED requires evidence, owner and unblock condition. Later phases remain TODO until authorized. Apply [testing](TESTING_STRATEGY.md) and [security](SECURITY.md) incrementally, including schema changes beyond P01.
 
 ## Phase 0 · Project foundation
 
@@ -28,7 +28,7 @@ Establish a repeatable offline input prefix. Gate all data by rights from the fi
 
 | Task | Depends on | Deliverable | TC / AC suffix | Status |
 |---|---|---|---|---|
-|P01-T01|G0, independent C3–C5 review and separate Phase 1 authorization|Local project and registry milestone|004–006|TODO|
+|P01-T01|G0 approved, independent C3–C5 review complete, owner authorization recorded for 2026-12-05|Local project and registry milestone|004–006|IN_PROGRESS|
 |P01-T02|P01-T01|Authorized daily import milestone|007–008, 011|TODO|
 |P01-T03|P01-T02|Computed period query milestone|009|TODO|
 |P01-T04|P01-T03|Provider integration milestone|010, repeat 011|TODO|

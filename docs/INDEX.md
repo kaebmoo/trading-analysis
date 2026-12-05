@@ -1,6 +1,6 @@
 # Documentation index
 
-Phase 0 · navigation · [Repository overview](../README.md)
+Phase 1 · navigation · [Repository overview](../README.md)
 
 Read [PLAN.md](../PLAN.md) as the master specification. The original Phase 0 packet contains 34 documents including this index and one private quality report. The [independent review register](REVIEW_REPORT.md) tracks the subsequent verdict and corrections. Status labels in the original packet describe the handoff. See [Progress](PROGRESS.md) for the current gate.
 
@@ -11,7 +11,8 @@ Read [PLAN.md](../PLAN.md) as the master specification. The original Phase 0 pac
 - [Independent re-review R2](reviews/V1_PHASE_0_REVIEW_REPORT_R2.md)
 - [Independent re-review R3](reviews/V1_PHASE_0_REVIEW_REPORT_R3.md) — C1 and C2 verified. Eight-table baseline.
 - [Independent re-review R4](reviews/V1_PHASE_0_REVIEW_REPORT_R4.md) — notes N5–N7 and the eight-table baseline before the owner's amendment.
-- [Independent re-review R5](reviews/V1_PHASE_0_REVIEW_REPORT_R5.md) — C1–C5 met at design level. [Owner decision](PROGRESS.md) approves G0 for Phase 0 only. Phase 1 awaits separate authorization.
+- [Independent re-review R5](reviews/V1_PHASE_0_REVIEW_REPORT_R5.md) — C1–C5 met at design level. G0 is approved. On 2026-12-05 the owner authorized Phase 1 (P01-T01 to P01-T04) within C6, C7 and the [recorded limits](PROGRESS.md). Phase 2 requires separate owner authorization after independent review of Phase 1.
+- [Phase 1 pre-implementation baseline](PHASE_1_BASELINE.md) — scope, test coverage and open items at authorization.
 - Current design, including the post-R5 [rights policy](SECURITY.md) — [seven-table decision](DECISIONS.md), [column dictionary and glossary](DATA_DICTIONARY.md), [finality rules](DATA_SOURCES.md), [acceptance checklist](ACCEPTANCE_CRITERIA.md) and [task dependencies](DEVELOPMENT_PLAN.md).
 - [Phase 0 · Independent review packet](PHASE_0_SUMMARY.md)
 - [trading-analysis](../README.md)

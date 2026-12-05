@@ -6,7 +6,7 @@ A planned Python research platform for continuous technical analysis, starting w
 
 ## Current state
 
-**G0 approved for Phase 0 only on 2026-12-05. Phase 1 is unstarted and requires separate owner authorization.** R5 met C1–C5 at design level. C6/C7 remain in force. See the [review register](docs/REVIEW_REPORT.md) for findings and remediation. The repository contains planning documents.
+**G0 is approved. On 2026-12-05 the owner authorized Phase 1 (P01-T01 to P01-T04) within C6, C7 and the recorded limits. Phase 2 requires separate owner authorization after independent review of Phase 1.** R5 met C1–C5 at design level. C6/C7 remain in force. See the [review register](docs/REVIEW_REPORT.md) for findings and remediation. The repository contains planning documents.
 
 - Start with the [Phase 0 report](docs/PHASE_0_SUMMARY.md) and [master plan](PLAN.md).
 - Review [architecture](docs/ARCHITECTURE.md), [methodology](docs/ANALYSIS_METHODOLOGY.md) and [data permissions](docs/DATA_SOURCES.md).

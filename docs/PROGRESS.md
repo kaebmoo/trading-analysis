@@ -1,8 +1,8 @@
 # Progress and review handoff
 
-Phase 0 complete · Phase 1 unstarted · [Documentation index](INDEX.md)
+G0 approved · Phase 1 authorized within C6, C7 and recorded limits · [Documentation index](INDEX.md)
 
-Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-05, Asia/Bangkok.
+Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-06, Asia/Bangkok.
 
 ## G0 approved for Phase 0 only · 2026-12-05
 
@@ -156,3 +156,42 @@ caf06da9c5ca53699150dd301b9520b8def02589e0e6614bd95cff668b633abe  docs/SECURITY.
 ```
 
 Restoring the previous headers in memory reproduced both hashes. Local links resolved and `git ls-files --stage` was empty. No commit or implementation. Phase 1 still requires separate owner authorization.
+
+## Phase 1 owner authorization · given 2026-12-05, recorded 2026-12-06 (Asia/Bangkok)
+
+```text
+Owner authorization and limits
+I am the project owner. I explicitly authorize Version 1.0 Phase 1: milestones P01-T01 to P01-T04 and their 24 child tasks in docs/DEVELOPMENT_PLAN.md. Record this authorization verbatim, with the date, in docs/PROGRESS.md before starting P01-T01.
+
+Limits of this authorization:
+- Condition C6 applies. Use synthetic fixtures only. Do not import, parse, analyze or copy values from data/raw or docs/DATA_QUALITY_REPORT.md. The PLAN §25 actual-file exercise is out of scope.
+- New files under docs/ are not ignored by Git. Keep them free of source values.
+- You may create a project-local virtual environment and install the pinned dependencies the approved plan requires. If Python 3.12 is not installed, tell me how you propose to install it before doing so.
+- For PostgreSQL tests use only a disposable local instance created for this project. Never connect to, migrate or modify any existing database server. If no disposable instance is available, record the PostgreSQL half of TC-006 as BLOCKED with the evidence needed. Do not mark it passed.
+- CI checks that need a remote runner cannot run without a push. Run the same commands locally, record the remote run as NOT VERIFIED, and do not push.
+- No credentialed or live provider calls. Record P01-T04.5 as on hold under D13.
+
+Baseline commit
+Before writing any code, commit the current Phase 0 documentation as the baseline. Stage files by explicit path only. Never use `git add -A`, `git add .` or `-f`. Confirm with `git status --ignored` that the three restricted paths stay untracked. Do not push. After that, make no further commits without asking me.
+```
+
+### Baseline and Git record
+
+On 2026-12-05 at 23:41:19 +0700, `master` received `a2607645474141ebe7659c1443cc42c130eaa4be` (“Add Phase 0 documentation baseline”). The baseline handoff records 45 paths staged by explicit path (44 Markdown files and `.gitignore`) and a `git status --ignored` check showing all three restricted paths ignored and untracked. The implementation branch `ai/delegate-20261205-2346` was created from that commit.
+
+The local reflog for `origin/master` (github.com/kaebmoo/trading-analysis) records an update by push to the same commit on 2026-12-05 at 23:42:17 +0700. The Phase 1 implementation session did not make that push and has pushed nothing. The handoff also records that an uncommitted “Local baseline authorization” note appeared in this file around that time and the same outside process reverted it before commit. On 2026-12-06 the owner said a concurrent Codex session probably performed both actions. The actor is unconfirmed. **Open record item for the owner:** authorization for that push is unrecorded.
+
+### Subsequent owner decisions (Asia/Bangkok)
+
+- **Commits, 2026-12-05.** The owner selected “Commit ต่อ slice + เพดาน 45”. The planner may commit locally on `ai/delegate-20261205-2346` after a slice passes independent review, staging explicit paths only. The prohibition on broad or forced staging and pushing continues.
+- **Implementer access, 2026-12-05.** The owner selected “อนุญาต ไฟล์อยู่ที่เดิม”. The Codex implementer may read the repository with the three restricted paths left in place. The do-not-read instruction relies on the implementer observing it and has no enforced access barrier.
+- **Runtime, 2026-12-05 to 2026-12-06.** The development-machine inventory supplied to the owner lists 3.9.6, 3.10.11, 3.11.14, 3.13.9 and 3.14.3. Python 3.12 is absent. The owner replied “ควรใช้ที่มีอยู่ แต่จะใช้ version ไหนดี” and then “เห็นด้วยกับ Python 3.13.9 และ cluster PostgreSQL ใช้แล้วทิ้งบนพอร์ต 54329 (ถ้าไม่ทำให้เปลืองเนื้อที่บน disk)”. The [D15 amendment](DECISIONS.md) pins Homebrew CPython 3.13.9 locally, Ruff target `py312`, mypy `python_version = "3.12"` and `requires-python = ">=3.12,<3.14"`. The Python 3.12 trial runs only in remote CI and remains NOT VERIFIED until a remote run exists.
+- **PostgreSQL, 2026-12-06.** The owner identified port 5432 as an existing PostgreSQL 16.4 service with other databases. Never contact it. Subject to the disk-space condition above, tests may use the installed 16.4 binaries to create a project-only disposable cluster outside the repository, listening only on `127.0.0.1:54329`. Delete the cluster at the end of the work. Supply it through `TRADING_ANALYSIS_TEST_POSTGRES_URL`. When absent, skip the PostgreSQL cases with reason `BLOCKED: no disposable PostgreSQL instance` and record the PostgreSQL half of TC-006 as BLOCKED pending a run on that cluster.
+
+P01-T01 starts after this record. C6 and C7 remain in force. Only the P01-T01 parent opens in this documentation slice. All 24 children remain TODO. The [baseline assessment](PHASE_1_BASELINE.md) precedes implementation. The next step is independent review of this slice. Phase 2 requires separate owner authorization after independent review of Phase 1.
+
+**Slice 01 author checks, 2026-12-06.** The four acceptance `grep -c` commands each returned 1 (exit 0). The stale-gate grep returned no matches (exit 1, expected). File existence, index entry, baseline diff and whitespace checks exited 0. A read-only Python check (exit 0) verified the verbatim block, 164 relative links, permitted edit locations, 4 parent states, 24 TODO children and their 36 TC/AC pairs. `git status --porcelain --untracked-files=all` and `git diff --cached --exit-code` exited 0 with only the eight permitted worktree paths changed and nothing staged. Application, database and CI tests are outside this documentation slice. Independent review and the owner's push-authorization record item remain open.
+
+## Phase 1 evidence log
+
+Add one dated entry per completed child task with its ID, commands, exit codes, counts, skips and limits.

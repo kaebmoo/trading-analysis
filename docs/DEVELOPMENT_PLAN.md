@@ -45,8 +45,8 @@ Keep the four parent IDs as milestones. A dotted suffix identifies one independe
 | P01-T01.4 | CI workflow | TC-004d | DONE |
 | P01-T01.5 | Registry migration | TC-006a, TC-006b | DONE |
 | P01-T01.6 | Instrument and series resolver | TC-005a | DONE |
-| P01-T01.7 | Session profile resolver | TC-005b | IN_PROGRESS |
-| P01-T01.8 | Local migration command | TC-004e | TODO |
+| P01-T01.7 | Session profile resolver | TC-005b | DONE |
+| P01-T01.8 | Local migration command | TC-004e | DONE |
 | P01-T02.1 | Rights decision and private audit boundary | TC-011a, TC-011b, TC-011c | TODO |
 | P01-T02.2 | Market input migration | TC-006a, TC-006b | TODO |
 | P01-T02.3 | Bounded CSV parser | TC-007a, TC-007b | TODO |

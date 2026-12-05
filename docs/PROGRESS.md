@@ -277,3 +277,19 @@ Add one dated entry per completed child task with its ID, commands, exit codes, 
   - `.venv/bin/python -m pytest -q -k "tc_005b"` exited 0 with 43 passed, 2 skipped and 373 deselected. Both `TZ=Asia/Bangkok` and `TZ=America/New_York` exited 0 with those same counts. Every offline skip had reason `BLOCKED: no disposable PostgreSQL instance`. The `ZoneInfo(` grep returned exit 1 with no matches.
   - With the supplied disposable PostgreSQL URL, `.venv/bin/python -m pytest -q -rs` exited 1 with 337 passed, 81 setup errors and 0 skips. The sandbox returned `Operation not permitted` on the connection to `127.0.0.1:54329` before schema creation. PostgreSQL acceptance and cluster cleanup verification are BLOCKED until the independent reviewer reruns the suite and checks the cluster. Port 5432 was never contacted.
   - Worktree base `ff0a276` on `ai/delegate-20261205-2346`. Git status showed only allowed paths and nothing staged. The independent reviewer regenerates `uv.lock` and runs the two-engine acceptance checks. Remote CI remains NOT VERIFIED. Phase 2 still requires separate owner authorization after independent Phase 1 review.
+
+### Reviewer evidence E (P01-T01.7, observed by the reviewer on 2026-12-06, macOS arm64, CPython 3.13.9, commit 50fd1e7)
+
+- `uv lock` exit 0, 55 packages, tzdata 2026.6 (IANA 2026f) as a direct pin. `uv sync --frozen --extra postgres` exit 0.
+- With `TRADING_ANALYSIS_TEST_POSTGRES_URL` pointing at the project's disposable PostgreSQL 16.4 cluster on 127.0.0.1:54329: `pytest -q -rs` exit 0, 418 passed, 0 skipped. TC-005b passed on SQLite and PostgreSQL.
+- With the variable unset: `make check` exit 0, 337 passed, 81 skipped, every skip `BLOCKED: no disposable PostgreSQL instance`.
+- `TZ=Asia/Bangkok` and `TZ=America/New_York` runs of `pytest -k tc_005b` both exit 0 with 43 passed and 2 skipped: the resolver does not depend on the process timezone.
+- The existing PostgreSQL service on port 5432 was never contacted.
+
+- **2026-12-06 · P01-T01.8 · DONE on SQLite (implementer, slice 09 round 2).**
+  - With `TRADING_ANALYSIS_TEST_POSTGRES_URL` unset, `make check` exited 0 with 355 passed and 83 skipped. Ruff lint and format, mypy and the tracked-file secret scan exited 0. A direct offline scan of the five new Python files exited 0 with zero findings.
+  - `.venv/bin/python -m pytest -q -k "tc_004e"` exited 0 with 18 passed, 2 skipped and 418 deselected. `make migration-check` exited 0 with 166 passed, 66 skipped and 206 deselected. Every skip had reason `BLOCKED: no disposable PostgreSQL instance`.
+  - In a temporary directory, the installed `trading-analysis db migrate` exited 0 twice and printed `db migrate: empty -> 0001` followed on the second run by `db migrate: 0001 -> 0001 (no change)`. `trading-analysis nope` exited 2. The tests also exercised `python -m trading_analysis` and verified the unchanged schema and data digest on SQLite.
+  - With the supplied disposable PostgreSQL URL, `.venv/bin/python -m pytest -q -rs` exited 1 with 355 passed, 83 setup errors and 0 skips. The sandbox denied connection to `127.0.0.1:54329` with `Operation not permitted` before schema creation. The PostgreSQL cases and cluster cleanup check are BLOCKED pending the independent reviewer's run on the disposable instance. Port 5432 was never contacted.
+  - Worktree base `50fd1e7` on `ai/delegate-20261205-2346`. `git status --porcelain --untracked-files=all`, `git diff --check`, and the README link check exited 0. Only allowed paths changed and nothing is staged. No application `*.db` files were found in the checked worktree. The ignored mypy cache contains its own `*.db` files.
+  - The parent P01-T01 awaits the planner's record after independent review. Remote CI remains NOT VERIFIED. Phase 2 requires separate owner authorization after independent Phase 1 review.

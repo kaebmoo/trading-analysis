@@ -14,6 +14,9 @@ dependencies = [
     "tzdata==2026.6",
 ]
 
+[project.scripts]
+trading-analysis = "trading_analysis.cli.main:main"
+
 [project.optional-dependencies]
 postgres = ["psycopg[binary]==3.3.9"]
 

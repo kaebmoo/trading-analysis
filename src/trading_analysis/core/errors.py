@@ -15,3 +15,10 @@ class ConfigurationError(TradingAnalysisError):
 
     code: ClassVar[str] = "INVALID_CONFIGURATION"
     exit_code: ClassVar[int] = 2
+
+
+class UnavailableError(TradingAnalysisError):
+    """Report an unavailable resource with a safe diagnostic."""
+
+    code: ClassVar[str] = "UNAVAILABLE"
+    exit_code: ClassVar[int] = 4

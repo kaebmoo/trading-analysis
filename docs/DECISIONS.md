@@ -120,3 +120,4 @@ Use `P1-Dnn` for each entry. Record date, context, choice, reason, affected IDs,
 - Affected IDs include P01-T01.7, TC-005b and P0-DATA-003. P0-DATA-003 stays OPEN pending P01-T02.2. N10 remains with D03 at source admission.
 - Compatibility tests are `test_tc_005b_hash_envelope_and_exclusions`, `test_tc_005b_hash_changes_for_each_field`, `test_tc_005b_boundary_offsets`, `test_tc_005b_tzdata_mismatch` and `test_tc_005b_registration_and_resolution`.
 - Independent reviewer to confirm at the Phase 1 gate.
+- Known limitation: an exception can close or reshape a scheduled session but cannot open a session on a weekday that is not scheduled. A calendar that needs this is decided with D03 at source admission.

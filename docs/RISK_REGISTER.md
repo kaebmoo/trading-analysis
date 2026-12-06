@@ -20,5 +20,6 @@ Planning assessment linked to [decisions](DECISIONS.md). Probability and impact 
 | R12 | Duplicate jobs, missed notifications or irrecoverable history | M/H | D11 fences, UNKNOWN state, timed restore and reconciliation | Operations | P08–09 | OPEN |
 | R13 | Unsupported dependencies or platform differences | M/M | D15 clean target install, dual-store CI and dependency audits | Platform | P01–09 | OPEN |
 | R14 | Portfolio privacy or agent scope escalation | M/H | Read-only inputs, tenant isolation, per-tool grants, audit and kill switch | Security | V5 | DEFERRED |
+| R15 | No admitted external provider. The live adapter and its verification are outstanding | H/H | Keep CSV and mock paths available. Verify bounded transport against a scripted transport only. Collect D13 evidence and written rights before requesting owner admission | Project owner and data lead | P01 | OPEN |
 
 HOLD blocks the affected use, OPEN requires mitigation evidence, DEFERRED must reopen before its release. Record owner, residual impact and explicit acceptance for closure. Risk estimates do not override finding severity.

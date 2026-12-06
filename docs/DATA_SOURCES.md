@@ -34,6 +34,26 @@ Documentation checked 2026-12-05. No authenticated requests, purchases or subscr
 
 Data lead must record permission for local retention, backups, derived snapshots, display, exports, LLM and Telegram separately for **every** source, including CSV. Deny unapproved destinations. Verify symbol, unit, bid/ask/mid, timestamp conventions, holiday/DST samples, overlap, corrections, latency, cost cap and throttling with authorized samples. Keep each source in a separate series. Never substitute futures (including GC=F), ETFs or a different feed. Implement one external adapter when suitable and authorized. Otherwise record the blocker and exercise all contracts with CSV and mock.
 
+### D13 admission record · 2026-12-06
+
+Evidence comes from the candidate table above. The documentation check on 2026-12-05 was unauthenticated.
+
+| TC-010d evidence | Twelve Data | Alpha Vantage |
+|---|---|---|
+| Spot identity | PRESENT — the [XAU/USD listing](https://twelvedata.com/markets/300755/commodity/xau-usd) identifies gold spot | MISSING — verify the historical series is XAU/USD spot. The commodity functions identify XAU but the table leaves historical spot USD OHLC unverified |
+| Unit and quote basis | MISSING — confirm price unit, quote currency and bid/ask/mid basis for the series | MISSING — confirm price unit, quote currency and bid/ask/mid basis for the series |
+| Daily OHLC | MISSING — the catalog describes daily aggregate OHLC. Confirm daily OHLC for this symbol and plan | MISSING — confirm historical spot USD daily OHLC |
+| Session cutoff and finality | MISSING — verify the symbol's cutoff, zone, holiday/DST treatment and finality rule | MISSING — verify the symbol's cutoff, zone, holiday/DST treatment and finality rule |
+| History depth | MISSING — confirm eligible daily coverage for this symbol and plan | MISSING — confirm eligible daily coverage for this symbol and plan |
+| Access and entitlement | MISSING — Basic is listed for the symbol. Verify keyed daily endpoint entitlement for the intended plan | MISSING — keys are documented. Confirm entitlement for the required historical endpoint |
+| Quota | PRESENT — [Individual pricing](https://twelvedata.com/pricing) lists Basic at 8 credits/min and 800/day. Confirm endpoint weights and applicable quota before integration | MISSING — verify endpoint-specific quota and weights. The general 25/day figure covers most datasets |
+| Prices | PRESENT — [Individual pricing](https://twelvedata.com/pricing) lists Basic at $0 and Grow from $29/month billed monthly. Confirm applicable tier before integration | MISSING — verify the price for the entitled endpoint |
+| Cost cap | MISSING — record the approved cap and credit cost for the entitled plan | MISSING — record the approved cap and credit cost for the entitled plan |
+| Retention rights | MISSING — obtain written permission for local storage and derived snapshots | MISSING — obtain written permission for local storage and derived snapshots |
+| Destination rights | MISSING — obtain separate written rights for display, backups, exports, LLM and Telegram | MISSING — obtain separate written rights for display, backups, exports, LLM and Telegram |
+
+Admission is **BLOCKED** for both candidates. The project owner owns the D13 decision and the data lead owns evidence collection. Obtain dated primary evidence for every missing item and written rights, then record an owner decision reopening D13. Run TC-010e with permitted fixtures and mock credentials after admission and record live verification separately. [Decision record](DECISIONS.md#outstanding-decisions)
+
 ## Boundary
 
 `MarketDataProvider` offers `fetch_history(symbol, timeframe, start, end)` over [start,end), `fetch_latest(symbol,timeframe)` and `health_check()`. Resolve provider symbols through a versioned instrument profile. Return typed bars with provenance, source revision/finality and times when supplied, pagination token, capability metadata or typed errors. Latest may be partial. Reject unsupported intervals. Use HTTPX with allowlisted hosts, TLS, 5 s connect/20 s read, bounded pages, maximum three attempts for safe transient failures, exponential jitter and Retry-After. Enforce configured weighted minute/day budgets and stop at cost cap. Log feed, lag, attempts and sanitized status. CSV works offline.

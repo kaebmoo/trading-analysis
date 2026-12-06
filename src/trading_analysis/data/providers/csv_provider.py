@@ -54,9 +54,12 @@ class CsvProvider:
             raise base.ProviderUnavailableError from None
         if len(data) > self._max_bytes:
             raise base.ProviderUnavailableError
-        return parse_csv(
-            data, self._csv_profile, max_bytes=self._max_bytes, max_rows=self._max_rows
-        )
+        try:
+            return parse_csv(
+                data, self._csv_profile, max_bytes=self._max_bytes, max_rows=self._max_rows
+            )
+        except TooManyRowsError:
+            raise base.ProviderUnavailableError from None
 
     def _bars(self, symbol: str) -> tuple[base.ProviderBar, ...]:
         try:
@@ -97,8 +100,6 @@ class CsvProvider:
         for loader in self._sources.values():
             try:
                 self._read(loader)
-            except TooManyRowsError:
-                return base._health(self.name, False)
             except CsvFileError:
                 # Fetching validates content. A readable malformed file can be available.
                 continue

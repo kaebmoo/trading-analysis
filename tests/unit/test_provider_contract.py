@@ -240,6 +240,9 @@ def test_tc_010a_unavailable(profile: SessionProfile) -> None:
         assert adapter.health_check() == base.ProviderHealth(
             adapter.name, False, "SOURCE_UNAVAILABLE"
         )
+    assert_fetch_error(
+        csv_adapter(profile, max_rows=1), (base.ProviderUnavailableError, "PROVIDER_UNAVAILABLE", 4)
+    )
     broken = csv_adapter(profile, Mock(side_effect=RuntimeError(PATH_CANARY)))
     assert broken.health_check() == base.ProviderHealth(broken.name, False, "SOURCE_UNAVAILABLE")
     mock.set_available(True)
@@ -272,9 +275,9 @@ def test_tc_010a_file_errors_and_empty_script(profile: SessionProfile) -> None:
         assert_error(caught, "PROVIDER_DATA_INVALID", 4)
         assert csv.health_check() == base.ProviderHealth(csv.name, True, "OK")
     bounded = csv_adapter(profile, max_rows=1)
-    with pytest.raises(base.InvalidProviderDataError) as too_many:
+    with pytest.raises(base.ProviderUnavailableError) as too_many:
         bounded.fetch_latest(SYMBOL, "1D")
-    assert_error(too_many, "PROVIDER_DATA_INVALID", 4)
+    assert_error(too_many, "PROVIDER_UNAVAILABLE", 4)
     assert bounded.health_check() == base.ProviderHealth(bounded.name, False, "SOURCE_UNAVAILABLE")
     empty = mock_provider.MockProvider({SYMBOL: ()})
     with pytest.raises(base.NoProviderDataError) as missing:

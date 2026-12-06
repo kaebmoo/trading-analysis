@@ -2,12 +2,17 @@
 
 from collections.abc import Container
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import ClassVar, Literal, Protocol, runtime_checkable
 
 from trading_analysis.core.canonical import canonical_hash
-from trading_analysis.core.errors import InvalidInputError, TradingAnalysisError, UnavailableError
+from trading_analysis.core.errors import (
+    ConfigurationError,
+    InvalidInputError,
+    TradingAnalysisError,
+    UnavailableError,
+)
 
 
 @dataclass(frozen=True)
@@ -98,6 +103,41 @@ class InvalidProviderDataError(_ProviderError, UnavailableError):
 
 class NoProviderDataError(_ProviderError, UnavailableError):
     code, message = "PROVIDER_NO_DATA", "The provider has no bar for this symbol."
+
+
+class ExternalProvidersDisabledError(_ProviderError, ConfigurationError):
+    code, message = "EXTERNAL_PROVIDERS_DISABLED", "External provider connections are disabled."
+
+
+class ProviderQuotaError(_ProviderError, UnavailableError):
+    code, message = "PROVIDER_QUOTA_EXHAUSTED", "The provider request quota is exhausted."
+
+
+class ProviderCostCapError(_ProviderError, UnavailableError):
+    code, message = "PROVIDER_COST_CAP", "The provider cost cap has been reached."
+
+
+class ProviderRateLimitedError(_ProviderError, UnavailableError):
+    code, message = "PROVIDER_RATE_LIMITED", "The provider throttled the request."
+
+
+class ProviderRejectedError(_ProviderError, UnavailableError):
+    code, message = "PROVIDER_REJECTED", "The provider rejected the request."
+
+
+class ProviderAuthError(_ProviderError, UnavailableError):
+    code, message = "PROVIDER_AUTH_FAILED", "Provider authentication or entitlement failed."
+
+
+def validate_bar(bar: ProviderBar) -> bool:
+    """Check finite, ordered spot prices, volume and UTC publication time."""
+    prices = (bar.open, bar.high, bar.low, bar.close)
+    return (
+        all(price.is_finite() for price in prices)
+        and 0 < bar.low <= min(bar.open, bar.close) <= max(bar.open, bar.close) <= bar.high
+        and (bar.volume is None or (bar.volume.is_finite() and bar.volume >= 0))
+        and (bar.published_at is None or bar.published_at.utcoffset() == timedelta(0))
+    )
 
 
 def _check_market(symbol: str, timeframe: str, symbols: Container[str]) -> None:

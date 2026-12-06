@@ -1,20 +1,10 @@
 """Offline scripted market data adapter."""
 
 from collections.abc import Mapping, Sequence
-from datetime import date, timedelta
+from datetime import date
 from itertools import pairwise
 
 from trading_analysis.data.providers import base
-
-
-def _valid_bar(bar: base.ProviderBar) -> bool:
-    prices = (bar.open, bar.high, bar.low, bar.close)
-    return (
-        all(price.is_finite() for price in prices)
-        and 0 < bar.low <= min(bar.open, bar.close) <= max(bar.open, bar.close) <= bar.high
-        and (bar.volume is None or (bar.volume.is_finite() and bar.volume >= 0))
-        and (bar.published_at is None or bar.published_at.utcoffset() == timedelta(0))
-    )
 
 
 class MockProvider:
@@ -38,7 +28,7 @@ class MockProvider:
         self._available = True
         self._bars = {symbol: tuple(series) for symbol, series in bars.items()}
         for series in self._bars.values():
-            if any(not _valid_bar(bar) for bar in series) or any(
+            if any(not base.validate_bar(bar) for bar in series) or any(
                 a.session_date >= b.session_date for a, b in pairwise(series)
             ):
                 raise base.InvalidProviderDataError

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from argparse import ArgumentParser, Namespace
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, TextIO
@@ -11,6 +12,7 @@ from uuid import UUID
 
 from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
+from sqlalchemy import Engine
 from sqlalchemy.exc import InterfaceError, OperationalError
 
 from trading_analysis.core.clock import system_clock
@@ -124,16 +126,9 @@ def _summary(result: Receipt | Preview, command: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run_data(
-    settings: Settings,
-    args: Namespace,
-    stdout: TextIO,
-    providers: Mapping[str, MarketDataProvider] | None = None,
-) -> None:
-    """Run a local data command and display its authorized summary."""
-    syncing = getattr(args, "data_sync", False)
-    if not syncing and not settings.csv_import_enabled:
-        raise ConfigurationError("CSV import is disabled")
+@contextmanager
+def engine_at_head(settings: Settings) -> Iterator[Engine]:
+    """Open the configured engine and require the current migration head."""
     engine = create_engine_for_url(settings.database_url)
     try:
         try:
@@ -146,6 +141,22 @@ def run_data(
             ScriptDirectory.from_config(_config(settings.database_url)).get_heads()
         ):
             raise SchemaNotReadyError()
+        yield engine
+    finally:
+        engine.dispose()
+
+
+def run_data(
+    settings: Settings,
+    args: Namespace,
+    stdout: TextIO,
+    providers: Mapping[str, MarketDataProvider] | None = None,
+) -> None:
+    """Run a local data command and display its authorized summary."""
+    syncing = getattr(args, "data_sync", False)
+    if not syncing and not settings.csv_import_enabled:
+        raise ConfigurationError("CSV import is disabled")
+    with engine_at_head(settings) as engine:
         series = RegistryService(engine).resolve_series(
             args.symbol, provider=args.provider, series_id=args.series_id
         )
@@ -217,6 +228,3 @@ def run_data(
             raise InvalidInputError(
                 next(issue.rule for issue in result.issues if issue.location == "FILE")
             )
-
-    finally:
-        engine.dispose()

@@ -36,3 +36,10 @@ def find_profile(conn: Connection, name: str, version: str) -> SessionProfile | 
     query = select(session_profiles).where(cols.name == name, cols.version == version)
     row = conn.execute(query).mappings().one_or_none()
     return SessionProfile(**row) if row is not None else None
+
+
+def list_profiles(conn: Connection) -> list[tuple[str, str, str, UUID]]:
+    """List profile names, editions, zones and IDs in edition order."""
+    p = session_profiles.c
+    query = select(p.name, p.version, p.zone, p.id).order_by(p.name, p.version)
+    return [tuple(row) for row in conn.execute(query)]

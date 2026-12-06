@@ -89,3 +89,8 @@ class ProfileService:
     def resolve(self, profile_id: UUID, label: date) -> domain.SessionResolution:
         """Resolve a label with the stored edition, including absent profiles."""
         return domain.resolve_session(self._get(profile_id), label)
+
+    def list_profiles(self) -> list[tuple[str, str, str, UUID]]:
+        """List the public identity and zone of each named edition."""
+        with self._engine.connect() as conn:
+            return profiles.list_profiles(conn)

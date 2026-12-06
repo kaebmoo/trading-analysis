@@ -9,7 +9,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Never, TextIO
 
-from trading_analysis.cli import data
+from trading_analysis.cli import data, registry
 from trading_analysis.core.errors import TradingAnalysisError
 from trading_analysis.core.settings import load_settings
 from trading_analysis.services.migrations import migrate_database
@@ -50,6 +50,9 @@ def _parse_args(argv: Sequence[str], stdout: TextIO, stderr: TextIO) -> argparse
     )
     data.add_sync_arguments(sync_command)
     sync_command.set_defaults(data_sync=True)
+    registry.add_commands(
+        groups.add_parser("registry", help="manage the registry", allow_abbrev=False)
+    )
     args = parser.parse_args(argv)
     if getattr(args, "data_sync", False) and args.start >= args.end:
         sync_command.error("invalid session range")
@@ -77,6 +80,9 @@ def main(
         settings = load_settings(os.environ if environ is None else environ, args.env_file)
         if getattr(args, "data_import", False) or getattr(args, "data_sync", False):
             data.run_data(settings, args, stdout, providers)
+            return 0
+        if hasattr(args, "registry_command"):
+            registry.run_registry(settings, args, stdout)
             return 0
         outcome = migrate_database(settings)
         suffix = "" if outcome.changed else " (no change)"

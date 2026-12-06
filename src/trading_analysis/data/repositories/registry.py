@@ -79,3 +79,33 @@ def fetch_profile(conn: Connection, profile_id: UUID) -> ProfileIdentity | None:
     query = select(cols.id, cols.name, cols.version, cols.verification, cols.profile_hash)
     row = conn.execute(query.where(cols.id == profile_id)).mappings().one_or_none()
     return ProfileIdentity(**row) if row is not None else None
+
+
+def list_instruments(conn: Connection) -> list[tuple[str, str, bool, UUID]]:
+    """List instrument keys, symbols, enabled flags and IDs in key order."""
+    i = instruments.c
+    query = select(i.public_key, i.symbol, i.enabled, i.id).order_by(i.public_key)
+    return [tuple(row) for row in conn.execute(query)]
+
+
+type SeriesListing = tuple[UUID, str, str, str, str, str, str, int]
+
+
+def list_registered_series(conn: Connection) -> list[SeriesListing]:
+    """List series metadata with the public instrument and profile identities."""
+    s, i, p = series.c, instruments.c, session_profiles.c
+    query = (
+        select(
+            s.id,
+            i.public_key,
+            s.provider,
+            s.quote_basis,
+            p.name,
+            p.version,
+            s.rights_profile,
+            s.generation,
+        )
+        .select_from(series.join(instruments).join(session_profiles))
+        .order_by(i.public_key, s.provider, s.quote_basis, p.name, p.version, s.id)
+    )
+    return [tuple(row) for row in conn.execute(query)]

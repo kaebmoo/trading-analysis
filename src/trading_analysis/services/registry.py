@@ -162,3 +162,13 @@ class RegistryService:
                 profile_verification=profile.verification,
                 profile_hash=profile.profile_hash,
             )
+
+    def list_instruments(self) -> list[tuple[str, str, bool, UUID]]:
+        """List registered instruments, including disabled ones."""
+        with self._engine.connect() as conn:
+            return registry.list_instruments(conn)
+
+    def list_series(self) -> list[registry.SeriesListing]:
+        """List registered series with their instrument keys and named editions."""
+        with self._engine.connect() as conn:
+            return registry.list_registered_series(conn)

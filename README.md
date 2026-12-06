@@ -24,8 +24,8 @@ trading-analysis --env-file PATH db migrate
 | 0 | Success or no change |
 | 1 | Other failure |
 | 2 | Invalid arguments or configuration |
-| 3 | Unauthorized, reserved for later commands |
-| 4 | Database unavailable |
+| 3 | Unauthorized operation or output destination |
+| 4 | Unavailable database, schema, provider or audit log, or publication paused |
 
 ## Data import
 
@@ -50,6 +50,12 @@ trading-analysis data import --symbol SYNTH/USD --file path/to/synthetic.csv --p
 ```
 
 C6 permits synthetic fixtures only. Do not import from `data/raw/`, `docs/DATA_QUALITY_REPORT.md` or `docs/reviews/V1_PHASE_0_REVIEW_REPORT.md` under the current authorization.
+
+## Data sync
+
+Run `trading-analysis [--env-file PATH] data sync --symbol SYMBOL --start YYYY-MM-DD --end YYYY-MM-DD` after migration. The daily session-label range includes `--start` and excludes `--end`. Use `--provider NAME` or `--series-id UUID` to narrow series selection and `--actor ALIAS` to select a grant alias (default `owner`). Python callers supply adapters to `main(..., providers=...)`, keyed by registered provider identifier. D13 admission is deferred. The console script has no adapter and returns `PROVIDER_NOT_CONFIGURED` for a registered series. Sync requires `sync` at `local_database` and `receipt_read` at `local_session` for a terminal or `local_file` for redirected output.
+
+The summary starts with `data sync: <STATUS> generation <n>`, followed by the receipt UUID, provider identifier, batch SHA-256, row counts, UTC range and any issues. It contains no prices or volumes. An identical batch returns the same receipt with `(replay)` and no new market writes. Current rights still apply. Exit codes are `0` for success or replay, `2` for invalid arguments or input, `3` for denial, `4` for unavailability and `1` for unexpected failure.
 
 ## Development checks
 

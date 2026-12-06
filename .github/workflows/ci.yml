@@ -1,5 +1,5 @@
 # make ci includes the migration checks (TC-006) on SQLite and the disposable PostgreSQL service.
-# Remote execution is NOT VERIFIED until the owner authorizes a push.
+# The runner image is pinned: CPython 3.13.9 is not published for ubuntu-latest (26.04). See docs/DECISIONS.md P1-D23.
 name: CI
 
 on: [push, pull_request]
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

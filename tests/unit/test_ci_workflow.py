@@ -13,6 +13,7 @@ def test_tc_004d_workflow_runs_checks_on_both_versions() -> None:
     assert workflow.is_file()
     contents = workflow.read_text(encoding="utf-8")
     assert 'python-version: ["3.12", "3.13.9"]' in contents
+    assert "runs-on: ubuntu-24.04" in contents
     assert "uv sync --frozen" in contents
     assert "make ci" in contents
     assert re.search(r"^permissions:\s*\n +contents: read$", contents, re.MULTILINE)

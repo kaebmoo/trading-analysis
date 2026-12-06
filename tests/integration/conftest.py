@@ -1,6 +1,7 @@
 """Isolated database fixtures for migration and storage tests."""
 
 import os
+import sys
 from collections import abc
 from collections.abc import Iterator
 from contextlib import AbstractContextManager, contextmanager
@@ -251,3 +252,17 @@ def prefix_url(
             admin.dispose()
 
     return open_prefix
+
+
+@pytest.fixture
+def isolated_providers() -> Iterator[None]:
+    """Keep lazy sync imports from masking the import-only CLI contract."""
+    prefixes = ("trading_analysis.data.providers", "trading_analysis.services.syncing")
+    previous = set(sys.modules)
+    yield
+    for name in sorted(sys.modules.keys() - previous, reverse=True):
+        if any(name == prefix or name.startswith(f"{prefix}.") for prefix in prefixes):
+            module = sys.modules.pop(name)
+            parent, _, child = name.rpartition(".")
+            if getattr(sys.modules.get(parent), child, None) is module:
+                delattr(sys.modules[parent], child)

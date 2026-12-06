@@ -97,6 +97,12 @@ class ProviderUnavailableError(_ProviderError, UnavailableError):
     code, message = "PROVIDER_UNAVAILABLE", "The provider source is unavailable."
 
 
+class ProviderNotConfiguredError(_ProviderError, UnavailableError):
+    """The selected series has no injected adapter."""
+
+    code, message = "PROVIDER_NOT_CONFIGURED", "No provider adapter is configured for this series."
+
+
 class InvalidProviderDataError(_ProviderError, UnavailableError):
     code, message = "PROVIDER_DATA_INVALID", "The provider data failed validation."
 

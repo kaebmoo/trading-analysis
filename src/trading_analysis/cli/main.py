@@ -17,6 +17,8 @@ from trading_analysis.services.migrations import migrate_database
 if TYPE_CHECKING:
     from _typeshed import SupportsWrite
 
+    from trading_analysis.data.providers.base import MarketDataProvider
+
 
 def _parse_args(argv: Sequence[str], stdout: TextIO, stderr: TextIO) -> argparse.Namespace:
     class Parser(argparse.ArgumentParser):
@@ -26,6 +28,8 @@ def _parse_args(argv: Sequence[str], stdout: TextIO, stderr: TextIO) -> argparse
         def error(self, message: str) -> Never:
             # Argparse's default diagnostic can repeat arbitrary input values.
             self.print_usage(stderr)
+            if self.prog != "trading-analysis data sync":
+                print("error: invalid arguments", file=stderr)
             self.exit(2, None)
 
     parser = Parser(prog="trading-analysis", allow_abbrev=False)
@@ -41,7 +45,15 @@ def _parse_args(argv: Sequence[str], stdout: TextIO, stderr: TextIO) -> argparse
     )
     data.add_import_arguments(import_command)
     import_command.set_defaults(data_import=True)
-    return parser.parse_args(argv)
+    sync_command = data_commands.add_parser(
+        "sync", help="sync daily bars from an injected adapter", allow_abbrev=False
+    )
+    data.add_sync_arguments(sync_command)
+    sync_command.set_defaults(data_sync=True)
+    args = parser.parse_args(argv)
+    if getattr(args, "data_sync", False) and args.start >= args.end:
+        sync_command.error("invalid session range")
+    return args
 
 
 def main(
@@ -50,6 +62,7 @@ def main(
     environ: Mapping[str, str] | None = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
+    providers: Mapping[str, MarketDataProvider] | None = None,
 ) -> int:
     """Run the command and return its process exit code."""
     stdout = sys.stdout if stdout is None else stdout
@@ -60,11 +73,10 @@ def main(
         except SystemExit as error:
             if error.code == 0:
                 return 0
-            print("error: invalid arguments", file=stderr)
             return 2
         settings = load_settings(os.environ if environ is None else environ, args.env_file)
-        if getattr(args, "data_import", False):
-            data.run_import(settings, args, stdout)
+        if getattr(args, "data_import", False) or getattr(args, "data_sync", False):
+            data.run_data(settings, args, stdout, providers)
             return 0
         outcome = migrate_database(settings)
         suffix = "" if outcome.changed else " (no change)"

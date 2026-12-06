@@ -1,9 +1,12 @@
-"""Wire local CSV imports to the guarded market data service."""
+"""Wire local imports and sync to the guarded market data service."""
+
+from __future__ import annotations
 
 from argparse import ArgumentParser, Namespace
+from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import TextIO
+from typing import TYPE_CHECKING, TextIO
 from uuid import UUID
 
 from alembic.migration import MigrationContext
@@ -31,6 +34,9 @@ from trading_analysis.services.market_query import MarketQueryService
 from trading_analysis.services.registry import RegistryService
 from trading_analysis.services.rights import Authorization, FileGrantSource, RightsService
 
+if TYPE_CHECKING:
+    from trading_analysis.data.providers.base import MarketDataProvider
+
 
 def _capture(value: str) -> datetime:
     instant = datetime.fromisoformat(value)
@@ -39,12 +45,16 @@ def _capture(value: str) -> datetime:
     return instant.astimezone(UTC)
 
 
+def _session_date(value: str) -> date:
+    day = date.fromisoformat(value)
+    if day.isoformat() != value:
+        raise ValueError("expected YYYY-MM-DD")
+    return day
+
+
 def _correction(value: str) -> tuple[date, CorrectionAuthority]:
     label, reference, reason = value.split(":")
-    day = date.fromisoformat(label)
-    if day.isoformat() != label:
-        raise ValueError("expected YYYY-MM-DD")
-    return day, CorrectionAuthority(reference, reason)
+    return _session_date(label), CorrectionAuthority(reference, reason)
 
 
 def add_import_arguments(parser: ArgumentParser) -> None:
@@ -71,12 +81,22 @@ def add_import_arguments(parser: ArgumentParser) -> None:
     )
 
 
-def _summary(result: Receipt | Preview) -> str:
+def add_sync_arguments(parser: ArgumentParser) -> None:
+    """Register the local sync command's arguments."""
+    parser.add_argument("--symbol", required=True)
+    parser.add_argument("--start", type=_session_date, required=True, metavar="YYYY-MM-DD")
+    parser.add_argument("--end", type=_session_date, required=True, metavar="YYYY-MM-DD")
+    parser.add_argument("--provider")
+    parser.add_argument("--series-id", type=UUID)
+    parser.add_argument("--actor", default="owner")
+
+
+def _summary(result: Receipt | Preview, command: str) -> str:
     counts = result.counts
     if isinstance(result, Receipt):
         replay = " (replay)" if result.replay else ""
         lines = [
-            f"data import: {result.status} generation {result.generation}{replay}",
+            f"data {command}: {result.status} generation {result.generation}{replay}",
             f"receipt: {result.id}",
         ]
     else:
@@ -104,9 +124,15 @@ def _summary(result: Receipt | Preview) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run_import(settings: Settings, args: Namespace, stdout: TextIO) -> None:
-    """Run a guarded import and display the authorized receipt summary."""
-    if not settings.csv_import_enabled:
+def run_data(
+    settings: Settings,
+    args: Namespace,
+    stdout: TextIO,
+    providers: Mapping[str, MarketDataProvider] | None = None,
+) -> None:
+    """Run a local data command and display its authorized summary."""
+    syncing = getattr(args, "data_sync", False)
+    if not syncing and not settings.csv_import_enabled:
         raise ConfigurationError("CSV import is disabled")
     engine = create_engine_for_url(settings.database_url)
     try:
@@ -136,7 +162,14 @@ def run_import(settings: Settings, args: Namespace, stdout: TextIO) -> None:
             max_bytes=settings.csv_max_bytes,
             max_rows=settings.csv_max_rows,
         )
-        guarded = GuardedMarketData(engine, rights, imports, MarketQueryService(engine))
+        sync = None
+        if syncing:
+            from trading_analysis.services.syncing import SyncService
+
+            provider = None if providers is None else providers.get(series.source)
+            if provider is not None:
+                sync = SyncService(engine, clock=system_clock, provider=provider)
+        guarded = GuardedMarketData(engine, rights, imports, MarketQueryService(engine), sync=sync)
         destination = (
             DestinationClass.LOCAL_SESSION if stdout.isatty() else DestinationClass.LOCAL_FILE
         )
@@ -163,7 +196,11 @@ def run_import(settings: Settings, args: Namespace, stdout: TextIO) -> None:
 
         result: Receipt | Preview
         authorization: Authorization | None
-        if args.preview:
+        if syncing:
+            result, authorization = guarded.commit_sync(
+                args.actor, series.series_id, args.start, args.end, output=destination
+            )
+        elif args.preview:
             result, authorization = guarded.preview_import(
                 args.actor, series.series_id, destination, load
             )
@@ -173,12 +210,13 @@ def run_import(settings: Settings, args: Namespace, stdout: TextIO) -> None:
             )
         if authorization is None:
             raise RuntimeError("Missing receipt display authorization")
-        summary = _summary(result)
+        summary = _summary(result, "sync" if syncing else "import")
         rights.recheck(authorization)
         stdout.write(summary)
         if result.status == "REJECTED":
             raise InvalidInputError(
                 next(issue.rule for issue in result.issues if issue.location == "FILE")
             )
+
     finally:
         engine.dispose()

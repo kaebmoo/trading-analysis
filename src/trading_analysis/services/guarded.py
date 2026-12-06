@@ -2,6 +2,8 @@
 
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import date
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from sqlalchemy import Engine
@@ -16,6 +18,9 @@ from trading_analysis.services.market_query import DailyQuery, DailyResult, Mark
 from trading_analysis.services.period_query import PeriodQuery, PeriodQueryService, PeriodResult
 from trading_analysis.services.rights import Authorization, RightsService
 
+if TYPE_CHECKING:
+    from trading_analysis.services.syncing import SyncService
+
 
 class GuardedMarketData:
     """Service entry point for callers that need current market-data rights."""
@@ -28,12 +33,14 @@ class GuardedMarketData:
         queries: MarketQueryService,
         *,
         periods: PeriodQueryService | None = None,
+        sync: "SyncService | None" = None,
     ) -> None:
         self._engine = engine
         self._rights = rights
         self._imports = imports
         self._queries = queries
         self._periods = periods
+        self._sync = sync
 
     def rights_request(
         self, actor: str, series_id: UUID, operation: Operation, destination: DestinationClass
@@ -83,6 +90,35 @@ class GuardedMarketData:
         request = _load_import(load, authorization)
         self._rights.recheck(authorization)
         return self._imports.commit(request), output_authorization
+
+    def commit_sync(
+        self,
+        actor: str,
+        series_id: UUID,
+        start: date,
+        end: date,
+        *,
+        output: DestinationClass | None = None,
+    ) -> tuple[Receipt, Authorization | None]:
+        """Authorize before fetching and recheck before committing the prepared batch."""
+        from trading_analysis.data.providers.base import ProviderNotConfiguredError
+        from trading_analysis.services.syncing import SyncRequest
+
+        if self._sync is None:
+            raise ProviderNotConfiguredError
+        authorization = self._rights.authorize(
+            self.rights_request(actor, series_id, Operation.SYNC, DestinationClass.LOCAL_DATABASE)
+        )
+        output_authorization = None
+        if output is not None:
+            output_authorization = self._rights.authorize(
+                self.rights_request(actor, series_id, Operation.RECEIPT_READ, output)
+            )
+        batch = self._sync.prepare(
+            SyncRequest(series_id, start, end, actor, authorization.decision.grant_version)
+        )
+        self._rights.recheck(authorization)
+        return self._sync.commit(batch), output_authorization
 
     def daily(
         self, actor: str, query: DailyQuery, destination: DestinationClass

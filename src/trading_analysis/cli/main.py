@@ -87,6 +87,8 @@ def main(
         )
     except TradingAnalysisError as error:
         print(f"error: {error.code}: {error}", file=stderr)
+        if error.hint is not None:
+            print(f"hint: {error.hint}", file=stderr)
         return error.exit_code
     except Exception:
         print("error: INTERNAL_ERROR: unexpected failure", file=stderr)

@@ -346,7 +346,8 @@ def test_tc_007i_series_filters(local_import: ImportCli, tmp_path: Path) -> None
     assert store.run(path, symbol="UNREGISTERED") == (
         2,
         "",
-        "error: UNKNOWN_SYMBOL: No instrument matches the requested identifier\n",
+        "error: UNKNOWN_SYMBOL: No instrument matches the requested identifier\n"
+        'hint: register the instrument and a series with "trading-analysis registry", then retry\n',
     )
     assert store.snapshot() == before and not LOG.exists()
     assert store.run(path, *CAPTURE, "--provider", FEED.provider)[0] == 0

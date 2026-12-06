@@ -7,7 +7,7 @@ from contextlib import ExitStack, suppress
 from pathlib import Path
 from stat import S_IMODE, S_ISDIR, S_ISREG
 
-from trading_analysis.core.errors import AuditUnavailableError
+from trading_analysis.core.errors import AuditPathNotPrivateError, AuditUnavailableError
 from trading_analysis.domain.rights import RightsEvent
 from trading_analysis.services.rights import DecisionSink
 
@@ -56,8 +56,10 @@ def _open_private_directory(parent: int, name: str, stack: ExitStack) -> int:
     fd = os.open(name, _DIRECTORY_FLAGS, dir_fd=parent)
     stack.callback(os.close, fd)
     info = os.fstat(fd)
-    if not S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+    if not S_ISDIR(info.st_mode) or info.st_uid != os.geteuid():
         raise AuditUnavailableError()
+    if info.st_mode & 0o077:
+        raise AuditPathNotPrivateError()
     if created and S_IMODE(info.st_mode) != 0o700:
         os.fchmod(fd, 0o700)
     return fd
@@ -73,13 +75,10 @@ def _open_private_file(parent: int, name: str, stack: ExitStack) -> int:
         created = True
     stack.callback(os.close, fd)
     info = os.fstat(fd)
-    if (
-        not S_ISREG(info.st_mode)
-        or info.st_uid != os.geteuid()
-        or info.st_mode & 0o077
-        or info.st_nlink != 1
-    ):
+    if not S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_nlink != 1:
         raise AuditUnavailableError()
+    if info.st_mode & 0o077:
+        raise AuditPathNotPrivateError()
     if created and S_IMODE(info.st_mode) != 0o600:
         os.fchmod(fd, 0o600)
     return fd

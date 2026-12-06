@@ -2,12 +2,18 @@
 
 from typing import ClassVar
 
+AUDIT_PATH_NOT_PRIVATE_HINT = (
+    "make the audit directories owner-only (chmod 700) and the audit log owner-only (chmod 600), "
+    "then retry"
+)
+
 
 class TradingAnalysisError(Exception):
     """Base application error. Supply only diagnostics safe to print."""
 
     code: ClassVar[str] = "TRADING_ANALYSIS_ERROR"
     exit_code: ClassVar[int] = 1
+    hint: ClassVar[str | None] = None
 
 
 class ConfigurationError(TradingAnalysisError):
@@ -45,6 +51,12 @@ class AuditUnavailableError(UnavailableError):
 
     def __init__(self, message: str = "rights audit log unavailable") -> None:
         super().__init__(message)
+
+
+class AuditPathNotPrivateError(AuditUnavailableError):
+    """An otherwise valid audit path grants access to group or other users."""
+
+    hint = AUDIT_PATH_NOT_PRIVATE_HINT
 
 
 class SchemaNotReadyError(UnavailableError):

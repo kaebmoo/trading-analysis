@@ -11,6 +11,13 @@ from trading_analysis.core.errors import TradingAnalysisError
 
 type VolumeKind = Literal["none", "unreliable", "reliable"]
 
+UNKNOWN_SYMBOL_HINT = (
+    'register the instrument and a series with "trading-analysis registry", then retry'
+)
+INACTIVE_INSTRUMENT_HINT = (
+    'enable the instrument with "trading-analysis registry instrument-enable", then retry'
+)
+
 
 class RegistryError(TradingAnalysisError):
     """Invalid input, unknown or ambiguous identity, or conflicting registry state."""
@@ -20,6 +27,7 @@ class RegistryError(TradingAnalysisError):
 
 class UnknownSymbolError(RegistryError):
     code = "UNKNOWN_SYMBOL"
+    hint = UNKNOWN_SYMBOL_HINT
 
 
 class AmbiguousSeriesError(RegistryError):
@@ -32,6 +40,7 @@ class SeriesNotFoundError(RegistryError):
 
 class InactiveInstrumentError(RegistryError):
     code = "INACTIVE_INSTRUMENT"
+    hint = INACTIVE_INSTRUMENT_HINT
 
 
 class UnitMismatchError(RegistryError):

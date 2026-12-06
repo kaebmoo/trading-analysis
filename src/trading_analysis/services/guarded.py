@@ -1,0 +1,108 @@
+"""Authorize access to previews, imports and daily market data."""
+
+from collections.abc import Callable
+from dataclasses import replace
+from uuid import UUID
+
+from sqlalchemy import Engine
+
+from trading_analysis.core.errors import InvalidInputError
+from trading_analysis.data.repositories.registry import fetch_series
+from trading_analysis.domain.registry import SeriesNotFoundError
+from trading_analysis.domain.rights import DestinationClass, Operation, RightsRequest
+from trading_analysis.services.csv_import import CsvImportRequest, CsvImportService
+from trading_analysis.services.importing import Preview, Receipt
+from trading_analysis.services.market_query import DailyQuery, DailyResult, MarketQueryService
+from trading_analysis.services.rights import Authorization, RightsService
+
+
+class GuardedMarketData:
+    """Service entry point for callers that need current market-data rights."""
+
+    def __init__(
+        self,
+        engine: Engine,
+        rights: RightsService,
+        imports: CsvImportService,
+        queries: MarketQueryService,
+    ) -> None:
+        self._engine = engine
+        self._rights = rights
+        self._imports = imports
+        self._queries = queries
+
+    def rights_request(
+        self, actor: str, series_id: UUID, operation: Operation, destination: DestinationClass
+    ) -> RightsRequest:
+        """Resolve registry metadata or raise InvalidInputError or SeriesNotFoundError."""
+        if not isinstance(series_id, UUID):
+            raise InvalidInputError("Invalid rights request")
+        with self._engine.connect() as conn:
+            series = fetch_series(conn, series_id)
+        if series is None:
+            raise SeriesNotFoundError("The requested series does not exist")
+        try:
+            return RightsRequest(actor, series_id, series.rights_profile, operation, destination)
+        except ValueError:
+            raise InvalidInputError("Invalid rights request") from None
+
+    def preview_import(
+        self,
+        actor: str,
+        series_id: UUID,
+        destination: DestinationClass,
+        load: Callable[[], CsvImportRequest],
+    ) -> tuple[Preview, Authorization]:
+        """Authorize before loading the CSV and return the authorization for display."""
+        authorization = self._rights.authorize(
+            self.rights_request(actor, series_id, Operation.PREVIEW, destination)
+        )
+        return self._imports.preview(_load_import(load, authorization)), authorization
+
+    def commit_import(
+        self,
+        actor: str,
+        series_id: UUID,
+        load: Callable[[], CsvImportRequest],
+        *,
+        output: DestinationClass | None = None,
+    ) -> tuple[Receipt, Authorization | None]:
+        """Authorize the write and any receipt output, then recheck before committing."""
+        authorization = self._rights.authorize(
+            self.rights_request(actor, series_id, Operation.IMPORT, DestinationClass.LOCAL_DATABASE)
+        )
+        output_authorization = None
+        if output is not None:
+            output_authorization = self._rights.authorize(
+                self.rights_request(actor, series_id, Operation.RECEIPT_READ, output)
+            )
+        request = _load_import(load, authorization)
+        self._rights.recheck(authorization)
+        return self._imports.commit(request), output_authorization
+
+    def daily(
+        self, actor: str, query: DailyQuery, destination: DestinationClass
+    ) -> tuple[DailyResult, Authorization]:
+        """Authorize before querying and return the authorization for display."""
+        if not isinstance(query, DailyQuery):
+            raise InvalidInputError("Invalid daily query")
+        authorization = self._rights.authorize(
+            self.rights_request(actor, query.series_id, Operation.QUERY, destination)
+        )
+        return self._queries.daily(query), authorization
+
+
+def _load_import(
+    load: Callable[[], CsvImportRequest], authorization: Authorization
+) -> CsvImportRequest:
+    request = load()
+    if (
+        not isinstance(request, CsvImportRequest)
+        or request.series_id != authorization.request.series_id
+    ):
+        raise InvalidInputError("The import request must match the authorized series")
+    return replace(
+        request,
+        actor=authorization.request.actor,
+        grant_version=authorization.decision.grant_version,
+    )

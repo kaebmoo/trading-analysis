@@ -5,7 +5,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime
 from operator import attrgetter
-from typing import Any
+from sqlite3 import Connection as SQLiteConnection
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 from sqlalchemy import Connection, Engine
@@ -237,6 +238,11 @@ class RevisionWriter:
                         isolation_level="REPEATABLE READ", postgresql_readonly=True
                     )
                 with conn.begin():
+                    # The default SQLite driver mode does not begin a transaction on SELECT.
+                    if conn.dialect.name == "sqlite":
+                        driver = cast(SQLiteConnection, conn.connection.driver_connection)
+                        if not driver.in_transaction:
+                            conn.exec_driver_sql("BEGIN")
                     series = fetch_series(conn, request.series_id)
                     if series is None:
                         raise SeriesNotFoundError("The requested series does not exist")

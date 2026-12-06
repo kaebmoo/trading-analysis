@@ -55,7 +55,7 @@ Keep the four parent IDs as milestones. A dotted suffix identifies one independe
 | P01-T02.6 | Revision writer | TC-008a, TC-008b, TC-008c, TC-008d | DONE |
 | P01-T02.7 | Import receipt | TC-007h | DONE |
 | P01-T02.8 | Point-in-time daily query | TC-008e | DONE |
-| P01-T02.9 | Local import command | TC-007i, TC-011a | TODO |
+| P01-T02.9 | Local import command | TC-007i, TC-011a | IN_PROGRESS |
 | P01-T03.1 | Weekly and monthly period query | TC-009a, TC-009b, TC-009c, TC-009d | TODO |
 | P01-T04.1 | CSV provider adapter | TC-010a | TODO |
 | P01-T04.2 | Mock provider adapter | TC-010a | TODO |

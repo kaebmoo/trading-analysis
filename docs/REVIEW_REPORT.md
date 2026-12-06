@@ -20,8 +20,20 @@ Reviewer note, R6: the record above, the rights logging amendment and the N11 an
 | 2026-12-05 | V1 · Phase 0 re-review R4 of the author's record after R3 | [V1_PHASE_0_REVIEW_REPORT_R4.md](reviews/V1_PHASE_0_REVIEW_REPORT_R4.md) | APPROVED WITH CONDITIONS, unchanged | 0 / 0 / 17 / 11 / 3 | Pending. G0 unsigned |
 | 2026-12-05 | V1 · Phase 0 re-review R5 of the D05/D06 amendment and the C3–C5 drafts | [V1_PHASE_0_REVIEW_REPORT_R5.md](reviews/V1_PHASE_0_REVIEW_REPORT_R5.md) | APPROVED WITH CONDITIONS, unchanged. C1–C5 met | 0 / 0 / 17 / 11 / 3 | G0 approved for Phase 0 only on 2026-12-05, see [Progress](PROGRESS.md). Phase 1 not authorized |
 | 2026-12-05 | V1 · Phase 0 re-review R6 of the G0 record, the rights logging amendment and N11/N12 | [V1_PHASE_0_REVIEW_REPORT_R6.md](reviews/V1_PHASE_0_REVIEW_REPORT_R6.md) | APPROVED WITH CONDITIONS, unchanged. C1–C5 met | 0 / 0 / 17 / 11 / 3 | Phase 1 authorization pending |
+| 2026-12-06 | V1 · Phase 0 and Phase 1 independent review P1-R1 (revision `598d1ea`, synthetic data only) | [V1_PHASE_1_REVIEW_REPORT.md](reviews/V1_PHASE_1_REVIEW_REPORT.md) | APPROVED WITH CONDITIONS (recommendation) | 0 / 0 / 3 / 4 / 7 | Pending. Not G1. Phase 2 not authorized |
 
-## Latest review · V1 Phase 0 re-review R6 · 2026-12-05
+## Latest review · V1 Phase 1 independent review P1-R1 · 2026-12-06
+
+Evidence revision: `598d1ea` on `master` (code identical to `3abd749`, the commit of reviewer evidence Z). Report: [V1_PHASE_1_REVIEW_REPORT.md](reviews/V1_PHASE_1_REVIEW_REPORT.md). Reviewer: Claude (Sonnet 5.5). Independence disclosure: the 30 Phase 0 and Phase 1 commits carry `Co-Authored-By: Claude Fable 5.2`. The reviewer is the same model family in a different session and wrote none of the code.
+
+- Recommended verdict **APPROVED WITH CONDITIONS**. Open: 0 CRITICAL, 0 HIGH, 3 MEDIUM, 4 LOW, 7 INFORMATIONAL (P1R-001 to P1R-014). The recommendation is not an approval and the review is not G1. The owner decides. Phase 2 needs a separate owner authorization after C7.
+- Independent synthetic tests passed on SQLite and a disposable PostgreSQL 16.4 cluster: the TC-007h receipt, retries and A-B-A history, frozen-clock finality, prefix equivalence with a failing mutation, week and month aggregation from hand-computed values, schema reflection, concurrency and crash recovery, rights and audit failures, and offline sync with the mock adapter.
+- A single user cannot complete the loop with the installed commands alone. Registering profile, instrument and series, writing the grants file, reading daily, weekly and monthly bars, and injecting a sync adapter need Python (P1R-001 to P1R-003). The README does not state these prerequisites.
+- NOT VERIFIED by the reviewer: two clean lock installs, Python 3.12, remote CI of `598d1ea`, `pip-audit`, TLS behaviour, primary evidence for D13. P01-T04.5 and TC-010e stay BLOCKED. The documents say commits after `b7b63b6` are unpushed, while local refs record a push of `598d1ea` on 2026-12-06 (P1R-006).
+- Addendum 2026-12-07 (report section 10): the owner allowed a read-only `gh` check. Remote CI run 47668369495 on `master` at `598d1ea` succeeded on Python 3.13.9 and 3.12, every step including `uv sync --frozen` and `make ci`. Logs were not opened. The owner decided to fix both code and documents for P1R-001 to P1R-003 (not yet done, needs an approved change record) and to defer the remaining NOT VERIFIED items to before real data. The recommendation is unchanged.
+- Phase 0 history, G0 and R1 to R6 are unchanged. The 13 MEDIUM, 9 LOW and 2 INFORMATIONAL Phase 0 findings stay OPEN as listed in the register below, including P0-QUANT-001 to 008, P0-TEST-001, P0-DOC-001 and P0-BACKTEST-001 before Phase 2.
+
+## Latest Phase 0 review · V1 Phase 0 re-review R6 · 2026-12-05
 
 Evidence revision: still no Git commit. The 44 paths listed by `git add -A --dry-run` at re-review are pinned by SHA-256 `69476cedf9f19c4a3655a175ecf8cbe9891b23567fed0b4967875e275f4f85c7`, taken before the R6 report was added and before this index was updated. The R5 input digest was reproduced from the author's hash list, so the 29 files not edited since R5 are byte-identical.
 

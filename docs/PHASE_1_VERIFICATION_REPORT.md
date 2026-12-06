@@ -32,10 +32,10 @@ The reviewer ran `.venv/bin/python -m pytest -q -k "tc_<id>"` for each test ID i
 
 | Test | Child task(s) | Result | Selector | S exit | S result | P exit | P result | Reviewer evidence | Limits |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-004a | P01-T01.1 | PASSED | `-k "tc_004a"` | 0 | 4 passed | 0 | 4 passed | Z, Y | Remote CI and local Python 3.12 are NOT VERIFIED as scoped below. |
+| TC-004a | P01-T01.1 | PASSED | `-k "tc_004a"` | 0 | 4 passed | 0 | 4 passed | Z, Y | Local Python 3.12 remains unverified. See the dated remote CI evidence below. |
 | TC-004b | P01-T01.2 | PASSED | `-k "tc_004b"` | 0 | 47 passed | 0 | 47 passed | Z | Shared limits below. |
 | TC-004c | P01-T01.3 | PASSED | `-k "tc_004c"` | 0 | 39 passed | 0 | 39 passed | Z | Shared limits below. |
-| TC-004d | P01-T01.4 | PASSED | `-k "tc_004d"` | 0 | 5 passed | 0 | 5 passed | Z, Y | Remote CI is NOT VERIFIED as scoped below. Evidence Y records the infrastructure failure. |
+| TC-004d | P01-T01.4 | PASSED | `-k "tc_004d"` | 0 | 5 passed | 0 | 5 passed | Z, Y | Evidence Y records the setup failure at `b7b63b6`. See the later successful run below. |
 | TC-004e | P01-T01.8 | PASSED | `-k "tc_004e"` | 0 | 19 passed, 2 skipped | 0 | 21 passed | Z | Offline composed smoke also covers TC-007i and TC-010f. |
 | TC-005a | P01-T01.6 | PASSED | `-k "tc_005a"` | 0 | 40 passed, 13 skipped | 0 | 53 passed | Z | Shared limits below. |
 | TC-005b | P01-T01.7 | PASSED | `-k "tc_005b"` | 0 | 43 passed, 2 skipped | 0 | 45 passed | Z | Shared limits below. |
@@ -112,17 +112,17 @@ The reviewer evidence covers 23 DONE tasks on the local engines, including the d
 
 The reviewer read GitHub Actions run `47594692329` with the owner's explicit permission. Its head was `b7b63b6` and the overall workflow conclusion was failure. Job `checks (3.12)` completed every step on CPython 3.12.16, including the PostgreSQL 16 CI service, `uv sync --frozen --extra postgres` and `make ci`. Pytest reported “1342 passed in 49.65s” with no skip reported. The migration check reported “560 passed, 782 deselected in 40.63s”. [Reviewer evidence Y](PROGRESS.md#phase-1-evidence-log)
 
-Job `checks (3.13.9)` failed at `actions/setup-python@v5` before installation or any check because the exact interpreter was unavailable for x64 on Ubuntu 26.04. P1-D23 fixes the runner image selection by pinning `ubuntu-24.04`. Locally there is only indirect evidence: a unit test asserts that the workflow names `ubuntu-24.04`, and the public runner manifest lists CPython 3.13.9 for Ubuntu 24.04. The fix has never run on a remote runner. It remains NOT VERIFIED remotely. [Reviewer evidence Y](PROGRESS.md#phase-1-evidence-log) · [Implementation decisions](DECISIONS.md#phase-1-implementation-decision-records)
+Job `checks (3.13.9)` failed at `actions/setup-python@v5` before installation or any check because the exact interpreter was unavailable for x64 on Ubuntu 26.04. P1-D23 fixes the runner image selection by pinning `ubuntu-24.04`. Locally there is only indirect evidence: a unit test asserts that the workflow names `ubuntu-24.04`, and the public runner manifest lists CPython 3.13.9 for Ubuntu 24.04. Corrected 2026-12-07. Both jobs passed with the pin at `598d1ea` on `origin/master`. [P1-R1 evidence](PROGRESS.md#p1-r1-remote-ci-evidence) [Reviewer evidence Y](PROGRESS.md#phase-1-evidence-log) · [Implementation decisions](DECISIONS.md#phase-1-implementation-decision-records)
 
 ## Standing limits
 
-1. **Remote CI.** One remote run exists (evidence Y) for commit b7b63b6 only. The Python 3.12 job passed including the CI PostgreSQL service. The 3.13.9 job failed at interpreter setup and ran no check. For b7b63b6 the remote run, the CI PostgreSQL service and the Python 3.12 leg are VERIFIED PASS. The remote 3.13.9 leg has never run and is NOT VERIFIED. Every commit after b7b63b6, including the runner fix P1-D23 and all of P01-T02.6 onward, is NOT VERIFIED remotely until the owner pushes again. The delegated run made no push.
+1. **Remote CI (corrected 2026-12-07).** At `b7b63b6` the Python 3.12 job passed and 3.13.9 failed at interpreter setup (evidence Y). At `598d1ea` on `origin/master`, both jobs passed with the P1-D23 runner pin. The reviewer read the job and step conclusions only. [P1-R1 evidence](PROGRESS.md#p1-r1-remote-ci-evidence)
 2. **Python 3.12 locally.** NOT VERIFIED. It is absent on the development machine. Local evidence is CPython 3.13.9 only.
 3. **Provider admission.** P01-T04.5 and TC-010e are BLOCKED under D13. Phase 1 made no credentialed or live provider call. The reviewer verified the bounded transport only against an in-process scripted transport. TLS behaviour and wire logging are unverified until a provider is admitted.
 4. **C6.** Synthetic fixtures only. The PLAN §25 / G1 actual-file exercise is out of scope and remains undone. Phase 1 imported, parsed or copied no restricted file. P0-DATA-003 stays OPEN.
-5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Only the Python 3.12 job at b7b63b6 provides evidence from the CI PostgreSQL service.
+5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Evidence Y gives detailed PostgreSQL results for Python 3.12 at `b7b63b6`. At `598d1ea`, both CI jobs passed the PostgreSQL-enabled workflow. Per-job counts were not verified (corrected 2026-12-07).
 6. **Permissions.** Permission tests assume a non-root runner.
-7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The approved Phase 1 plan contains no such command. This is recorded for the reviewer and was not added.
+7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The original submission contained no registry command. The 2026-12-07 remediation assigns it to P01-RW2.
 8. **Sync adapter.** `data sync` works only with an adapter injected by a Python caller. The console script has none and returns `PROVIDER_NOT_CONFIGURED`.
 
 ## Items for the independent reviewer to confirm
@@ -168,4 +168,8 @@ The decision records ask the independent reviewer to confirm the entries below a
 - Sync argument errors print usage without the `error: invalid arguments` line the other commands print.
 - The sync path constructs an unused CSV import service and reuses the “before importing data” wording of `SCHEMA_NOT_READY`.
 
-The results here use the reviewer's observations. No result comes from the implementer's sandbox alone. All PostgreSQL results are the reviewer's. Independent review is pending and this report confers no approval. [Gate submission](PROGRESS.md#phase-1-gate-submission--2026-12-06) · [Review instructions](../reviewer.md)
+The results here use the reviewer's observations. No result comes from the implementer's sandbox alone. All PostgreSQL results are the reviewer's. Independent review was pending when this report was submitted on 2026-12-06. See the P1-R1 result below. [Gate submission](PROGRESS.md#phase-1-gate-submission--2026-12-06) · [Review instructions](../reviewer.md)
+
+## Review P1-R1 and remediation
+
+On 2026-12-06 the P1-R1 reviewer recommended **APPROVED WITH CONDITIONS**. Phase 1 remains **submitted for independent review**. The original submission covered 24 child tasks, 36 TC/AC pairs and 23 decisions. The owner’s remediation plan adds five tasks, five acceptance pairs and five decisions. The new pairs await implementation and verification. After remediation the status will be **submitted for independent re-review** by a different reviewer. [Owner decisions, remediation tasks and CI evidence](PROGRESS.md#review-p1-r1-and-remediation--2026-12-07)

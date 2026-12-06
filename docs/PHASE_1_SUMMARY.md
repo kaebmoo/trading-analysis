@@ -96,13 +96,13 @@ For command arguments and output, see the [repository overview](../README.md).
 
 ## Standing limits
 
-1. **Remote CI.** One remote run exists (evidence Y) for commit b7b63b6 only. The Python 3.12 job passed including the CI PostgreSQL service. The 3.13.9 job failed at interpreter setup and ran no check. For b7b63b6 the remote run, the CI PostgreSQL service and the Python 3.12 leg are VERIFIED PASS. The remote 3.13.9 leg has never run and is NOT VERIFIED. Every commit after b7b63b6, including the runner fix P1-D23 and all of P01-T02.6 onward, is NOT VERIFIED remotely until the owner pushes again. The delegated run made no push.
+1. **Remote CI (corrected 2026-12-07).** At `b7b63b6` the Python 3.12 job passed and 3.13.9 failed at interpreter setup (evidence Y). At `598d1ea` on `origin/master`, both jobs passed with the P1-D23 runner pin. The reviewer read the job and step conclusions only. [P1-R1 evidence](PROGRESS.md#p1-r1-remote-ci-evidence)
 2. **Python 3.12 locally.** NOT VERIFIED. It is absent on the development machine. Local evidence is CPython 3.13.9 only.
 3. **Provider admission.** P01-T04.5 and TC-010e are BLOCKED under D13. Phase 1 made no credentialed or live provider call. The reviewer verified the bounded transport only against an in-process scripted transport. TLS behaviour and wire logging are unverified until a provider is admitted.
 4. **C6.** Synthetic fixtures only. The PLAN §25 / G1 actual-file exercise is out of scope and remains undone. Phase 1 imported, parsed or copied no restricted file. P0-DATA-003 stays OPEN.
-5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Only the Python 3.12 job at b7b63b6 provides evidence from the CI PostgreSQL service.
+5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Evidence Y gives detailed PostgreSQL results for Python 3.12 at `b7b63b6`. At `598d1ea`, both CI jobs passed the PostgreSQL-enabled workflow. Per-job counts were not verified (corrected 2026-12-07).
 6. **Permissions.** Permission tests assume a non-root runner.
-7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The approved Phase 1 plan contains no such command. This is recorded for the reviewer and was not added.
+7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The original submission contained no registry command. The 2026-12-07 remediation assigns it to P01-RW2.
 8. **Sync adapter.** `data sync` works only with an adapter injected by a Python caller. The console script has none and returns `PROVIDER_NOT_CONFIGURED`.
 
 ## Implementation and review record
@@ -113,10 +113,14 @@ The reviewer records 29 planned slices. The implementer authored source, test an
 
 The reviewer records that two slices needed a second round following a FAIL verdict. Slice 12 addressed the migration rollback rehearsal. Slice 24 addressed one test expectation the brief had not authorized and replaced a private HTTPX call with the public transport interface. Four rounds stopped on the implementer account's usage limit and were repeated. Those rounds changed nothing or were resumed.
 
-The reviewer disclosed one listing of file names in `docs/` and one by the implementer in slice 26. Both were names-only listings and no restricted content was opened. The owner pushed the branch through `b7b63b6`. The delegated run made no push. Its only credentialed access was the read-only look at that CI run with the owner's permission.
+The reviewer disclosed one listing of file names in `docs/` and one by the implementer in slice 26. Both were names-only listings and no restricted content was opened. The owner pushed the branch through `b7b63b6` during that run. The later submission `598d1ea` is on `origin/master` (corrected 2026-12-07). The delegated run made no push. Its only credentialed access was the read-only look at that CI run with the owner's permission.
 
 ## Outstanding work and next action
 
 The conditional adapter P01-T04.5 remains BLOCKED under D13. The G1 actual-file exercise remains out of scope. Phase 2 and all later work remain unstarted and unauthorized.
 
-Independent review is the earliest permitted action. The implementer waits for the review findings, then resolves every CRITICAL and HIGH finding and reruns verification. Only the owner can approve the gate. Phase 2 requires separate explicit owner authorization after independent review. [Review instructions](../reviewer.md) · [Gate submission](PROGRESS.md#phase-1-gate-submission--2026-12-06)
+At the 2026-12-06 submission, independent review was the earliest permitted action. The 2026-12-07 remediation record below gives the current handoff. Only the owner can approve the gate. Phase 2 requires separate explicit owner authorization after independent review. [Review instructions](../reviewer.md) · [Gate submission](PROGRESS.md#phase-1-gate-submission--2026-12-06)
+
+## Review P1-R1 and remediation
+
+On 2026-12-06 the P1-R1 reviewer recommended **APPROVED WITH CONDITIONS**. Phase 1 remains **submitted for independent review**. The original submission covered 24 child tasks, 36 TC/AC pairs and 23 decisions. The owner’s remediation plan adds five tasks, five acceptance pairs and five decisions. The new pairs await implementation and verification. After remediation the status will be **submitted for independent re-review** by a different reviewer. [Owner decisions, remediation tasks and CI evidence](PROGRESS.md#review-p1-r1-and-remediation--2026-12-07)

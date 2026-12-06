@@ -2,7 +2,7 @@
 
 G0 approved · Phase 1 authorized within C6, C7 and recorded limits · Phase 1 READY_FOR_INDEPENDENT_REVIEW (submitted 2026-12-06, not approved) · [Documentation index](INDEX.md)
 
-Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-06, Asia/Bangkok.
+Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-07, Asia/Bangkok. [Current remediation and handoff](#review-p1-r1-and-remediation--2026-12-07)
 
 ## G0 approved for Phase 0 only · 2026-12-05
 
@@ -185,7 +185,7 @@ The local reflog for `origin/master` (github.com/kaebmoo/trading-analysis) recor
 
 - **Commits, 2026-12-05.** The owner selected “Commit ต่อ slice + เพดาน 45”. The planner may commit locally on `ai/delegate-20261205-2346` after a slice passes independent review, staging explicit paths only. The prohibition on broad or forced staging and pushing continues.
 - **Implementer access, 2026-12-05.** The owner selected “อนุญาต ไฟล์อยู่ที่เดิม”. The Codex implementer may read the repository with the three restricted paths left in place. The do-not-read instruction relies on the implementer observing it and has no enforced access barrier.
-- **Runtime, 2026-12-05 to 2026-12-06.** The development-machine inventory supplied to the owner lists 3.9.6, 3.10.11, 3.11.14, 3.13.9 and 3.14.3. Python 3.12 is absent. The owner replied “ควรใช้ที่มีอยู่ แต่จะใช้ version ไหนดี” and then “เห็นด้วยกับ Python 3.13.9 และ cluster PostgreSQL ใช้แล้วทิ้งบนพอร์ต 54329 (ถ้าไม่ทำให้เปลืองเนื้อที่บน disk)”. The [D15 amendment](DECISIONS.md) pins Homebrew CPython 3.13.9 locally, Ruff target `py312`, mypy `python_version = "3.12"` and `requires-python = ">=3.12,<3.14"`. The Python 3.12 trial runs only in remote CI and remains NOT VERIFIED until a remote run exists.
+- **Runtime, 2026-12-05 to 2026-12-06.** The development-machine inventory supplied to the owner lists 3.9.6, 3.10.11, 3.11.14, 3.13.9 and 3.14.3. Python 3.12 is absent. The owner replied “ควรใช้ที่มีอยู่ แต่จะใช้ version ไหนดี” and then “เห็นด้วยกับ Python 3.13.9 และ cluster PostgreSQL ใช้แล้วทิ้งบนพอร์ต 54329 (ถ้าไม่ทำให้เปลืองเนื้อที่บน disk)”. The [D15 amendment](DECISIONS.md) pins Homebrew CPython 3.13.9 locally, Ruff target `py312`, mypy `python_version = "3.12"` and `requires-python = ">=3.12,<3.14"`. The Python 3.12 trial runs only in remote CI. Its job passed at `b7b63b6` and `598d1ea` (corrected 2026-12-07).
 - **PostgreSQL, 2026-12-06.** The owner reported that PostgreSQL was running on local port 5432. The planner identified it by read-only process and socket inspection, without connecting, as the machine's existing PostgreSQL 16.4 service with other databases in use. Never contact it. Subject to the disk-space condition above, tests may use the installed 16.4 binaries to create a project-only disposable cluster outside the repository, listening only on `127.0.0.1:54329`. Delete the cluster at the end of the work. Supply it through `TRADING_ANALYSIS_TEST_POSTGRES_URL`. When absent, skip the PostgreSQL cases with reason `BLOCKED: no disposable PostgreSQL instance` and record the PostgreSQL half of TC-006 as BLOCKED pending a run on that cluster.
 
 P01-T01 starts after this record. C6 and C7 remain in force. Only the P01-T01 parent opens in this documentation slice. All 24 children remain TODO. The [baseline assessment](PHASE_1_BASELINE.md) precedes implementation. The next step is independent review of this slice. Phase 2 requires separate owner authorization after independent review of Phase 1.
@@ -197,25 +197,25 @@ P01-T01 starts after this record. C6 and C7 remain in force. Only the P01-T01 pa
 **Phase 1 status: READY_FOR_INDEPENDENT_REVIEW**, submitted 2026-12-06 with the standing limits below. All 23 unconditional child tasks are DONE with reviewer-observed evidence on both engines. The one conditional task, P01-T04.5, is BLOCKED under D13 by the owner's instruction. The review gate allows this recorded conditional provider hold. The status is not an approval. The independent reviewer may return the submission. Only the owner can approve the gate, and Phase 2 needs separate explicit owner authorization after the review.
 
 - **Task ledger.** P01-T04 is `DONE (P01-T04.5 BLOCKED under D13)`. The project owner owns the hold. Reopening D13 requires an explicit owner decision supported by dated primary evidence and written rights. [Development plan](DEVELOPMENT_PLAN.md#phase-1-implementation-checklist) · [D13 admission record](DATA_SOURCES.md#d13-admission-record--2026-12-06)
-- **Git state.** Branch `ai/delegate-20261205-2346` had a clean worktree at `3abd749` before this documentation slice. The owner pushed through `b7b63b6`. Later commits are local only, per reviewer evidence Y.
+- **Git state.** Branch `ai/delegate-20261205-2346` had a clean worktree at `3abd749` before this documentation slice. The owner pushed through `b7b63b6`. The subsequent submission `598d1ea` is on `origin/master` (corrected 2026-12-07, see the P1-R1 record below).
 - **Commands and results.** The reviewer ran the checks at `3abd749`. See [reviewer evidence Z](#reviewer-evidence-z-final-phase-1-code-state-observed-by-the-reviewer-on-2026-12-06-macos-arm64-cpython-3139-commit-3abd749), the [verification report](PHASE_1_VERIFICATION_REPORT.md) and the [Phase 1 summary](PHASE_1_SUMMARY.md).
 - **Gate.** Independent review pending. Approver evidence for this gate is absent. Phase 2 and later work remain unstarted and unauthorized.
 - **Earliest permitted action.** Independent review under [reviewer.md](../reviewer.md). The implementer waits for its findings, then resolves all CRITICAL and HIGH findings and reruns verification. Phase 2 requires separate explicit owner authorization after the review.
 
 ### Standing limits
 
-1. **Remote CI.** One remote run exists (evidence Y) for commit b7b63b6 only. The Python 3.12 job passed including the CI PostgreSQL service. The 3.13.9 job failed at interpreter setup and ran no check. For b7b63b6 the remote run, the CI PostgreSQL service and the Python 3.12 leg are VERIFIED PASS. The remote 3.13.9 leg has never run and is NOT VERIFIED. Every commit after b7b63b6, including the runner fix P1-D23 and all of P01-T02.6 onward, is NOT VERIFIED remotely until the owner pushes again. The delegated run made no push.
+1. **Remote CI (corrected 2026-12-07).** At `b7b63b6` the Python 3.12 job passed and 3.13.9 failed at interpreter setup (evidence Y). At `598d1ea` on `origin/master`, both jobs passed with the P1-D23 runner pin. The reviewer read the job and step conclusions only. [P1-R1 evidence](PROGRESS.md#p1-r1-remote-ci-evidence)
 2. **Python 3.12 locally.** NOT VERIFIED. It is absent on the development machine. Local evidence is CPython 3.13.9 only.
 3. **Provider admission.** P01-T04.5 and TC-010e are BLOCKED under D13. Phase 1 made no credentialed or live provider call. The reviewer verified the bounded transport only against an in-process scripted transport. TLS behaviour and wire logging are unverified until a provider is admitted.
 4. **C6.** Synthetic fixtures only. The PLAN §25 / G1 actual-file exercise is out of scope and remains undone. Phase 1 imported, parsed or copied no restricted file. P0-DATA-003 stays OPEN.
-5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Only the Python 3.12 job at b7b63b6 provides evidence from the CI PostgreSQL service.
+5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Evidence Y gives detailed PostgreSQL results for Python 3.12 at `b7b63b6`. At `598d1ea`, both CI jobs passed the PostgreSQL-enabled workflow. Per-job counts were not verified (corrected 2026-12-07).
 6. **Permissions.** Permission tests assume a non-root runner.
-7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The approved Phase 1 plan contains no such command. This is recorded for the reviewer and was not added.
+7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The original submission contained no registry command. The 2026-12-07 remediation assigns it to P01-RW2.
 8. **Sync adapter.** `data sync` works only with an adapter injected by a Python caller. The console script has none and returns `PROVIDER_NOT_CONFIGURED`.
 
 ## Phase 1 evidence log
 
-Add one dated entry per completed child task with its ID, commands, exit codes, counts, skips and limits.
+Add one dated entry per completed child task with its ID, commands, exit codes, counts, skips and limits. The slice entries below describe the evidence available on their dates. For the subsequent push and remote results, see the [P1-R1 remote CI evidence](#p1-r1-remote-ci-evidence).
 
 - **2026-12-06 · P01-T01.2 · DONE (implementer).** Using the throwaway arm64 CPython 3.13.9 bootstrap environment, `PYTHONPATH=src python -m pytest -q -p no:cacheprovider -k tc_004b` exited 0 with 47 passed, 4 deselected and 0 skipped. The tests cover 31 ignored paths, 15 eligible paths and one Git index check for the restricted paths. Separate `git check-ignore -q -- <path>` probes exited 0 for `data/raw` and both restricted document paths, and 1 for `data/samples/synthetic.csv` and `src/trading_analysis/data/__init__.py`, as expected. P0-SEC-002 is RESOLVED pending independent verification.
 - **2026-12-06 · P01-T01.1 · IN_PROGRESS.** The same bootstrap environment supplied CPython 3.13.9, Hatchling 1.33.0, pytest 9.2.0, Ruff 0.17.6 and mypy 2.4.1. `PYTHONPATH=src python -m pytest -q -p no:cacheprovider -k tc_004a` exited 0 with 4 passed, 47 deselected and 0 skipped. The same command without `-k tc_004a` exited 0 with 51 passed and 0 skipped. `ruff check --no-cache .` exited 0. The initial `ruff format --check --no-cache .` exited 1 on an existing Markdown example in PLAN. After excluding Markdown from Ruff discovery, the command exited 0 on all 5 Python files. `PYTHONPATH=src mypy --cache-dir=/dev/null` exited 0 on 5 files. Read-only Python checks of both synthetic fixtures and Hatchling's wheel file selection (package initializer and empty typing marker) exited 0. `make -n check install` exited 0 on a dry run. `git status --porcelain --untracked-files=all` showed only the 16 authorized paths. It, `git diff --check` and `git diff --cached --exit-code` exited 0 with nothing staged. The independent reviewer still needs to generate the lock, compare two clean frozen installs and run the acceptance commands in the project environment, including `make check`. P0-REQ-004 remains OPEN. The remote Python 3.12 trial is NOT VERIFIED.
@@ -553,13 +553,13 @@ Add one dated entry per completed child task with its ID, commands, exit codes, 
 - After the runs the cluster held no leftover schema, no table in `public` and no other client connection. The existing PostgreSQL service on port 5432 was never contacted.
 
 ### Reviewer evidence Y (remote CI run, P01-T01.4 and TC-004d, read by the reviewer on 2026-12-06 with the owner's explicit permission, read-only)
-- The owner pushed the task branch themselves on 2026-12-06 at 08:45 +0700, up to commit b7b63b6 (the slice 16 state), and said so in chat. The delegated run did not push and has not pushed since. Commits after b7b63b6 exist only locally.
+- The owner pushed the task branch themselves on 2026-12-06 at 08:45 +0700, up to commit b7b63b6 (the slice 16 state), and said so in chat. The delegated run did not push and has not pushed since. At the time of evidence Y the later commits were local. The later push placed `598d1ea` on `origin/master` (corrected 2026-12-07).
 - That push started GitHub Actions run 47594692329 of workflow "CI" (event `push`, head b7b63b6). Overall conclusion: failure.
 - Job `checks (3.12)`: success. Interpreter CPython 3.12.16. Every step succeeded, including the PostgreSQL 16 service container, `uv sync --frozen --extra postgres` and `make ci`. Lines from its log: Ruff "All checks passed!", "67 files already formatted", mypy "Success: no issues found in 67 source files", pytest "1342 passed in 49.65s" (no skip reported), migration check "560 passed, 782 deselected in 40.63s".
 - Job `checks (3.13.9)`: failure at the step `actions/setup-python@v5`, before installation or any check. Log: "The version '3.13.9' with architecture 'x64' was not found for Ubuntu 26.04." The public runner manifest (`actions/python-versions`) publishes 3.13.9 for Ubuntu 22.04 and 24.04 only; for 26.04 the 3.13 series starts at 3.13.13. This is a runner-image defect in the workflow, not a failing test.
-- What this verifies and what it does not: for commit b7b63b6 only, the remote run, the CI PostgreSQL service and the Python 3.12 leg are VERIFIED PASS. The remote 3.13.9 leg has never run and is NOT VERIFIED. For every commit after b7b63b6, including this slice and the runner fix of P1-D23, the remote run is NOT VERIFIED until the owner pushes again. Local evidence on CPython 3.13.9 is unchanged.
+- What this verifies and what it does not: for commit b7b63b6 only, the remote run, the CI PostgreSQL service and the Python 3.12 leg are VERIFIED PASS. That run supplied no 3.13.9 check result. Both legs later passed at `598d1ea`, including the P1-D23 fix (corrected 2026-12-07). Local evidence on CPython 3.13.9 is unchanged.
 
-- **2026-12-06 · P01-T04.6 · DONE on local evidence (slice 25 round 2).** macOS arm64, CPython 3.13.9, PostgreSQL variable unset. `make check` exit 0 (1299 passed, 362 skipped, Ruff, mypy on 97 files and tracked secret scan passed). `.venv/bin/python -m pytest -q -k "tc_010f or tc_011"` exit 0 (389 passed, 56 skipped). The standalone offline smoke exited 0 (1 passed), and the sync-first import-isolation selection exited 0 (13 passed, 10 skipped). Every skip was `BLOCKED: no disposable PostgreSQL instance`. The direct new-file secret scan and Git checks exited 0, with the baseline unchanged. Temporary console migration exited 0 and sync exited 4 with `PROVIDER_NOT_CONFIGURED` and no writes. The PostgreSQL connection probe to port 54329 exited 1 (`Operation not permitted`) before schema creation. The independent reviewer owns the full run and cleanup verification. Base `d34a42a` on `ai/delegate-20261205-2346`, only allowed paths, no staged changes. Remote runner fix remains NOT VERIFIED. Independent review is next under the Phase 1 authorization. Phase 2 requires separate owner approval.
+- **2026-12-06 · P01-T04.6 · DONE on local evidence (slice 25 round 2).** macOS arm64, CPython 3.13.9, PostgreSQL variable unset. `make check` exit 0 (1299 passed, 362 skipped, Ruff, mypy on 97 files and tracked secret scan passed). `.venv/bin/python -m pytest -q -k "tc_010f or tc_011"` exit 0 (389 passed, 56 skipped). The standalone offline smoke exited 0 (1 passed), and the sync-first import-isolation selection exited 0 (13 passed, 10 skipped). Every skip was `BLOCKED: no disposable PostgreSQL instance`. The direct new-file secret scan and Git checks exited 0, with the baseline unchanged. Temporary console migration exited 0 and sync exited 4 with `PROVIDER_NOT_CONFIGURED` and no writes. The PostgreSQL connection probe to port 54329 exited 1 (`Operation not permitted`) before schema creation. The independent reviewer owns the full run and cleanup verification. Base `d34a42a` on `ai/delegate-20261205-2346`, only allowed paths, no staged changes. The runner fix awaited remote verification at slice 25. Both legs later passed at `598d1ea` (corrected 2026-12-07). Independent review is next under the Phase 1 authorization. Phase 2 requires separate owner approval.
 
 ### Reviewer evidence Z (final Phase 1 code state, observed by the reviewer on 2026-12-06, macOS arm64, CPython 3.13.9, commit 3abd749)
 
@@ -614,3 +614,60 @@ Per test ID (`.venv/bin/python -m pytest -q -k "tc_<id>"`, real pytest exit code
 | TC-011c | 0 | 163 passed, 7 skipped | 0 | 170 passed |
 
 Notes on the table: a test name may carry more than one ID, so the rows overlap and do not sum to the suite total. TC-010d is a documented evidence review with no automated test (pytest exit 5 means nothing was selected); its result is the D13 admission record. TC-010e has no test because the adapter does not exist; it was not run and is not passed.
+
+## Review P1-R1 and remediation · 2026-12-07
+
+Phase 1 remains **submitted for independent review**. P1-R1 reported 0 CRITICAL, 0 HIGH, 3 MEDIUM, 4 LOW and 7 INFORMATIONAL findings. **APPROVED WITH CONDITIONS** was the reviewer's recommendation. After remediation the handoff status will be **submitted for independent re-review**. A different reviewer must inspect the changes and verification evidence. Phase 2 still requires separate owner authorization. [Independent review, §§5, 6 and 10](reviews/V1_PHASE_1_REVIEW_REPORT.md)
+
+**Owner decisions 1–7**, stated by the owner in chat on 2026-12-07 (Asia/Bangkok).
+
+1. Fix code and documentation for P1R-001 through P1R-003.
+2. Permit the P1-R1 reviewer to read remote CI with read-only `gh`. The reviewer recorded successful runs 47668369495 and 47667259330. [Remote CI evidence](#p1-r1-remote-ci-evidence)
+3. Acknowledge the remaining unverified items and defer them until before real data use. These are TLS, D13 primary evidence, two clean installs on the reviewer machine and real-data verification.
+4. Commit the two review documents locally on `master` by explicit path. The resulting commit was `92d0c44`.
+5. For P1R-005, shorten only the displayed `LATE_SESSION` summary. Preserve stored issues, P1-D09 and TC-007h.
+6. For P1R-004, correct the sample file. A commit or preview with zero valid rows keeps exit 0 and prints the fixed warning.
+7. Delegate implementation to Codex, with Claude as planner and acceptor.
+
+**Assumptions A1–A7**, approved by the owner together with the plan on 2026-12-07.
+
+- **A1.** P01-RW1 through P01-RW5 are Phase 1 rework within P01-T01 through P01-T04. P1-D24 through P1-D28 record the change.
+- **A2.** Registry commands carry no market data. Their writes are confined to the three registry tables and use the existing services without a rights gate or audit record.
+- **A3.** Use `GuardedMarketData.daily` and `.periods` for `data show`. Authorize `query` at `local_session` for a terminal or `local_file` for a pipe or redirect. Recheck authorization before writing.
+- **A4.** The commands wrap existing services without a schema change, migration or new dependency.
+- **A5.** Change existing test expectations only where a slice changes the exact stdout or stderr text. Preserve every assertion and its strength.
+- **A6.** For final verification the acceptor runs SQLite and creates and deletes a disposable PostgreSQL 16.4 cluster at `127.0.0.1:54329`. Port 5432 is excluded.
+- **A7.** C6 limits the work to synthetic data. Raw data files, the private quality report and the original Phase 0 review report are excluded from access.
+
+### Remediation tasks
+
+The original submission covered 24 child tasks, 36 TC/AC pairs and 23 implementation decision records. The remediation adds five tasks, five pairs and five decision records. The pairs below are defined before implementation. [Change record](DECISIONS.md) · [Acceptance checklist](ACCEPTANCE_CRITERIA.md) · [Traceability matrix](REQUIREMENTS_TRACEABILITY.md)
+
+| Task | Deliverable | Findings | Test / acceptance | Status |
+|---|---|---|---|---|
+| P01-RW1 | Fixed error hints | P1R-001, P1R-003 | TC-011d / AC-011d | IN_PROGRESS |
+| P01-RW2 | Registry commands | P1R-001 | TC-004f / AC-004f | IN_PROGRESS |
+| P01-RW3 | Guarded `data show` | P1R-002 | TC-009e / AC-009e | IN_PROGRESS |
+| P01-RW4 | Sample dates and import summary display | P1R-004, P1R-005 | TC-007j / AC-007j | IN_PROGRESS |
+| P01-RW5 | README first-import walkthrough and corrected push and CI records | P1R-001, P1R-006 | TC-004g / AC-004g | IN_PROGRESS |
+
+### P1-R1 remote CI evidence
+
+On 2026-12-07 the P1-R1 reviewer used `gh run list` and `gh run view` read-only with the owner's permission. The reviewer made no push or rerun and did not open logs. [Review appendix §10](reviews/V1_PHASE_1_REVIEW_REPORT.md)
+
+| Run | Head and event | Reviewer observation |
+|---|---|---|
+| 47668369495 | `push` to `master`, head `598d1ea8ed79e672a399d237e0b2917cbe6641a7` | Created 2026-12-06T15:40:35Z, completed 2026-12-06T15:43:31Z, conclusion `success`. Jobs `checks (3.13.9)` and `checks (3.12)` and every step in both jobs succeeded, including `uv sync --frozen --extra postgres` and `make ci`. |
+| 47667259330 | `ai/delegate-20261205-2346`, same head | Conclusion `success`. |
+
+This supersedes the earlier remote-verification limit for the P1-D23 runner. Per-job test counts and individual pip-audit output lines remain unverified.
+
+**Git state at the start of this run.** The worktree was clean on `ai/delegate-20261207-0626`, with local `master` at the same commit, `92d0c44`. That commit contains the two review documents committed locally on the owner's instruction and has not been pushed. The local `origin/master` reference points to `598d1ea`.
+
+**P1R-006 timestamp correction, 2026-12-07.** The review's §5 gives 2026-12-06 15:54 +0700 for the push to `origin/master`. The local `git reflog show --date=iso origin/master` records `598d1ea update by push` at **22:40:33 +0700** that day. The task branch reflog records creation of the commit at **15:54:00 +0700**. The authorization record for that push is still missing. The earlier open authorization item for the 2026-12-05 baseline push also remains with the owner.
+
+### Slice 01 author checks and handoff · 2026-12-07
+
+`env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make check` exited 0. Ruff lint and format, mypy and the tracked secret scan passed. Pytest reported 1,299 passed and 362 skipped with the disposable PostgreSQL URL unset. These results cover the existing suite. The five remediation pairs await implementation.
+
+The decision, CI-run and acceptance-ID greps exited 0. The approval-claim grep returned no matches (exit 1, expected). `git diff --check` and `git status --porcelain` exited 0. The worktree on `ai/delegate-20261207-0626` has nine modified documentation files and nothing staged. The next action is independent inspection of this documentation diff and repetition of the slice acceptance commands. All five remediation tasks remain IN_PROGRESS.

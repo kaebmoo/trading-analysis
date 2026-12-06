@@ -99,7 +99,7 @@ On 2026-12-05 the project owner authorized P01-T01 to P01-T04 and their 24 child
 
 **D15 runtime amendment (owner, 2026-12-05 to 2026-12-06).** D15 previously called for an isolated Python 3.12 compatibility trial as the local runtime. The development machine lacks 3.12. The owner approved the installed Homebrew CPython 3.13.9 as the pinned local runtime. Retain Python 3.12 compatibility with Ruff target `py312`, mypy `python_version = "3.12"` and package metadata `requires-python = ">=3.12,<3.14"`. P01-T01.1 exercises the local pin. P01-T01.4 provides the remote-only 3.12 leg.
 
-Local installs and tests establish 3.13.9 behaviour. Dependencies or runtime behaviour can still differ on 3.12 despite static checks. Repeat TC-004a on a remote Python 3.12 runner, including both clean installs, direct-version comparison and offline imports. That trial and the remote CI run remain NOT VERIFIED until remote evidence exists. Run the applicable commands locally and record their results separately. Reversal would require provisioning 3.12 locally, rebuilding the environment, revalidating the lock and repeating TC-004a and the local suite. No data migration is involved. D15 operating budgets remain due before P09.
+Local installs and tests establish 3.13.9 behaviour. Dependencies or runtime behaviour can still differ on 3.12 despite static checks. Repeat TC-004a on a remote Python 3.12 runner, including both clean installs, direct-version comparison and offline imports. The remote 3.12 job passed at `598d1ea`. Two clean installs on the P1-R1 reviewer’s machine remain unverified (corrected 2026-12-07). Run the applicable commands locally and record their results separately. Reversal would require provisioning 3.12 locally, rebuilding the environment, revalidating the lock and repeating TC-004a and the local suite. No data migration is involved. D15 operating budgets remain due before P09.
 
 **PostgreSQL test boundary (owner, 2026-12-06).** Use the installed PostgreSQL 16.4 binaries for a disposable project cluster if disk use permits. Keep its data directory outside the repository, bind only to `127.0.0.1:54329`, supply `TRADING_ANALYSIS_TEST_POSTGRES_URL` to the tests and delete the cluster at the end of the work. Never contact the existing PostgreSQL 16.4 service on port 5432 or any other existing server. If the variable is absent, skip with `BLOCKED: no disposable PostgreSQL instance` and record the PostgreSQL half of TC-006 as BLOCKED until fresh/upgrade, constraint and recovery results exist on the disposable cluster.
 
@@ -299,4 +299,32 @@ Apply the first matching rule per session, in ascending session-date order. Repe
 - Authorize sync and receipt output before fetching. Recheck sync before commit and receipt access before display. Require explicit `--start` and `--end` to keep the range policy simple. Incremental defaults await provider admission. No external adapter exists.
 - Affected IDs are P01-T04.6, TC-010f, TC-011a, TC-011b, TC-011c, TC-004e, FR-DATA-005 and FR-CLI-001. Compatibility tests cover TC-007i in `test_cli_data_import.py`, TC-010a in `test_provider_contract.py`, TC-008e in `test_prefix_equivalence_daily.py` and the composed offline smoke. Independent reviewer to confirm at the Phase 1 gate.
 
-**P1-D23 · CI runner image pinned to ubuntu-24.04 · 2026-12-06.** Reviewer evidence Y records that `ubuntu-latest` resolved to Ubuntu 26.04, where setup failed because CPython 3.13.9 is unpublished for that image. Pin Ubuntu 24.04 and keep the interpreter matrix unchanged. A floating `3.13` would drop the verified pin that matches the local runtime. Revisit the image pin when 24.04 retires or the interpreter pin moves. The fix is NOT VERIFIED on a remote runner until the owner pushes again. Affected IDs are P01-T01.4 and TC-004d. Independent reviewer to confirm at the Phase 1 gate.
+**P1-D23 · CI runner image pinned to ubuntu-24.04 · 2026-12-06.** Reviewer evidence Y records that `ubuntu-latest` resolved to Ubuntu 26.04, where setup failed because CPython 3.13.9 is unpublished for that image. Pin Ubuntu 24.04 and keep the interpreter matrix unchanged. A floating `3.13` would drop the verified pin that matches the local runtime. Revisit the image pin when 24.04 retires or the interpreter pin moves. The remote 3.13.9 job passed at `598d1ea` (corrected 2026-12-07). Affected IDs are P01-T01.4 and TC-004d. Independent reviewer to confirm at the Phase 1 gate. [P1-R1 evidence](PROGRESS.md#p1-r1-remote-ci-evidence)
+
+**P1-D24 · Phase 1 review remediation scope and change record · 2026-12-07.** The owner approved A1–A7 with the plan on 2026-12-07. A1 places the five review tasks within P01-T01 through P01-T04. The original 23 Phase 1 decisions stand as the submission record. This remediation adds five decisions. The changes use existing services and require no schema change, migration or new dependency. [Owner decisions and assumptions](PROGRESS.md#review-p1-r1-and-remediation--2026-12-07)
+
+| Task and finding | Old behaviour | Planned behaviour | Version, migration and regression impact |
+|---|---|---|---|
+| P01-RW1 · P1R-001, P1R-003 | Only the first error line is printed. A non-private audit directory reports that the rights audit log is unavailable. | Append a fixed stderr hint for unknown symbol, inactive instrument or non-private audit path. | Preserve first line and exit code. Update exact stderr expectations for the affected cases. TC-011d. |
+| P01-RW2 · P1R-001 | The CLI cannot register profiles, instruments or series. | Add the six registry commands in P1-D25. | Additive CLI change using existing tables and exit codes. TC-004f. |
+| P01-RW3 · P1R-002 | The CLI cannot read bars. | Add guarded `data show` with `--symbol`, `--timeframe` (1D, 1W or 1M), and optional `--start`, `--end`, `--as-of`, `--watermark` and `--include-partial`. | Additive CLI change using existing query rights, finality and revision semantics. TC-009e. |
+| P01-RW4 · P1R-004, P1R-005 | ISO dates in the sample are rejected row by row. Summaries print every late session. | Correct sample dates, warn on zero valid rows and cap the late-session display under P1-D28. | Stored issues and validation rules stay intact. The cap preserves existing output for five or fewer late sessions. TC-007j. |
+| P01-RW5 · P1R-001, P1R-006 | README lacks registry and grants instructions. Push and CI records are stale. | Document first import, the grants format and `mkdir -m 700`. Correct the records using the reviewer's CI read. | Documentation and one regression test of the walkthrough. TC-004g. |
+
+- After remediation, submit the changes and evidence for independent re-review by a different reviewer. Phase 2 requires separate owner authorization.
+
+**P1-D25 · Registry commands · 2026-12-07.** Under A2, expose `registry profile-add`, `registry instrument-add`, `registry instrument-enable`, `registry instrument-disable`, `registry series-add` and `registry list` as thin wrappers over the existing registry and profile services.
+
+- The commands carry no market data. Writes affect only the three registry tables. The commands use no rights gate and create no audit record. P01-RW2, TC-004f / AC-004f.
+
+**P1-D26 · Guarded bar display · 2026-12-07.** Under A3, use `GuardedMarketData.daily` for 1D and `GuardedMarketData.periods` for 1W and 1M. Authorize operation `query` for `local_session` at a terminal or `local_file` for a pipe or redirect.
+
+- Recheck the authorization before writing market output. Preserve as-of and watermark selection, revision numbers and finality. P01-RW3, TC-009e / AC-009e.
+
+**P1-D27 · Fixed error hints · 2026-12-07.** For unknown symbol, inactive instrument and a non-private audit path, append a fixed second stderr line beginning with `hint:`. The audit hint gives the remedy `chmod 700`.
+
+- Preserve the first error line and exit codes. Hints contain no path, symbol, grant value or secret. P01-RW1, TC-011d / AC-011d.
+
+**P1-D28 · Sample dates and summary display · 2026-12-07.** Use `MM/DD/YYYY` in the sample to match the only CSV profile. A commit or preview with zero valid rows keeps exit 0 and adds the fixed line `warning: no valid rows`.
+
+- Show at most five individual `LATE_SESSION` lines. When there are more than five, follow them with one line giving the full count and the first and last label. Preserve stored issues, P1-D09 and TC-007h. P01-RW4, TC-007j / AC-007j.

@@ -4,7 +4,7 @@ V1 design · [Gate and review status](PROGRESS.md) · [Documentation index](INDE
 
 Join [requirements](REQUIREMENTS.md), [tasks](DEVELOPMENT_PLAN.md) and named test/acceptance pairs in [Acceptance criteria](ACCEPTANCE_CRITERIA.md). Mapping is design coverage only.
 
-The task is the accountable integration milestone. Cross-cutting controls apply from first exposure and at every subsequent gate. TC identifiers denote verification specifications. TC-001–003 are planning checks. TC-004 onward are planned. All 47 rows map to V1, including three planning rows. Review and owner approval are additional gates.
+The task is the accountable integration milestone. Cross-cutting controls apply from first exposure and at every subsequent gate. TC identifiers denote verification specifications. TC-001–003 are planning checks. TC-004 onward are planned. All 47 original primary rows map to V1, including three planning rows. Review and owner approval are additional gates.
 
 | Requirement | Component | Task | Test | Acceptance | Product |
 |---|---|---|---|---|---|
@@ -95,10 +95,22 @@ Shared obligations start in P01. FR-CLI-001 uses TC-004e, TC-007i and TC-010f. N
 | Requirement | Evidence |
 |---|---|
 | FR-DATA-005 | TC-010a covers CSV and mock adapters. TC-010b and TC-010c cover in-process scripted transport. TC-010d records that D13 blocks both candidates, and TC-010e is BLOCKED. TC-010f verifies local sync with an injected adapter. See reviewer evidence W, X and Z in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
-| NFR-STACK-001 | TC-004e, TC-007i and TC-010f cover migration, offline import and sync in the composed smoke. Reviewer evidence Z covers local checks on both engines. Evidence Y covers the remote Python 3.12 job and CI PostgreSQL service at b7b63b6 only. Later remote CI and the remote 3.13.9 leg are NOT VERIFIED. See the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| NFR-STACK-001 | TC-004e, TC-007i and TC-010f cover migration, offline import and sync in the composed smoke. Reviewer evidence Z covers local checks on both engines. Evidence Y covers the remote Python 3.12 job and CI PostgreSQL service at b7b63b6 only. Corrected 2026-12-07. Both remote legs passed at `598d1ea`. [P1-R1 evidence](PROGRESS.md#p1-r1-remote-ci-evidence) · [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log) |
 | NFR-RIGHTS-001 | TC-011a–c cover grants, audit decisions and fail-closed behaviour at the sync boundary. TC-010d documents missing written rights under D13. See reviewer evidence X and Z in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
 | FR-DATA-003 | TC-010f covers replay with no duplicate market writes and a new batch when data changes. See reviewer evidence Z in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
 | FR-CLI-001 | TC-010f covers the local sync command, adapter injection, replay and typed errors. See reviewer evidence Z in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+
+### Phase 1 review remediation · 2026-12-07
+
+Five supplementary rows map the new acceptance pairs to existing requirements. The 47 primary V1 rows above retain their original scope.
+
+| Requirements | Deliverable | Task | Test | Criterion | Status |
+|---|---|---|---|---|---|
+| FR-CLI-001, FR-DATA-001 | Register and list profiles, instruments and series | P01-RW2 | TC-004f | AC-004f | defined, not yet implemented |
+| NFR-DOC-001, FR-CLI-001, FR-DATA-005 | First import from an empty directory through all three bar displays | P01-RW5 | TC-004g | AC-004g | defined, not yet implemented |
+| FR-DATA-002, FR-DATA-005, FR-CLI-001 | Synthetic sample, zero-valid warning and late-session display | P01-RW4 | TC-007j | AC-007j | defined, not yet implemented |
+| FR-CLI-001, FR-DATA-003, FR-DATA-004, NFR-PIT-001, NFR-RIGHTS-001 | Guarded point-in-time daily and period output | P01-RW3 | TC-009e | AC-009e | defined, not yet implemented |
+| FR-CLI-001, NFR-RIGHTS-001, NFR-SEC-001 | Fixed error hints, private audit path and zero market writes on failure | P01-RW1 | TC-011d | AC-011d | defined, not yet implemented |
 
 ## Future gates only
 

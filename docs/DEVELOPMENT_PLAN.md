@@ -66,6 +66,18 @@ Keep the four parent IDs as milestones. A dotted suffix identifies one independe
 
 **Review gate** — Reconcile the seven-table boundary by reflection on both stores, complete the [Phase 1 acceptance checklist](ACCEPTANCE_CRITERIA.md), and record any conditional provider hold. Require offline install and command evidence, registry/profile configuration, rights decisions, schema diff, import and replay receipts. Never mark an unimplemented adapter DONE. Before authorizing Phase 2 resolve its methodological findings and re-review D07.
 
+### Phase 1 review remediation · 2026-12-07
+
+The original submission contains 24 child tasks. The owner assigned five additional review tasks within the four existing milestones. Their acceptance pairs are defined before implementation. [Owner record and findings](PROGRESS.md#remediation-tasks)
+
+| Task | Deliverable | Acceptance tests | Status |
+|---|---|---|---|
+| P01-RW1 | Fixed hints for registration, activation and audit-directory permissions | TC-011d | IN_PROGRESS |
+| P01-RW2 | Registry commands over profile and registry services | TC-004f | IN_PROGRESS |
+| P01-RW3 | Guarded daily, weekly and monthly bar display | TC-009e | IN_PROGRESS |
+| P01-RW4 | Importable sample, zero-valid warning and bounded late-session summary | TC-007j | IN_PROGRESS |
+| P01-RW5 | First-import README walkthrough and corrected push and CI evidence | TC-004g | IN_PROGRESS |
+
 ## Phase 2 · Technical analysis engine
 
 Produce hand-verifiable technical evidence without storage side effects. Bound configuration and precision. Watch seed drift, repainting and correlated evidence.

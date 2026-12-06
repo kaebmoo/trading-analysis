@@ -49,6 +49,7 @@ class DailyBar:
     recorded_at: datetime
     generation: int
     evidence_kind: str
+    available_at: datetime
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,7 @@ class DailyResult:
     watermark: int
     as_of: datetime | None
     timestamp_only: bool
+    withdrawn: tuple[tuple[date, UUID, UUID], ...] = ()
 
 
 def _watermark(conn: Connection, query: DailyQuery) -> int:
@@ -70,27 +72,32 @@ def _watermark(conn: Connection, query: DailyQuery) -> int:
     return query.watermark
 
 
-def _eligible(row: RowMapping, as_of: datetime | None) -> bool:
-    if as_of is None:
-        return True
+def _available_at(row: RowMapping) -> datetime:
     instants: list[datetime] = [row.recorded_at, row.profile_available_at]
     if row.published_at is not None:
         instants.append(row.published_at)
+    if row.is_final:
+        instants.append(row.timestamp + timedelta(seconds=row.grace_seconds))
+    return max(instants)
+
+
+def _eligible(row: RowMapping, as_of: datetime | None) -> bool:
+    if as_of is None:
+        return True
     # Comparing elapsed time avoids overflowing the datetime at the upper date boundary.
     if row.is_final and as_of - row.timestamp < timedelta(seconds=row.grace_seconds):
         return False
-    return max(instants) <= as_of
+    return _available_at(row) <= as_of
 
 
-_BAR_FIELDS = tuple(field.name for field in fields(DailyBar))
+_BAR_FIELDS = tuple(field.name for field in fields(DailyBar) if field.name != "available_at")
 
 
-def _select_bars(rows: Iterable[RowMapping], query: DailyQuery) -> Iterator[DailyBar]:
+def _selected_rows(rows: Iterable[RowMapping], as_of: datetime | None) -> Iterator[RowMapping]:
     for _, revisions in groupby(rows, key=itemgetter("session_date")):
-        selected = next((row for row in revisions if _eligible(row, query.as_of)), None)
-        if selected is not None and not selected.withdrawn:
-            if selected.is_final or query.include_partial:
-                yield DailyBar(**{name: selected[name] for name in _BAR_FIELDS})
+        selected = next((row for row in revisions if _eligible(row, as_of)), None)
+        if selected is not None:
+            yield selected
 
 
 class MarketQueryService:
@@ -120,7 +127,22 @@ class MarketQueryService:
                 rows = repository.daily_candidates(
                     conn, query.series_id, watermark, query.first, query.last
                 )
-                bars = tuple(_select_bars(rows, query))
+                bars: list[DailyBar] = []
+                withdrawn: list[tuple[date, UUID, UUID]] = []
+                for row in _selected_rows(rows, query.as_of):
+                    if row.withdrawn:
+                        withdrawn.append((row.session_date, row.bar_id, row.revision_id))
+                    elif row.is_final or query.include_partial:
+                        bars.append(
+                            DailyBar(
+                                **{name: row[name] for name in _BAR_FIELDS},
+                                available_at=_available_at(row),
+                            )
+                        )
         return DailyResult(
-            bars, watermark, query.as_of, query.as_of is not None and query.watermark is None
+            tuple(bars),
+            watermark,
+            query.as_of,
+            query.as_of is not None and query.watermark is None,
+            tuple(withdrawn),
         )

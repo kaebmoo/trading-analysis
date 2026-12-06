@@ -1,12 +1,13 @@
 """Compute period candles from selected daily bars and resolved sessions."""
 
 from calendar import monthrange
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Context, Decimal, localcontext
 from uuid import UUID
 
+from trading_analysis.core.canonical import canonical_hash
 from trading_analysis.core.errors import InvalidInputError
 from trading_analysis.domain.sessions import SessionResolution
 
@@ -46,6 +47,38 @@ class PeriodAggregate:
     missing: tuple[tuple[date, str], ...]
     aggregate_inputs: tuple[tuple[date, UUID, UUID], ...]
     anomalies: tuple[date, ...]
+    withdrawals: tuple[tuple[date, UUID], ...] = ()
+
+
+def aggregate_reference(
+    *,
+    series_id: UUID,
+    timeframe: str,
+    period_start: date,
+    period_end: date,
+    profile_hash: str,
+    children: Sequence[tuple[date, UUID, UUID]],
+    missing: Sequence[tuple[date, str]],
+    withdrawals: Sequence[tuple[date, UUID]],
+    is_final: bool,
+) -> str:
+    """Hash the ordered evidence and immutable definitions of one period bar."""
+    return canonical_hash(
+        {
+            "kind": "period-aggregate",
+            "version": 1,
+            "aggregation": "ohlcv-first-max-min-last-sum@1",
+            "series_id": series_id,
+            "timeframe": timeframe,
+            "period_start": period_start,
+            "period_end": period_end,
+            "profile_hash": profile_hash,
+            "children": children,
+            "missing": missing,
+            "withdrawals": withdrawals,
+            "is_final": is_final,
+        }
+    )
 
 
 def period_bounds(label: date, timeframe: str) -> tuple[date, date]:
@@ -81,10 +114,12 @@ def aggregate(
     bars: Sequence[PeriodInput],
     *,
     reliable_volume: bool,
+    withdrawn: Mapping[date, UUID] | None = None,
 ) -> PeriodAggregate | None:
     """Aggregate one period from one selected daily state per label."""
     selected = {bar.session_date: bar for bar in bars if first <= bar.session_date <= last}
     missing: list[tuple[date, str]] = []
+    withdrawals: list[tuple[date, UUID]] = []
     expected: list[tuple[datetime, date, datetime]] = []
     for session in sessions:
         label = session.label
@@ -92,7 +127,11 @@ def aggregate(
             assert session.start is not None and session.end is not None
             expected.append((session.end, label, session.start))
             child = selected.get(label)
-            if child is None:
+            withdrawal = withdrawn.get(label) if withdrawn is not None else None
+            if withdrawal is not None:
+                missing.append((label, "WITHDRAWN"))
+                withdrawals.append((label, withdrawal))
+            elif child is None:
                 missing.append((label, "MISSING"))
             elif not child.is_final:
                 missing.append((label, "PARTIAL"))
@@ -117,4 +156,5 @@ def aggregate(
             (child.session_date, child.bar_id, child.revision_id) for child in children
         ),
         anomalies=tuple(sorted(selected.keys() - {label for _, label, _ in expected})),
+        withdrawals=tuple(sorted(withdrawals)),
     )

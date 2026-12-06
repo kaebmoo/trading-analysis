@@ -81,6 +81,15 @@ Shared obligations start in P01. FR-CLI-001 uses TC-004e, TC-007i and TC-010f. N
 | FR-DATA-003 | TC-008a–e cover revisions, retry and recovery, pinned daily reads and prefix equivalence. See reviewer evidence N–P and R in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
 | NFR-RIGHTS-001 | TC-011a–c cover policy, audit and the guarded service. TC-007i and TC-011a/c exercise CLI denial, receipt output and audit failure. See reviewer evidence G–H and S and the slice 20 checks in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
 
+### P01-T03 milestone evidence · 2026-12-06
+
+| Requirement | Evidence |
+|---|---|
+| FR-DATA-004 | TC-009a and TC-009b verify session bounds, OHLCV, completeness, calendar edges and intraday rejection. TC-009c verifies withdrawal gaps and references. See reviewer evidence U and slice 22 in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| FR-DATA-003 | TC-009c verifies correction, withdrawal and historical reproduction for both timeframes. TC-009d checks marker failure, recovery and concurrent publication. See slice 22 in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| NFR-DB-001 | TC-009a and TC-009b verify the daily-backed period projection and read-only SQL. TC-009c checks unchanged table counts through replay. See reviewer evidence U and slice 22 in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| NFR-PIT-001 | TC-009c verifies pinned results against independently replayed prefixes of a six-batch history at thirteen cutoffs. TC-009d exercises one snapshot, strict availability and crash visibility. See slice 22 in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+
 ## Future gates only
 
 | Requirement | Component | Verification and acceptance | Product |

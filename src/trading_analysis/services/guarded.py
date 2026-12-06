@@ -13,6 +13,7 @@ from trading_analysis.domain.rights import DestinationClass, Operation, RightsRe
 from trading_analysis.services.csv_import import CsvImportRequest, CsvImportService
 from trading_analysis.services.importing import Preview, Receipt
 from trading_analysis.services.market_query import DailyQuery, DailyResult, MarketQueryService
+from trading_analysis.services.period_query import PeriodQuery, PeriodQueryService, PeriodResult
 from trading_analysis.services.rights import Authorization, RightsService
 
 
@@ -25,11 +26,14 @@ class GuardedMarketData:
         rights: RightsService,
         imports: CsvImportService,
         queries: MarketQueryService,
+        *,
+        periods: PeriodQueryService | None = None,
     ) -> None:
         self._engine = engine
         self._rights = rights
         self._imports = imports
         self._queries = queries
+        self._periods = periods
 
     def rights_request(
         self, actor: str, series_id: UUID, operation: Operation, destination: DestinationClass
@@ -90,6 +94,19 @@ class GuardedMarketData:
             self.rights_request(actor, query.series_id, Operation.QUERY, destination)
         )
         return self._queries.daily(query), authorization
+
+    def periods(
+        self, actor: str, query: PeriodQuery, destination: DestinationClass
+    ) -> tuple[PeriodResult, Authorization]:
+        """Authorize before querying periods and return the authorization for display."""
+        if self._periods is None:
+            raise InvalidInputError("Period query service is not configured")
+        if not isinstance(query, PeriodQuery):
+            raise InvalidInputError("Invalid period query")
+        authorization = self._rights.authorize(
+            self.rights_request(actor, query.series_id, Operation.QUERY, destination)
+        )
+        return self._periods.periods(query), authorization
 
 
 def _load_import(

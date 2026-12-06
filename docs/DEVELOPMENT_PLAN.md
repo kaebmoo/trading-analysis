@@ -31,7 +31,7 @@ Establish a repeatable offline input prefix. Gate all data by rights from the fi
 |P01-T01|G0 approved, independent C3–C5 review complete, owner authorization recorded for 2026-12-05|Local project and registry milestone|004–006|DONE|
 |P01-T02|P01-T01|Authorized daily import milestone|007–008, 011|DONE|
 |P01-T03|P01-T02|Computed period query milestone|009|DONE|
-|P01-T04|P01-T03|Provider integration milestone|010, repeat 011|TODO|
+|P01-T04|P01-T03|Provider integration milestone|010, repeat 011|IN_PROGRESS|
 
 ### Phase 1 implementation checklist
 
@@ -57,8 +57,8 @@ Keep the four parent IDs as milestones. A dotted suffix identifies one independe
 | P01-T02.8 | Point-in-time daily query | TC-008e | DONE |
 | P01-T02.9 | Local import command | TC-007i, TC-011a | DONE |
 | P01-T03.1 | Weekly and monthly period query | TC-009a, TC-009b, TC-009c, TC-009d | DONE |
-| P01-T04.1 | CSV provider adapter | TC-010a | TODO |
-| P01-T04.2 | Mock provider adapter | TC-010a | TODO |
+| P01-T04.1 | CSV provider adapter | TC-010a | IN_PROGRESS |
+| P01-T04.2 | Mock provider adapter | TC-010a | IN_PROGRESS |
 | P01-T04.3 | Bounded external transport | TC-010b, TC-010c | TODO |
 | P01-T04.4 | External provider admission record | TC-010d | TODO |
 | P01-T04.5 | Approved spot adapter (conditional) | TC-010e | TODO |

@@ -1,0 +1,158 @@
+"""Typed market data boundary and shared rules for offline daily adapters."""
+
+from collections.abc import Container
+from dataclasses import dataclass
+from datetime import date, datetime
+from decimal import Decimal
+from typing import ClassVar, Literal, Protocol, runtime_checkable
+
+from trading_analysis.core.canonical import canonical_hash
+from trading_analysis.core.errors import InvalidInputError, TradingAnalysisError, UnavailableError
+
+
+@dataclass(frozen=True)
+class ProviderBar:
+    """Source OHLCV and finality evidence for one session label."""
+
+    session_date: date
+    open: Decimal
+    high: Decimal
+    low: Decimal
+    close: Decimal
+    volume: Decimal | None
+    provider_final: bool | None
+    published_at: datetime | None
+
+
+@dataclass(frozen=True)
+class HistoryPage:
+    """Ascending bars for one history page."""
+
+    provider: str
+    symbol: str
+    timeframe: str
+    bars: tuple[ProviderBar, ...]
+    next_token: str | None
+
+
+@dataclass(frozen=True)
+class ProviderHealth:
+    provider: str
+    available: bool
+    code: str
+
+
+@dataclass(frozen=True)
+class ProviderCapabilities:
+    timeframes: frozenset[str]
+    volume: Literal["none", "unreliable", "reliable"]
+    states_finality: bool
+    max_page: int
+
+
+@runtime_checkable
+class MarketDataProvider(Protocol):
+    name: str
+    capabilities: ProviderCapabilities
+
+    def fetch_history(
+        self, symbol: str, timeframe: str, start: date, end: date, *, page_token: str | None = None
+    ) -> HistoryPage:
+        """Return a page of session labels in [start, end)."""
+
+    def fetch_latest(self, symbol: str, timeframe: str) -> ProviderBar:
+        """Return the greatest session label, which may be partial."""
+
+    def health_check(self) -> ProviderHealth:
+        """Report availability using a safe status code."""
+
+
+class _ProviderError(TradingAnalysisError):
+    """Initialize provider errors with their fixed, safe diagnostics."""
+
+    message: ClassVar[str]
+
+    def __init__(self) -> None:
+        super().__init__(self.message)
+
+
+class UnknownProviderSymbolError(_ProviderError, InvalidInputError):
+    code, message = "UNKNOWN_PROVIDER_SYMBOL", "The provider symbol is unknown."
+
+
+class UnsupportedIntervalError(_ProviderError, InvalidInputError):
+    code, message = "UNSUPPORTED_INTERVAL", "The provider interval is unsupported."
+
+
+class InvalidProviderRequestError(_ProviderError, InvalidInputError):
+    code, message = "INVALID_PROVIDER_REQUEST", "The provider range or pagination input is invalid."
+
+
+class ProviderUnavailableError(_ProviderError, UnavailableError):
+    code, message = "PROVIDER_UNAVAILABLE", "The provider source is unavailable."
+
+
+class InvalidProviderDataError(_ProviderError, UnavailableError):
+    code, message = "PROVIDER_DATA_INVALID", "The provider data failed validation."
+
+
+class NoProviderDataError(_ProviderError, UnavailableError):
+    code, message = "PROVIDER_NO_DATA", "The provider has no bar for this symbol."
+
+
+def _check_market(symbol: str, timeframe: str, symbols: Container[str]) -> None:
+    if symbol not in symbols:
+        raise UnknownProviderSymbolError
+    if timeframe != "1D":
+        raise UnsupportedIntervalError
+
+
+def _latest(bars: tuple[ProviderBar, ...]) -> ProviderBar:
+    if not bars:
+        raise NoProviderDataError
+    return bars[-1]
+
+
+def _health(provider: str, available: bool) -> ProviderHealth:
+    return ProviderHealth(provider, available, "OK" if available else "SOURCE_UNAVAILABLE")
+
+
+@dataclass(frozen=True)
+class _HistoryRequest:
+    symbol: str
+    timeframe: str
+    start: date
+    end: date
+
+    def __post_init__(self) -> None:
+        if self.start >= self.end:
+            raise InvalidProviderRequestError
+
+    def page(
+        self, provider: str, bars: tuple[ProviderBar, ...], max_page: int, token: str | None
+    ) -> HistoryPage:
+        eligible = tuple(bar for bar in bars if self.start <= bar.session_date < self.end)
+        offset = 0
+        next_token = None
+        if token is not None or len(eligible) > max_page:
+            # Reject continuation if a source reload shifts the eligible labels.
+            labels = [bar.session_date for bar in eligible]
+            scope = canonical_hash(
+                (self.symbol, self.timeframe, self.start, self.end, max_page, labels)
+            )
+
+            def cursor(index: int) -> str:
+                return f"{index}:{canonical_hash((scope, index))}"
+
+            if token is not None:
+                index = token.partition(":")[0]
+                if not index.isdecimal() or len(index) > len(str(len(eligible))):
+                    raise InvalidProviderRequestError
+                offset = int(index)
+                if not 0 < offset < len(eligible) or offset % max_page or token != cursor(offset):
+                    raise InvalidProviderRequestError
+            if offset + max_page < len(eligible):
+                next_token = cursor(offset + max_page)
+        return HistoryPage(
+            provider, self.symbol, self.timeframe, eligible[offset : offset + max_page], next_token
+        )

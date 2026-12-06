@@ -75,6 +75,8 @@ Use [Testing strategy](TESTING_STRATEGY.md) for execution, fixture and evidence 
 
 Each suffix expands the TC and AC of the same number. For example TC-007f has criterion AC-007f under TC-007/AC-007. Check each enumerated variant separately and retain one result per variant. The parent passes only when every applicable child passes. A conditional integration requires a recorded disposition. These are future implementation tests with synthetic inputs.
 
+The [Phase 1 verification report](PHASE_1_VERIFICATION_REPORT.md) records the reviewer-observed result for each test ID and its limits.
+
 | Test | Criterion | Input or operation | Required observation |
 |---|---|---|---|
 | TC-004a | AC-004a | Clean install on local ARM and target CI | D15 Python 3.12 trial recorded. Pin exact passing runtime and dependencies. Two clean lock installs resolve identical direct versions with zero unused direct dependencies. Defer SciPy until a phase uses it. Core imports succeed without TA-Lib |

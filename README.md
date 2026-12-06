@@ -1,6 +1,6 @@
 # trading-analysis
 
-**Phase 1 in progress** under the 2026-12-05 owner authorization. Synthetic data only. No trading execution.
+**Phase 1 submitted for independent review** (not approved) under the 2026-12-05 owner authorization. Synthetic data only. No trading execution.
 
 The Python project provides offline settings validation, instrument and series registry services, a session profile resolver, and an Alembic migration for SQLite and PostgreSQL. The project targets spot XAU/USD decision support.
 

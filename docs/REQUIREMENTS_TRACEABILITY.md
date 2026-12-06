@@ -90,6 +90,16 @@ Shared obligations start in P01. FR-CLI-001 uses TC-004e, TC-007i and TC-010f. N
 | NFR-DB-001 | TC-009a and TC-009b verify the daily-backed period projection and read-only SQL. TC-009c checks unchanged table counts through replay. See reviewer evidence U and slice 22 in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
 | NFR-PIT-001 | TC-009c verifies pinned results against independently replayed prefixes of a six-batch history at thirteen cutoffs. TC-009d exercises one snapshot, strict availability and crash visibility. See slice 22 in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
 
+### P01-T04 milestone evidence · 2026-12-06
+
+| Requirement | Evidence |
+|---|---|
+| FR-DATA-005 | TC-010a covers CSV and mock adapters. TC-010b and TC-010c cover in-process scripted transport. TC-010d records that D13 blocks both candidates, and TC-010e is BLOCKED. TC-010f verifies local sync with an injected adapter. See reviewer evidence W, X and Z in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| NFR-STACK-001 | TC-004e, TC-007i and TC-010f cover migration, offline import and sync in the composed smoke. Reviewer evidence Z covers local checks on both engines. Evidence Y covers the remote Python 3.12 job and CI PostgreSQL service at b7b63b6 only. Later remote CI and the remote 3.13.9 leg are NOT VERIFIED. See the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| NFR-RIGHTS-001 | TC-011a–c cover grants, audit decisions and fail-closed behaviour at the sync boundary. TC-010d documents missing written rights under D13. See reviewer evidence X and Z in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| FR-DATA-003 | TC-010f covers replay with no duplicate market writes and a new batch when data changes. See reviewer evidence Z in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| FR-CLI-001 | TC-010f covers the local sync command, adapter injection, replay and typed errors. See reviewer evidence Z in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+
 ## Future gates only
 
 | Requirement | Component | Verification and acceptance | Product |

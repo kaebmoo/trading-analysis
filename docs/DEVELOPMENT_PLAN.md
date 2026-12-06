@@ -31,7 +31,7 @@ Establish a repeatable offline input prefix. Gate all data by rights from the fi
 |P01-T01|G0 approved, independent C3–C5 review complete, owner authorization recorded for 2026-12-05|Local project and registry milestone|004–006|DONE|
 |P01-T02|P01-T01|Authorized daily import milestone|007–008, 011|DONE|
 |P01-T03|P01-T02|Computed period query milestone|009|DONE|
-|P01-T04|P01-T03|Provider integration milestone|010, repeat 011|IN_PROGRESS|
+|P01-T04|P01-T03|Provider integration milestone|010, repeat 011|DONE (P01-T04.5 BLOCKED under D13)|
 
 ### Phase 1 implementation checklist
 
@@ -62,7 +62,7 @@ Keep the four parent IDs as milestones. A dotted suffix identifies one independe
 | P01-T04.3 | Bounded external transport | TC-010b, TC-010c | DONE |
 | P01-T04.4 | External provider admission record | TC-010d | DONE |
 | P01-T04.5 | Approved spot adapter (conditional) | TC-010e | BLOCKED |
-| P01-T04.6 | Local sync command | TC-010f, TC-011a, TC-011b, TC-011c | DONE (local checks, PostgreSQL for independent reviewer) |
+| P01-T04.6 | Local sync command | TC-010f, TC-011a, TC-011b, TC-011c | DONE |
 
 **Review gate** — Reconcile the seven-table boundary by reflection on both stores, complete the [Phase 1 acceptance checklist](ACCEPTANCE_CRITERIA.md), and record any conditional provider hold. Require offline install and command evidence, registry/profile configuration, rights decisions, schema diff, import and replay receipts. Never mark an unimplemented adapter DONE. Before authorizing Phase 2 resolve its methodological findings and re-review D07.
 

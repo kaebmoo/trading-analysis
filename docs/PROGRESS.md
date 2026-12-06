@@ -1,6 +1,6 @@
 # Progress and review handoff
 
-G0 approved · Phase 1 authorized within C6, C7 and recorded limits · [Documentation index](INDEX.md)
+G0 approved · Phase 1 authorized within C6, C7 and recorded limits · Phase 1 READY_FOR_INDEPENDENT_REVIEW (submitted 2026-12-06, not approved) · [Documentation index](INDEX.md)
 
 Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-06, Asia/Bangkok.
 
@@ -191,6 +191,27 @@ The local reflog for `origin/master` (github.com/kaebmoo/trading-analysis) recor
 P01-T01 starts after this record. C6 and C7 remain in force. Only the P01-T01 parent opens in this documentation slice. All 24 children remain TODO. The [baseline assessment](PHASE_1_BASELINE.md) precedes implementation. The next step is independent review of this slice. Phase 2 requires separate owner authorization after independent review of Phase 1.
 
 **Slice 01 author checks, 2026-12-06.** The four acceptance `grep -c` commands each returned 1 (exit 0). The stale-gate grep returned no matches (exit 1, expected). File existence, index entry, baseline diff and whitespace checks exited 0. A read-only Python check (exit 0) verified the verbatim block, 164 relative links, permitted edit locations, 4 parent states, 24 TODO children and their 36 TC/AC pairs. `git status --porcelain --untracked-files=all` and `git diff --cached --exit-code` exited 0 with only the eight permitted worktree paths changed and nothing staged. Application, database and CI tests are outside this documentation slice. Independent review and the owner's push-authorization record item remain open.
+
+## Phase 1 gate submission · 2026-12-06
+
+**Phase 1 status: READY_FOR_INDEPENDENT_REVIEW**, submitted 2026-12-06 with the standing limits below. All 23 unconditional child tasks are DONE with reviewer-observed evidence on both engines. The one conditional task, P01-T04.5, is BLOCKED under D13 by the owner's instruction. The review gate allows this recorded conditional provider hold. The status is not an approval. The independent reviewer may return the submission. Only the owner can approve the gate, and Phase 2 needs separate explicit owner authorization after the review.
+
+- **Task ledger.** P01-T04 is `DONE (P01-T04.5 BLOCKED under D13)`. The project owner owns the hold. Reopening D13 requires an explicit owner decision supported by dated primary evidence and written rights. [Development plan](DEVELOPMENT_PLAN.md#phase-1-implementation-checklist) · [D13 admission record](DATA_SOURCES.md#d13-admission-record--2026-12-06)
+- **Git state.** Branch `ai/delegate-20261205-2346` had a clean worktree at `3abd749` before this documentation slice. The owner pushed through `b7b63b6`. Later commits are local only, per reviewer evidence Y.
+- **Commands and results.** The reviewer ran the checks at `3abd749`. See [reviewer evidence Z](#reviewer-evidence-z-final-phase-1-code-state-observed-by-the-reviewer-on-2026-12-06-macos-arm64-cpython-3139-commit-3abd749), the [verification report](PHASE_1_VERIFICATION_REPORT.md) and the [Phase 1 summary](PHASE_1_SUMMARY.md).
+- **Gate.** Independent review pending. Approver evidence for this gate is absent. Phase 2 and later work remain unstarted and unauthorized.
+- **Earliest permitted action.** Independent review under [reviewer.md](../reviewer.md). The implementer waits for its findings, then resolves all CRITICAL and HIGH findings and reruns verification. Phase 2 requires separate explicit owner authorization after the review.
+
+### Standing limits
+
+1. **Remote CI.** One remote run exists (evidence Y) for commit b7b63b6 only. The Python 3.12 job passed including the CI PostgreSQL service. The 3.13.9 job failed at interpreter setup and ran no check. For b7b63b6 the remote run, the CI PostgreSQL service and the Python 3.12 leg are VERIFIED PASS. The remote 3.13.9 leg has never run and is NOT VERIFIED. Every commit after b7b63b6, including the runner fix P1-D23 and all of P01-T02.6 onward, is NOT VERIFIED remotely until the owner pushes again. The delegated run made no push.
+2. **Python 3.12 locally.** NOT VERIFIED. It is absent on the development machine. Local evidence is CPython 3.13.9 only.
+3. **Provider admission.** P01-T04.5 and TC-010e are BLOCKED under D13. Phase 1 made no credentialed or live provider call. The reviewer verified the bounded transport only against an in-process scripted transport. TLS behaviour and wire logging are unverified until a provider is admitted.
+4. **C6.** Synthetic fixtures only. The PLAN §25 / G1 actual-file exercise is out of scope and remains undone. Phase 1 imported, parsed or copied no restricted file. P0-DATA-003 stays OPEN.
+5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Only the Python 3.12 job at b7b63b6 provides evidence from the CI PostgreSQL service.
+6. **Permissions.** Permission tests assume a non-root runner.
+7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The approved Phase 1 plan contains no such command. This is recorded for the reviewer and was not added.
+8. **Sync adapter.** `data sync` works only with an adapter injected by a Python caller. The console script has none and returns `PROVIDER_NOT_CONFIGURED`.
 
 ## Phase 1 evidence log
 
@@ -539,3 +560,57 @@ Add one dated entry per completed child task with its ID, commands, exit codes, 
 - What this verifies and what it does not: for commit b7b63b6 only, the remote run, the CI PostgreSQL service and the Python 3.12 leg are VERIFIED PASS. The remote 3.13.9 leg has never run and is NOT VERIFIED. For every commit after b7b63b6, including this slice and the runner fix of P1-D23, the remote run is NOT VERIFIED until the owner pushes again. Local evidence on CPython 3.13.9 is unchanged.
 
 - **2026-12-06 · P01-T04.6 · DONE on local evidence (slice 25 round 2).** macOS arm64, CPython 3.13.9, PostgreSQL variable unset. `make check` exit 0 (1299 passed, 362 skipped, Ruff, mypy on 97 files and tracked secret scan passed). `.venv/bin/python -m pytest -q -k "tc_010f or tc_011"` exit 0 (389 passed, 56 skipped). The standalone offline smoke exited 0 (1 passed), and the sync-first import-isolation selection exited 0 (13 passed, 10 skipped). Every skip was `BLOCKED: no disposable PostgreSQL instance`. The direct new-file secret scan and Git checks exited 0, with the baseline unchanged. Temporary console migration exited 0 and sync exited 4 with `PROVIDER_NOT_CONFIGURED` and no writes. The PostgreSQL connection probe to port 54329 exited 1 (`Operation not permitted`) before schema creation. The independent reviewer owns the full run and cleanup verification. Base `d34a42a` on `ai/delegate-20261205-2346`, only allowed paths, no staged changes. Remote runner fix remains NOT VERIFIED. Independent review is next under the Phase 1 authorization. Phase 2 requires separate owner approval.
+
+### Reviewer evidence Z (final Phase 1 code state, observed by the reviewer on 2026-12-06, macOS arm64, CPython 3.13.9, commit 3abd749)
+
+Whole-suite commands
+- `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make check` -> exit 0. Ruff lint "All checks passed!", Ruff format "97 files already formatted", mypy "Success: no issues found in 97 source files", pytest 1299 passed and 362 skipped (every skip `BLOCKED: no disposable PostgreSQL instance`), secret scan clean with no baseline change.
+- Full suite with `TRADING_ANALYSIS_TEST_POSTGRES_URL` pointing at the project's disposable PostgreSQL 16.4 cluster on 127.0.0.1:54329 (`.venv/bin/python -m pytest -q -rs`) -> exit 0, 1661 passed, 0 skipped.
+- `make ci` with the same PostgreSQL URL (the command the CI workflow runs: checks, migration check, dependency audit) -> exit 0: 1661 passed; migration check 560 passed, 1101 deselected; pip-audit "No known vulnerabilities found" (the editable project itself is skipped by the tool). The audit needed network access to the public advisory service; nothing else used the network.
+- `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make migration-check` -> exit 0, 330 passed, 230 skipped, 1101 deselected.
+- `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make negative-control` -> exit 0: with the injected test `make check` failed as required (1 failed, 1299 passed, 362 skipped, "negative control: injected failure detected"); after removal it passed (1299 passed, 362 skipped, "negative control: clean run passed"); no leftover file.
+- Installed console script run by hand in a scratch directory with SQLite and no grants file: `db migrate` exit 0; `data sync` for a registered synthetic series exit 4 `PROVIDER_NOT_CONFIGURED` with empty stdout; `data sync` with `--start` after `--end` exit 2 with usage only; `data import` for the same series exit 3 `UNAUTHORIZED: GRANT_MISSING`.
+- After the runs the cluster held no leftover schema, no table in `public` and no other client connection. The existing PostgreSQL service on port 5432 was never contacted. `git status --porcelain --untracked-files=all` was empty at 3abd749.
+
+Per test ID (`.venv/bin/python -m pytest -q -k "tc_<id>"`, real pytest exit codes; "S" = SQLite with the variable unset, "P" = the disposable PostgreSQL cluster; every S skip is a PostgreSQL-parametrized case, and the P run has zero skips)
+
+| Test | S exit | S result | P exit | P result |
+|---|---|---|---|---|
+| TC-004a | 0 | 4 passed | 0 | 4 passed |
+| TC-004b | 0 | 47 passed | 0 | 47 passed |
+| TC-004c | 0 | 39 passed | 0 | 39 passed |
+| TC-004d | 0 | 5 passed | 0 | 5 passed |
+| TC-004e | 0 | 19 passed, 2 skipped | 0 | 21 passed |
+| TC-005a | 0 | 40 passed, 13 skipped | 0 | 53 passed |
+| TC-005b | 0 | 43 passed, 2 skipped | 0 | 45 passed |
+| TC-006a | 0 | 9 passed, 6 skipped | 0 | 15 passed |
+| TC-006b | 0 | 321 passed, 224 skipped | 0 | 545 passed |
+| TC-007a | 0 | 32 passed | 0 | 32 passed |
+| TC-007b | 0 | 36 passed | 0 | 36 passed |
+| TC-007c | 0 | 31 passed | 0 | 31 passed |
+| TC-007d | 0 | 10 passed, 1 skipped | 0 | 11 passed |
+| TC-007e | 0 | 24 passed | 0 | 24 passed |
+| TC-007f | 0 | 24 passed, 1 skipped | 0 | 25 passed |
+| TC-007g | 0 | 25 passed | 0 | 25 passed |
+| TC-007h | 0 | 11 passed, 9 skipped | 0 | 20 passed |
+| TC-007i | 0 | 18 passed, 12 skipped | 0 | 30 passed |
+| TC-008a | 0 | 23 passed, 3 skipped | 0 | 26 passed |
+| TC-008b | 0 | 9 passed, 4 skipped | 0 | 13 passed |
+| TC-008c | 0 | 37 passed, 2 skipped | 0 | 39 passed |
+| TC-008d | 0 | 13 passed, 13 skipped | 0 | 26 passed |
+| TC-008e | 0 | 9 passed, 9 skipped | 0 | 18 passed |
+| TC-009a | 0 | 12 passed, 2 skipped | 0 | 14 passed |
+| TC-009b | 0 | 12 passed, 2 skipped | 0 | 14 passed |
+| TC-009c | 0 | 4 passed, 3 skipped | 0 | 7 passed |
+| TC-009d | 0 | 3 passed, 3 skipped | 0 | 6 passed |
+| TC-010a | 0 | 17 passed | 0 | 17 passed |
+| TC-010b | 0 | 35 passed | 0 | 35 passed |
+| TC-010c | 0 | 7 passed | 0 | 7 passed |
+| TC-010d | 5 | no test selected | 5 | no test selected |
+| TC-010e | 5 | no test selected | 5 | no test selected |
+| TC-010f | 0 | 13 passed, 9 skipped | 0 | 22 passed |
+| TC-011a | 0 | 184 passed, 38 skipped | 0 | 222 passed |
+| TC-011b | 0 | 50 passed, 5 skipped | 0 | 55 passed |
+| TC-011c | 0 | 163 passed, 7 skipped | 0 | 170 passed |
+
+Notes on the table: a test name may carry more than one ID, so the rows overlap and do not sum to the suite total. TC-010d is a documented evidence review with no automated test (pytest exit 5 means nothing was selected); its result is the D13 admission record. TC-010e has no test because the adapter does not exist; it was not run and is not passed.

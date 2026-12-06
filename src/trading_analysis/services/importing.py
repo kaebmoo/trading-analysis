@@ -1,0 +1,286 @@
+"""Commit prepared daily batches and publish their receipt visibility marker."""
+
+import json
+from collections.abc import Callable, Mapping
+from dataclasses import asdict, dataclass, replace
+from datetime import date, datetime
+from operator import attrgetter
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import Connection, Engine
+
+from trading_analysis.core.canonical import CanonicalValueError, canonical_json
+from trading_analysis.core.clock import Clock
+from trading_analysis.core.errors import InvalidInputError, StalePreviewError
+from trading_analysis.data.repositories import market_data as repository
+from trading_analysis.database.types import StorageDomainError
+from trading_analysis.domain.bars import Disposition, RowIssue, Severity
+from trading_analysis.domain.registry import SeriesNotFoundError
+from trading_analysis.domain.revisions import (
+    Counts,
+    IncomingBar,
+    Outcome,
+    PlannedBar,
+    plan_revisions,
+    request_digest,
+    summarize,
+)
+
+
+@dataclass(frozen=True)
+class SourceRowNote:
+    line: int
+    disposition: str
+    rule: str | None
+
+
+@dataclass(frozen=True)
+class BatchRequest:
+    series_id: UUID
+    operation: str
+    checksum: str
+    source_name: str
+    parser_version: str
+    incoming: tuple[IncomingBar, ...]
+    issues: tuple[RowIssue, ...]
+    notes: tuple[SourceRowNote, ...]
+    original: int
+    actor: str
+    grant_version: int | None
+    vintage: str | None = None
+    captured_at: datetime | None = None
+    capture_trusted: bool = False
+    signer_reference: str | None = None
+    expected_generation: int | None = None
+
+
+@dataclass(frozen=True)
+class Receipt:
+    id: UUID
+    series_id: UUID
+    generation: int
+    request_digest: str
+    checksum: str
+    source_name: str
+    parser_version: str
+    imported_at: datetime
+    available_at: datetime | None
+    counts: Counts
+    status: str
+    issues: tuple[RowIssue, ...]
+    row_map: Mapping[str, object]
+    replay: bool
+
+
+_REJECTION_DETAILS = {
+    "NOTHING_TO_WITHDRAW": "The session has no revision to withdraw.",
+    "UNKNOWN_BAR": "The session has no revision to correct.",
+    "AUTHORIZATION_REQUIRED": "The requested change requires correction authority.",
+    "PREDECESSOR_MISMATCH": "The expected predecessor differs from the current revision.",
+    "FINAL_VALUE_CONFLICT": "Changing finalized values requires correction authority.",
+    "STALE_PARTIAL": "Reopening a final revision requires correction authority.",
+}
+
+
+def _receipt(row: Mapping[str, Any], issues: tuple[RowIssue, ...], *, replay: bool) -> Receipt:
+    counts = Counts(**{name: row[name] for name in Counts.__dataclass_fields__})
+    fields = Receipt.__dataclass_fields__.keys() - {"counts", "issues", "replay"}
+    return Receipt(
+        **{name: row[name] for name in fields},
+        counts=counts,
+        issues=tuple(sorted(issues, key=attrgetter("location", "field", "rule"))),
+        replay=replay,
+    )
+
+
+def _plan_issue(entry: PlannedBar, rule: str) -> RowIssue:
+    bar = entry.incoming
+    location = bar.session_date.isoformat() if bar.row_number is None else str(bar.row_number)
+    return RowIssue(
+        location, "ROW", rule, Severity.ERROR, Disposition.REJECT, _REJECTION_DETAILS[rule]
+    )
+
+
+def _row_map(
+    notes: tuple[SourceRowNote, ...],
+    plan: tuple[PlannedBar, ...],
+    revision_ids: Mapping[date, UUID],
+) -> dict[str, object]:
+    absent = dict(session_date=None, revision_id=None, evidence_kind=None)
+    rows = [asdict(note) | absent for note in notes]
+    for entry in plan:
+        bar = entry.incoming
+        revision_id = revision_ids.get(bar.session_date)
+        if entry.outcome == Outcome.UNCHANGED and entry.predecessor is not None:
+            revision_id = entry.predecessor.revision_id
+        rows.append(
+            dict(
+                line=bar.row_number,
+                session_date=bar.session_date.isoformat(),
+                disposition=entry.outcome.value,
+                rule=entry.rule,
+                revision_id=str(revision_id) if revision_id is not None else None,
+                evidence_kind=bar.evidence_kind.value,
+            )
+        )
+    rows.sort(key=lambda row: (row["line"] is None, row["line"] or 0, row["session_date"] or ""))
+    return {"version": 1, "rows": rows}
+
+
+class RevisionWriter:
+    """Write revisions for one prepared series batch under the series lock."""
+
+    def __init__(
+        self, engine: Engine, *, clock: Clock, id_factory: Callable[[], UUID] = uuid4
+    ) -> None:
+        self._engine = engine
+        self._clock = clock
+        self._id_factory = id_factory
+
+    def commit(self, request: BatchRequest) -> Receipt:
+        """Commit a distinct request or return its prior receipt for an exact retry."""
+        try:
+            with self._engine.begin() as conn:
+                generation = repository.lock_series(conn, request.series_id)
+                if generation is None:
+                    raise SeriesNotFoundError("The requested series does not exist")
+                value = self._commit_batch(conn, request, generation)
+            if value.replay:
+                return value
+            with self._engine.begin() as conn:
+                repository.lock_series(conn, request.series_id)
+                available_at = self._clock()
+                if not repository.mark_available(conn, value.id, available_at):
+                    raise RuntimeError("The new receipt could not be marked available")
+            return replace(value, available_at=available_at)
+        except (StorageDomainError, CanonicalValueError) as exc:
+            raise InvalidInputError(str(exc)) from None
+
+    def _commit_batch(self, conn: Connection, request: BatchRequest, generation: int) -> Receipt:
+        definition_hash, profile_hash = repository.series_identity(conn, request.series_id)
+        authorities = {
+            bar.session_date: bar.authority for bar in request.incoming if bar.authority is not None
+        }
+        digest = request_digest(
+            definition_hash=definition_hash,
+            profile_hash=profile_hash,
+            checksum=request.checksum,
+            parser_version=request.parser_version,
+            operation=request.operation,
+            vintage=request.vintage,
+            captured_at=request.captured_at,
+            capture_trusted=request.capture_trusted,
+            signer_reference=request.signer_reference,
+            authorities=authorities,
+        )
+        prior = repository.find_receipt(conn, request.series_id, digest)
+        if prior is not None:
+            return _receipt(*prior, replay=True)
+        if request.expected_generation is not None and request.expected_generation != generation:
+            raise StalePreviewError()
+
+        labels = {bar.session_date for bar in request.incoming}
+        stored = repository.current_revisions(conn, request.series_id, labels)
+        for bar in request.incoming:
+            existing = stored.get(bar.session_date)
+            if existing is not None and (
+                existing.timestamp != bar.timestamp or existing.session_start != bar.session_start
+            ):
+                raise ValueError("Incoming session bounds differ from the stored bar")
+        current = {day: bar.revision for day, bar in stored.items() if bar.revision is not None}
+        plan = plan_revisions(current, request.incoming)
+        issues = request.issues + tuple(
+            _plan_issue(entry, entry.rule) for entry in plan if entry.rule is not None
+        )
+        counts = summarize(
+            plan,
+            original=request.original,
+            rejected_before=sum(note.disposition == "REJECTED" for note in request.notes),
+            duplicates=sum(note.disposition == "DUPLICATE" for note in request.notes),
+        )
+        receipt_id, imported_at = self._id_factory(), self._clock()
+        revision_ids = {
+            entry.incoming.session_date: self._id_factory()
+            for entry in plan
+            if entry.revision_no is not None
+        }
+        corrections = [
+            dict(session_date=day.isoformat(), **asdict(correction))
+            for day, correction in sorted(authorities.items())
+        ]
+        authority = {
+            name: getattr(request, name) for name in ("operation", "actor", "grant_version")
+        }
+        evidence_fields = ("vintage", "captured_at", "capture_trusted", "signer_reference")
+        evidence = {name: getattr(request, name) for name in evidence_fields}
+        receipt_fields = ("series_id", "checksum", "source_name", "parser_version")
+        row = dict(
+            **{name: getattr(request, name) for name in receipt_fields},
+            id=receipt_id,
+            generation=generation + 1,
+            request_digest=digest,
+            imported_at=imported_at,
+            available_at=None,
+            authority=json.loads(
+                canonical_json(dict(version=1, corrections=corrections, **authority))
+            ),
+            evidence=json.loads(canonical_json(dict(version=1, **evidence))),
+            row_map=_row_map(request.notes, plan, revision_ids),
+            status="WITH_ISSUES" if issues else "ACCEPTED",
+            **asdict(counts),
+        )
+        repository.insert_receipt(conn, row)
+        issue_rows = [
+            asdict(issue) | dict(id=self._id_factory(), import_id=receipt_id) for issue in issues
+        ]
+        repository.insert_issues(conn, issue_rows)
+        for entry in plan:
+            if entry.revision_no is not None:
+                day = entry.incoming.session_date
+                self._insert_revision(
+                    conn, request.series_id, receipt_id, entry, revision_ids[day], stored.get(day)
+                )
+        repository.advance_generation(conn, request.series_id, generation + 1)
+        return _receipt(row, issues, replay=False)
+
+    def _insert_revision(
+        self,
+        conn: Connection,
+        series_id: UUID,
+        receipt_id: UUID,
+        entry: PlannedBar,
+        revision_id: UUID,
+        stored: repository.StoredBar | None,
+    ) -> None:
+        bar = entry.incoming
+        bar_id = stored.bar_id if stored is not None else self._id_factory()
+        if stored is None:
+            bounds = dict(
+                timestamp=bar.timestamp,
+                session_date=bar.session_date,
+                session_start=bar.session_start,
+            )
+            row = dict(id=bar_id, series_id=series_id, timeframe="1D", **bounds)
+            repository.insert_bar(conn, row)
+        withdrawn = bar.values is None
+        values = (
+            asdict(bar.values)
+            if bar.values is not None
+            else dict.fromkeys(("open", "high", "low", "close", "volume"))
+        )
+        fields = ("row_number", "is_final", "evidence_kind", "vintage", "published_at")
+        previous_id = entry.predecessor.revision_id if entry.predecessor is not None else None
+        revision = dict(
+            **{name: getattr(bar, name) for name in fields},
+            id=revision_id,
+            bar_id=bar_id,
+            revision_no=entry.revision_no,
+            previous_id=previous_id,
+            import_id=receipt_id,
+            **values,
+            withdrawn=withdrawn,
+            validation="WITHDRAWN" if withdrawn else "ACCEPTED",
+            content_hash=entry.content_hash,
+        )
+        repository.insert_revision(conn, revision)

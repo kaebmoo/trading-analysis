@@ -45,3 +45,12 @@ class AuditUnavailableError(UnavailableError):
 
     def __init__(self, message: str = "rights audit log unavailable") -> None:
         super().__init__(message)
+
+
+class StalePreviewError(InvalidInputError):
+    """A distinct request was prepared against an earlier series generation."""
+
+    rule = "STALE_PREVIEW"
+
+    def __init__(self) -> None:
+        super().__init__("The series generation has changed since preview")

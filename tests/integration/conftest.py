@@ -1,7 +1,9 @@
 """Isolated database fixtures for migration and storage tests."""
 
 import os
+from collections import abc
 from collections.abc import Iterator
+from contextlib import AbstractContextManager, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -215,3 +217,37 @@ def next_market_revision(
     return first | dict(
         id=uuid4(), revision_no=number, previous_id=first["id"], import_id=receipt["id"]
     )
+
+
+@pytest.fixture
+def prefix_url(
+    migrated_url: str, tmp_path: Path
+) -> abc.Callable[[int], AbstractContextManager[str]]:
+    """Create a separately migrated database on the test's existing backend."""
+
+    @contextmanager
+    def open_prefix(index: int) -> Iterator[str]:
+        url = make_url(migrated_url)
+        if url.get_backend_name() == "sqlite":
+            isolated = f"sqlite:///{tmp_path / f'prefix-{index}.sqlite'}"
+            upgrade(isolated)
+            yield isolated
+            return
+
+        name = f"ta_test_{uuid4().hex}"
+        admin = create_engine_for_url(migrated_url)
+        try:
+            with admin.begin() as conn:
+                conn.execute(CreateSchema(name))
+            try:
+                isolated_url = url.update_query_dict({"options": f"-csearch_path={name}"})
+                isolated = isolated_url.render_as_string(hide_password=False)
+                upgrade(isolated)
+                yield isolated
+            finally:
+                with admin.begin() as conn:
+                    conn.execute(DropSchema(name, cascade=True))
+        finally:
+            admin.dispose()
+
+    return open_prefix

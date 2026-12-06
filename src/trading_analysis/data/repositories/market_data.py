@@ -8,6 +8,7 @@ from typing import Any, cast
 from uuid import UUID
 
 from sqlalchemy import Connection, func, or_, select
+from sqlalchemy.engine import MappingResult
 
 from trading_analysis.database import schema
 from trading_analysis.domain.bars import Disposition, RowIssue, Severity
@@ -120,6 +121,83 @@ def visible_generation(conn: Connection, series_id: UUID) -> int:
         or_(first_unmarked.is_(None), receipts.generation < first_unmarked),
     )
     return int(conn.execute(query).scalar_one())
+
+
+def generation_at(conn: Connection, series_id: UUID, as_of: datetime) -> int:
+    """Return the last generation in the prefix marked by the cutoff."""
+    receipts = schema.data_imports.c
+    first_ineligible = (
+        select(func.min(receipts.generation))
+        .where(
+            receipts.series_id == series_id,
+            or_(receipts.available_at.is_(None), receipts.available_at > as_of),
+        )
+        .scalar_subquery()
+    )
+    query = select(func.coalesce(func.max(receipts.generation), 0)).where(
+        receipts.series_id == series_id,
+        or_(first_ineligible.is_(None), receipts.generation < first_ineligible),
+    )
+    return int(conn.execute(query).scalar_one())
+
+
+def daily_candidates(
+    conn: Connection, series_id: UUID, watermark: int, first: date | None, last: date | None
+) -> MappingResult:
+    """Read marked daily revisions within the bounds, newest first per session."""
+    bar_table, revision_table = schema.market_data, schema.market_data_revisions
+    receipt_table, series_table = schema.data_imports, schema.series
+    profile_table = schema.session_profiles
+    bars, revs, receipts = bar_table.c, revision_table.c, receipt_table.c
+    series, profiles = series_table.c, profile_table.c
+    query = (
+        select(
+            series.instrument_id,
+            bars.timeframe,
+            bars.timestamp,
+            bars.session_date,
+            revs.open,
+            revs.high,
+            revs.low,
+            revs.close,
+            revs.volume,
+            revs.is_final,
+            series.provider.label("source"),
+            receipts.imported_at,
+            revs.revision_no.label("data_revision"),
+            bars.series_id,
+            bars.id.label("bar_id"),
+            revs.id.label("revision_id"),
+            receipts.available_at.label("recorded_at"),
+            receipts.generation,
+            revs.evidence_kind,
+            revs.withdrawn,
+            revs.published_at,
+            profiles.available_at.label("profile_available_at"),
+            profiles.grace_seconds,
+        )
+        .select_from(
+            bar_table.join(revision_table, revs.bar_id == bars.id)
+            .join(
+                receipt_table,
+                (revs.import_id == receipts.id) & (bars.series_id == receipts.series_id),
+            )
+            .join(series_table, bars.series_id == series.id)
+            .join(profile_table, series.profile_id == profiles.id)
+        )
+        .where(
+            bars.series_id == series_id,
+            bars.timeframe == "1D",
+            receipts.available_at.is_not(None),
+            receipts.generation <= watermark,
+        )
+        .order_by(bars.session_date, revs.revision_no.desc())
+    )
+    if first is not None:
+        query = query.where(bars.session_date >= first)
+    if last is not None:
+        query = query.where(bars.session_date <= last)
+    return conn.execute(query).mappings()
 
 
 def receipt_marker(conn: Connection, receipt_id: UUID) -> datetime | None:

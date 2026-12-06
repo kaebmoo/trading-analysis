@@ -258,3 +258,11 @@ Apply the first matching rule per session, in ascending session-date order. Repe
 - The default actor alias is `owner`. The actor option selects a grant alias in a local single-user tool whose grants file is controlled by the same user.
 - Affected IDs are P01-T02.9, TC-007i, TC-011a and FR-CLI-001. Compatibility tests are the `tc_007i`, `tc_011a` and `tc_011c` cases in `test_cli_data_import.py`, the `tc_004e` cases in `test_cli_db_migrate.py` and the `tc_007h` receipt and preview cases.
 - Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D18 · Weekly and monthly bars computed on read, part 1 · 2026-12-06.** Group session dates by ISO Monday week or calendar month. Widen both query edges to full periods and select daily children with one pinned daily query that includes partial bars. Return its watermark, cutoff and timestamp-only flag. Daily inputs support only `1W` and `1M` through this service.
+
+- Use only open sessions from the verified profile. Closed labels never count as missing. Labels outside coverage or without a profile resolution block finality. Report selected bars on non-open dates as anomalies and exclude them from the candle. Suppress periods with zero eligible children.
+- In scheduled close order, use the first child's open, greatest high, least low and last child's close. Sum exact volumes only for reliable series with volume on every child. Otherwise return NULL volume. Return the ordered child revision references and bound each candle by the first scheduled start and last scheduled close, including missing edges.
+- A period is final when the missing list is empty. List `MISSING` for absent open sessions, `PARTIAL` for provisional children, and `OUTSIDE_COVERAGE` or `NO_PROFILE` for uncertifiable labels. Keep previews only when requested. Calendar expansion beyond the resolver's per-call limit resolves disjoint ranges from the same profile, with one daily selection.
+- Slice 22 adds `aggregate_ref`, knowledge time, withdrawal gap evidence and replay under an old watermark. Affected IDs are P01-T03.1, TC-009a, TC-009b and FR-DATA-004. Compatibility tests are the `tc_009a` and `tc_009b` cases in `test_periods.py` and `test_period_query.py`.
+- Independent reviewer to confirm at the Phase 1 gate.

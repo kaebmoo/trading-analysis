@@ -33,21 +33,23 @@ from trading_analysis.services.csv_import import CsvImportRequest, CsvImportServ
 from trading_analysis.services.guarded import GuardedMarketData
 from trading_analysis.services.importing import Preview, Receipt
 from trading_analysis.services.market_query import MarketQueryService
+from trading_analysis.services.period_query import PeriodQueryService
 from trading_analysis.services.registry import RegistryService
 from trading_analysis.services.rights import Authorization, FileGrantSource, RightsService
 
 if TYPE_CHECKING:
     from trading_analysis.data.providers.base import MarketDataProvider
+    from trading_analysis.services.syncing import SyncService
 
 
-def _capture(value: str) -> datetime:
+def utc_instant(value: str) -> datetime:
     instant = datetime.fromisoformat(value)
     if instant.utcoffset() != timedelta(0):
         raise ValueError("expected a UTC timestamp")
     return instant.astimezone(UTC)
 
 
-def _session_date(value: str) -> date:
+def session_date(value: str) -> date:
     day = date.fromisoformat(value)
     if day.isoformat() != value:
         raise ValueError("expected YYYY-MM-DD")
@@ -56,7 +58,7 @@ def _session_date(value: str) -> date:
 
 def _correction(value: str) -> tuple[date, CorrectionAuthority]:
     label, reference, reason = value.split(":")
-    return _session_date(label), CorrectionAuthority(reference, reason)
+    return session_date(label), CorrectionAuthority(reference, reason)
 
 
 def add_import_arguments(parser: ArgumentParser) -> None:
@@ -70,7 +72,7 @@ def add_import_arguments(parser: ArgumentParser) -> None:
     mode.add_argument("--preview", action="store_true")
     mode.add_argument("--expected-generation", type=int, metavar="N")
     parser.add_argument("--allow-zero-range", action="store_true")
-    parser.add_argument("--captured-at", type=_capture, metavar="ISO-8601-UTC")
+    parser.add_argument("--captured-at", type=utc_instant, metavar="ISO-8601-UTC")
     parser.add_argument("--capture-trusted", action="store_true")
     parser.add_argument("--signer", metavar="REFERENCE")
     parser.add_argument("--vintage", metavar="TEXT")
@@ -86,8 +88,8 @@ def add_import_arguments(parser: ArgumentParser) -> None:
 def add_sync_arguments(parser: ArgumentParser) -> None:
     """Register the local sync command's arguments."""
     parser.add_argument("--symbol", required=True)
-    parser.add_argument("--start", type=_session_date, required=True, metavar="YYYY-MM-DD")
-    parser.add_argument("--end", type=_session_date, required=True, metavar="YYYY-MM-DD")
+    parser.add_argument("--start", type=session_date, required=True, metavar="YYYY-MM-DD")
+    parser.add_argument("--end", type=session_date, required=True, metavar="YYYY-MM-DD")
     parser.add_argument("--provider")
     parser.add_argument("--series-id", type=UUID)
     parser.add_argument("--actor", default="owner")
@@ -146,6 +148,32 @@ def engine_at_head(settings: Settings) -> Iterator[Engine]:
         engine.dispose()
 
 
+def output_destination(stdout: TextIO) -> DestinationClass:
+    return DestinationClass.LOCAL_SESSION if stdout.isatty() else DestinationClass.LOCAL_FILE
+
+
+def guarded_market_data(
+    engine: Engine, settings: Settings, *, sync: SyncService | None = None
+) -> tuple[GuardedMarketData, RightsService]:
+    """Wire CLI operations and their output rechecks to the same rights service."""
+    rights = RightsService(
+        FileGrantSource(settings.rights_grants_file),
+        JsonlAuditLog(Path.cwd(), settings.rights_audit_log, enabled=settings.rights_audit_enabled),
+        system_clock,
+    )
+    imports = CsvImportService(
+        engine,
+        clock=system_clock,
+        max_bytes=settings.csv_max_bytes,
+        max_rows=settings.csv_max_rows,
+    )
+    queries = MarketQueryService(engine)
+    guarded = GuardedMarketData(
+        engine, rights, imports, queries, periods=PeriodQueryService(engine, queries), sync=sync
+    )
+    return guarded, rights
+
+
 def run_data(
     settings: Settings,
     args: Namespace,
@@ -160,19 +188,6 @@ def run_data(
         series = RegistryService(engine).resolve_series(
             args.symbol, provider=args.provider, series_id=args.series_id
         )
-        rights = RightsService(
-            FileGrantSource(settings.rights_grants_file),
-            JsonlAuditLog(
-                Path.cwd(), settings.rights_audit_log, enabled=settings.rights_audit_enabled
-            ),
-            system_clock,
-        )
-        imports = CsvImportService(
-            engine,
-            clock=system_clock,
-            max_bytes=settings.csv_max_bytes,
-            max_rows=settings.csv_max_rows,
-        )
         sync = None
         if syncing:
             from trading_analysis.services.syncing import SyncService
@@ -180,10 +195,8 @@ def run_data(
             provider = None if providers is None else providers.get(series.source)
             if provider is not None:
                 sync = SyncService(engine, clock=system_clock, provider=provider)
-        guarded = GuardedMarketData(engine, rights, imports, MarketQueryService(engine), sync=sync)
-        destination = (
-            DestinationClass.LOCAL_SESSION if stdout.isatty() else DestinationClass.LOCAL_FILE
-        )
+        guarded, rights = guarded_market_data(engine, settings, sync=sync)
+        destination = output_destination(stdout)
 
         def load() -> CsvImportRequest:
             corrections = dict(args.correction)

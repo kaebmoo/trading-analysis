@@ -182,3 +182,26 @@ Use `P1-Dnn` for each entry. Record date, context, choice, reason, affected IDs,
 - The evaluator takes a policy without inspecting profile verification. Series and profile identity keep evidence classes separate. The point-in-time daily query enforces strict cutoff eligibility so a later-row witness or fresh attestation is never usable at an earlier strict cutoff. The daily-query tests in P01-T02.8 will verify “No partial in a completed-bar query” from TC-007f and preservation of the earlier partial view in TC-008a.
 - Affected IDs are P01-T02.5, TC-007f, TC-007g and TC-008a. Compatibility tests include `test_tc_007f_boundaries`, `test_tc_007f_invalid_batch_evidence`, `test_tc_007f_duplicate_candidate`, `test_tc_007g_later_row`, `test_tc_007g_later_row_rejected_upstream`, `test_tc_007g_earliest_witness_and_input_order`, `test_tc_007g_flags_and_precedence` and `test_tc_007g_policy_from_synthetic_profile`.
 - Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D11 · Revision planning, content hash and request identity · 2026-12-06.** The version 1 `bar-state` envelope contains OHLCV as canonical decimal text, `is_final`, `withdrawn` and `validation` (`ACCEPTED` or `WITHDRAWN`). Volume can be null. A withdrawal has five null values. Evidence kind, vintage, source row and times are excluded, so the same state can attach new evidence to the current revision. An accepted change always appends a successor. [Data dictionary](DATA_DICTIONARY.md#publication-and-integrity-checks)
+
+Apply the first matching rule per session, in ascending session-date order. Repeated session dates raise `ValueError`.
+
+| Condition | Outcome | Rule |
+|---|---|---|
+| No current revision, withdrawal | REJECTED | `NOTHING_TO_WITHDRAW` |
+| No current revision, administrative correction | REJECTED | `UNKNOWN_BAR` |
+| No current revision, source row with values | INSERTED as revision 1 | |
+| Existing revision, administrative action missing authority | REJECTED | `AUTHORIZATION_REQUIRED` |
+| Existing revision, administrative action expecting a different or unspecified predecessor | REJECTED | `PREDECESSOR_MISMATCH` |
+| Incoming content hash equals current content hash | UNCHANGED | |
+| Changed state withdraws or restores a bar without authority | REJECTED | `AUTHORIZATION_REQUIRED` |
+| Changed final state replaces a final without authority | REJECTED | `FINAL_VALUE_CONFLICT` |
+| Partial reopens a final without authority | REJECTED | `STALE_PARTIAL` |
+| Other change, including partial to partial or partial to final | UPDATED with current predecessor and next revision number | |
+
+- Phase 1 requires explicit correction authority for changed finalized values, reopening, withdrawal and restoration. The authoritative newer vintage alternative is deferred until a provider with ordered vintages is admitted under D13. [Import contract](DATA_SOURCES.md#import-contract)
+- Each administrative record counts as one input, points to an existing bar and carries a unique authorization reference, reason and expected predecessor. Its source row number is null. The version 1 `administrative-batch` checksum uses session-date-sorted records with ISO session date, `CORRECT` or `WITHDRAW`, canonical OHLCV or null, finality, evidence kind and the three authority fields.
+- The version 1 `import-request` identity includes definition and profile hashes, checksum, parser version, operation, vintage, capture instant, capture trust, signer reference and authority records sorted by session date. Encode instants in UTC with microseconds and absent values as explicit nulls. Exclude receipt time, wall clock, transport retry IDs, grant version and correlation ID. This recognizes an exact retry after a grant renewal. P1-D03 still requires the current rights check and durable log entry for the retry.
+- Affected IDs are P01-T02.6, TC-008a, TC-008b, TC-008c and TC-007h. Compatibility tests in `tests/unit/test_revisions.py` include `test_tc_008a_canonical_content_hash`, `test_tc_008a_request_digest_canonical_envelope`, `test_tc_008a_partial_to_final_and_retries`, `test_tc_008b_overlap_and_authorized_reversion`, `test_tc_008c_withdraw_and_restore`, `test_tc_008c_reopen_and_update_partial`, `test_tc_008c_administrative_predecessor`, `test_tc_008c_administrative_checksum_order_and_envelope` and `test_tc_008b_summarize_tc_007h`.
+- Independent reviewer to confirm at the Phase 1 gate.

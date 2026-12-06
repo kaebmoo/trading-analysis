@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import Connection, Engine
 
-from trading_analysis.core.canonical import CanonicalValueError, canonical_json
+from trading_analysis.core.canonical import CanonicalValueError, canonical_hash, canonical_json
 from trading_analysis.core.clock import Clock
 from trading_analysis.core.errors import (
     AuthorizationReusedError,
@@ -20,10 +20,12 @@ from trading_analysis.core.errors import (
     StalePreviewError,
 )
 from trading_analysis.data.repositories import market_data as repository
+from trading_analysis.data.repositories.registry import fetch_series
 from trading_analysis.database.types import StorageDomainError
 from trading_analysis.domain.bars import Disposition, RowIssue, Severity
 from trading_analysis.domain.registry import SeriesNotFoundError
 from trading_analysis.domain.revisions import (
+    CorrectionAuthority,
     Counts,
     IncomingBar,
     Outcome,
@@ -61,6 +63,8 @@ class BatchRequest:
     capture_trusted: bool = False
     signer_reference: str | None = None
     expected_generation: int | None = None
+    file_issue: RowIssue | None = None
+    allow_zero_range: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -81,6 +85,32 @@ class Receipt:
     replay: bool
 
 
+@dataclass(frozen=True)
+class Preview:
+    series_id: UUID
+    generation: int
+    request_digest: str
+    checksum: str
+    source_name: str
+    parser_version: str
+    counts: Counts
+    status: str
+    issues: tuple[RowIssue, ...]
+    row_map: Mapping[str, object]
+    replay: bool
+
+
+@dataclass(frozen=True)
+class _BatchPlan:
+    digest: str
+    counts: Counts
+    status: str
+    issues: tuple[RowIssue, ...]
+    entries: tuple[PlannedBar, ...]
+    stored: Mapping[date, repository.StoredBar]
+    authorities: Mapping[date, CorrectionAuthority]
+
+
 _REJECTION_DETAILS = {
     "NOTHING_TO_WITHDRAW": "The session has no revision to withdraw.",
     "UNKNOWN_BAR": "The session has no revision to correct.",
@@ -90,6 +120,8 @@ _REJECTION_DETAILS = {
     "STALE_PARTIAL": "Reopening a final revision requires correction authority.",
 }
 
+_ISSUE_ORDER = attrgetter("location", "field", "rule")
+
 
 def _receipt(row: Mapping[str, Any], issues: tuple[RowIssue, ...], *, replay: bool) -> Receipt:
     counts = Counts(**{name: row[name] for name in Counts.__dataclass_fields__})
@@ -97,7 +129,7 @@ def _receipt(row: Mapping[str, Any], issues: tuple[RowIssue, ...], *, replay: bo
     return Receipt(
         **{name: row[name] for name in fields},
         counts=counts,
-        issues=tuple(sorted(issues, key=attrgetter("location", "field", "rule"))),
+        issues=tuple(sorted(issues, key=_ISSUE_ORDER)),
         replay=replay,
     )
 
@@ -136,6 +168,28 @@ def _row_map(
     return {"version": 1, "rows": rows}
 
 
+def _validate_request(request: BatchRequest) -> None:
+    if request.file_issue is not None and (
+        request.incoming
+        or request.notes
+        or request.original
+        or request.file_issue.location != "FILE"
+    ):
+        raise InvalidInputError("A whole-file rejection requires one FILE issue and no rows")
+    administrative = request.operation == "ADMINISTRATIVE"
+    if administrative != (request.parser_version == ADMINISTRATIVE_PARSER) or (
+        administrative
+        and (
+            not request.incoming
+            or any(
+                bar.authority is None or bar.authority.reference != request.source_name
+                for bar in request.incoming
+            )
+        )
+    ):
+        raise InvalidAdministrativeRequestError()
+
+
 class RevisionWriter:
     """Write revisions for one prepared series batch under the series lock."""
 
@@ -148,13 +202,19 @@ class RevisionWriter:
 
     def commit(self, request: BatchRequest) -> Receipt:
         """Commit a distinct request or return its prior receipt for an exact retry."""
+        _validate_request(request)
         try:
             self.recover(request.series_id)
             with self._engine.begin() as conn:
                 generation = repository.lock_series(conn, request.series_id)
                 if generation is None:
                     raise SeriesNotFoundError("The requested series does not exist")
-                value = self._commit_batch(conn, request, generation)
+                plan = self._plan_batch(conn, request, generation)
+                value = (
+                    plan
+                    if isinstance(plan, Receipt)
+                    else self._store_batch(conn, request, generation, plan)
+                )
             self.recover(request.series_id)
             if value.available_at is not None:
                 return value
@@ -164,6 +224,44 @@ class RevisionWriter:
             if available_at is None:
                 raise RuntimeError("The committed receipt has no visibility marker")
             return replace(value, available_at=available_at)
+        except (StorageDomainError, CanonicalValueError) as exc:
+            raise InvalidInputError(str(exc)) from None
+
+    def preview(self, request: BatchRequest) -> Preview:
+        """Plan against a single database snapshot without publishing any rows."""
+        _validate_request(request)
+        try:
+            with self._engine.connect() as conn:
+                if conn.dialect.name == "postgresql":
+                    conn.execution_options(
+                        isolation_level="REPEATABLE READ", postgresql_readonly=True
+                    )
+                with conn.begin():
+                    series = fetch_series(conn, request.series_id)
+                    if series is None:
+                        raise SeriesNotFoundError("The requested series does not exist")
+                    generation = series.generation
+                    plan = self._plan_batch(
+                        conn, replace(request, expected_generation=None), generation
+                    )
+            if isinstance(plan, Receipt):
+                fields = Preview.__dataclass_fields__.keys() - {"generation"}
+                return Preview(
+                    generation=generation, **{name: getattr(plan, name) for name in fields}
+                )
+            return Preview(
+                request.series_id,
+                generation,
+                plan.digest,
+                request.checksum,
+                request.source_name,
+                request.parser_version,
+                plan.counts,
+                plan.status,
+                plan.issues,
+                _row_map(request.notes, plan.entries, {}),
+                replay=False,
+            )
         except (StorageDomainError, CanonicalValueError) as exc:
             raise InvalidInputError(str(exc)) from None
 
@@ -188,17 +286,9 @@ class RevisionWriter:
             conn.commit()
             return len(pending)
 
-    def _commit_batch(self, conn: Connection, request: BatchRequest, generation: int) -> Receipt:
-        administrative = request.operation == "ADMINISTRATIVE"
-        if administrative and (
-            request.parser_version != ADMINISTRATIVE_PARSER
-            or not request.incoming
-            or any(
-                bar.authority is None or bar.authority.reference != request.source_name
-                for bar in request.incoming
-            )
-        ):
-            raise InvalidAdministrativeRequestError()
+    def _plan_batch(
+        self, conn: Connection, request: BatchRequest, generation: int
+    ) -> Receipt | _BatchPlan:
         definition_hash, profile_hash = repository.series_identity(conn, request.series_id)
         authorities = {
             bar.session_date: bar.authority for bar in request.incoming if bar.authority is not None
@@ -215,10 +305,19 @@ class RevisionWriter:
             signer_reference=request.signer_reference,
             authorities=authorities,
         )
+        if request.allow_zero_range is not None:
+            digest = canonical_hash(
+                dict(
+                    kind="csv-import-request",
+                    version=1,
+                    request_digest=digest,
+                    allow_zero_range=request.allow_zero_range,
+                )
+            )
         prior = repository.find_receipt(conn, request.series_id, digest)
         if prior is not None:
             return _receipt(*prior, replay=True)
-        if administrative and repository.has_receipt_source(
+        if request.operation == "ADMINISTRATIVE" and repository.has_receipt_source(
             conn, request.series_id, ADMINISTRATIVE_PARSER, request.source_name
         ):
             raise AuthorizationReusedError()
@@ -235,8 +334,11 @@ class RevisionWriter:
                 raise ValueError("Incoming session bounds differ from the stored bar")
         current = {day: bar.revision for day, bar in stored.items() if bar.revision is not None}
         plan = plan_revisions(current, request.incoming)
-        issues = request.issues + tuple(
-            _plan_issue(entry, entry.rule) for entry in plan if entry.rule is not None
+        issues = (
+            (request.file_issue,)
+            if request.file_issue is not None
+            else request.issues
+            + tuple(_plan_issue(entry, entry.rule) for entry in plan if entry.rule is not None)
         )
         counts = summarize(
             plan,
@@ -244,50 +346,67 @@ class RevisionWriter:
             rejected_before=sum(note.disposition == "REJECTED" for note in request.notes),
             duplicates=sum(note.disposition == "DUPLICATE" for note in request.notes),
         )
+        status = "WITH_ISSUES" if issues else "ACCEPTED"
+        if request.file_issue is not None:
+            status = "REJECTED"
+        ordered = tuple(sorted(issues, key=_ISSUE_ORDER))
+        return _BatchPlan(digest, counts, status, ordered, plan, stored, authorities)
+
+    def _store_batch(
+        self, conn: Connection, request: BatchRequest, generation: int, plan: _BatchPlan
+    ) -> Receipt:
         receipt_id, imported_at = self._id_factory(), self._clock()
         revision_ids = {
             entry.incoming.session_date: self._id_factory()
-            for entry in plan
+            for entry in plan.entries
             if entry.revision_no is not None
         }
         corrections = [
             dict(session_date=day.isoformat(), **asdict(correction))
-            for day, correction in sorted(authorities.items())
+            for day, correction in sorted(plan.authorities.items())
         ]
         authority = {
             name: getattr(request, name) for name in ("operation", "actor", "grant_version")
         }
         evidence_fields = ("vintage", "captured_at", "capture_trusted", "signer_reference")
         evidence = {name: getattr(request, name) for name in evidence_fields}
+        if request.allow_zero_range is not None:
+            evidence["allow_zero_range"] = request.allow_zero_range
         receipt_fields = ("series_id", "checksum", "source_name", "parser_version")
         row = dict(
             **{name: getattr(request, name) for name in receipt_fields},
             id=receipt_id,
             generation=generation + 1,
-            request_digest=digest,
+            request_digest=plan.digest,
             imported_at=imported_at,
             available_at=None,
             authority=json.loads(
                 canonical_json(dict(version=1, corrections=corrections, **authority))
             ),
             evidence=json.loads(canonical_json(dict(version=1, **evidence))),
-            row_map=_row_map(request.notes, plan, revision_ids),
-            status="WITH_ISSUES" if issues else "ACCEPTED",
-            **asdict(counts),
+            row_map=_row_map(request.notes, plan.entries, revision_ids),
+            status=plan.status,
+            **asdict(plan.counts),
         )
         repository.insert_receipt(conn, row)
         issue_rows = [
-            asdict(issue) | dict(id=self._id_factory(), import_id=receipt_id) for issue in issues
+            asdict(issue) | dict(id=self._id_factory(), import_id=receipt_id)
+            for issue in plan.issues
         ]
         repository.insert_issues(conn, issue_rows)
-        for entry in plan:
+        for entry in plan.entries:
             if entry.revision_no is not None:
                 day = entry.incoming.session_date
                 self._insert_revision(
-                    conn, request.series_id, receipt_id, entry, revision_ids[day], stored.get(day)
+                    conn,
+                    request.series_id,
+                    receipt_id,
+                    entry,
+                    revision_ids[day],
+                    plan.stored.get(day),
                 )
         repository.advance_generation(conn, request.series_id, generation + 1)
-        return _receipt(row, issues, replay=False)
+        return _receipt(row, plan.issues, replay=False)
 
     def _insert_revision(
         self,

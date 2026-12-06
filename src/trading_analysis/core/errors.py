@@ -81,3 +81,12 @@ class StalePreviewError(InvalidInputError):
 
     def __init__(self) -> None:
         super().__init__("The series generation has changed since preview")
+
+
+class UnknownCorrectionError(InvalidInputError):
+    """A requested correction has no eligible source row."""
+
+    rule = "UNKNOWN_CORRECTION"
+
+    def __init__(self) -> None:
+        super().__init__("A correction does not match an accepted source session")

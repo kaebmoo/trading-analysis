@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Never, TextIO
 
+from trading_analysis.cli import data
 from trading_analysis.core.errors import TradingAnalysisError
 from trading_analysis.core.settings import load_settings
 from trading_analysis.services.migrations import migrate_database
@@ -33,6 +34,13 @@ def _parse_args(argv: Sequence[str], stdout: TextIO, stderr: TextIO) -> argparse
     db = groups.add_parser("db", help="manage the database")
     commands = db.add_subparsers(required=True)
     commands.add_parser("migrate", help="upgrade the database to the latest revision")
+    data_group = groups.add_parser("data", help="manage local market data")
+    data_commands = data_group.add_subparsers(required=True)
+    import_command = data_commands.add_parser(
+        "import", help="import or preview a local CSV", allow_abbrev=False
+    )
+    data.add_import_arguments(import_command)
+    import_command.set_defaults(data_import=True)
     return parser.parse_args(argv)
 
 
@@ -55,6 +63,9 @@ def main(
             print("error: invalid arguments", file=stderr)
             return 2
         settings = load_settings(os.environ if environ is None else environ, args.env_file)
+        if getattr(args, "data_import", False):
+            data.run_import(settings, args, stdout)
+            return 0
         outcome = migrate_database(settings)
         suffix = "" if outcome.changed else " (no change)"
         print(

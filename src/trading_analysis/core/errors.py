@@ -47,6 +47,15 @@ class AuditUnavailableError(UnavailableError):
         super().__init__(message)
 
 
+class SchemaNotReadyError(UnavailableError):
+    """The configured database is not at the current migration head."""
+
+    code: ClassVar[str] = "SCHEMA_NOT_READY"
+
+    def __init__(self) -> None:
+        super().__init__("Run trading-analysis db migrate before importing data")
+
+
 class PublicationPausedError(UnavailableError):
     """The clock is earlier than a receipt import or an existing marker."""
 

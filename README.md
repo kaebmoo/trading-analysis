@@ -27,6 +27,30 @@ trading-analysis --env-file PATH db migrate
 | 3 | Unauthorized, reserved for later commands |
 | 4 | Database unavailable |
 
+## Data import
+
+Run `trading-analysis [--env-file PATH] data import --symbol SYMBOL --file PATH` from the project directory after `db migrate`. The symbol must resolve to a registered series.
+
+| Options | Purpose |
+| --- | --- |
+| `--symbol SYMBOL`, `--file PATH` | Select the instrument and local CSV. Both are required. |
+| `--provider NAME`, `--series-id UUID` | Narrow series selection. |
+| `--actor ALIAS` | Select the local grant alias. Defaults to `owner`. |
+| `--preview`, `--expected-generation N` | Preview without market or receipt writes, or require generation N for a new commit. These options are mutually exclusive. |
+| `--allow-zero-range` | Allow flat bars under the existing validation rules. |
+| `--captured-at ISO-8601-UTC`, `--capture-trusted`, `--signer REFERENCE`, `--vintage TEXT` | Supply capture evidence. |
+| `--correction YYYY-MM-DD:REFERENCE:REASON_CODE` | Supply correction authority. Repeat for different sessions. |
+
+`TRADING_ANALYSIS_RIGHTS_GRANTS_FILE` selects the private grants file. A commit needs `import` at `local_database` and `receipt_read` at the output destination. A preview needs `preview` at that destination. A terminal is `local_session`. A pipe or redirect is `local_file`. Required decisions use `TRADING_ANALYSIS_RIGHTS_AUDIT_LOG` and `TRADING_ANALYSIS_RIGHTS_AUDIT_ENABLED`. Preview can record a required rights decision.
+
+The summary lists status and generation, a receipt UUID for commits, source basename and SHA-256, row counts, the UTC range and issue lines. It contains no prices or volumes. Exit codes are `0` for accepted imports or imports with issues, `2` for invalid arguments, configuration or input, `3` for denial, `4` for unavailable resources or publication pause and `1` for unexpected failures. A rejected file summary precedes the exit `2` diagnostic.
+
+```sh
+trading-analysis data import --symbol SYNTH/USD --file path/to/synthetic.csv --preview
+```
+
+C6 permits synthetic fixtures only. Do not import from `data/raw/`, `docs/DATA_QUALITY_REPORT.md` or `docs/reviews/V1_PHASE_0_REVIEW_REPORT.md` under the current authorization.
+
 ## Development checks
 
 Run `make check` for lint, formatting, types, tests and secret scanning. Run `make migration-check` for the schema and rollback tests, `make ci` for checks plus migration tests and the dependency audit, and `make negative-control` to verify that the checks detect an injected failure.

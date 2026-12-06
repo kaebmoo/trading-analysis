@@ -250,3 +250,11 @@ Apply the first matching rule per session, in ascending session-date order. Repe
 - Initial denial (exit 3) or failure to append a required audit record (exit 4) stops input loading, protected reads and market writes. A failed commit recheck stops market writes after loading. A failed display recheck blocks output. Required records survive market rollback.
 - `REPLAY`, `SYNC` and the other operations outside this boundary have no real adapter in this slice. Affected IDs are P01-T02.9, TC-011a, TC-011b, TC-011c and NFR-SEC. Compatibility tests are the `tc_011a`, `tc_011b` and `tc_011c` cases in `test_import_rights.py`, the `tc_007h` preview and receipt tests, and the `tc_008e` daily query tests.
 - Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D17 · Local import command · 2026-12-06.** Derive the output destination from stdout. A terminal is `LOCAL_SESSION`. A pipe or redirect is `LOCAL_FILE`. The guarded service authorizes both `IMPORT` at `LOCAL_DATABASE` and `RECEIPT_READ` at the output destination before opening the CSV for a commit. Preview authorizes `PREVIEW`. The CLI rechecks the returned authorization immediately before displaying the summary.
+
+- The command checks the database revision against Alembic's current head before resolving the series. A mismatch returns `SCHEMA_NOT_READY` and points to `db migrate`.
+- Stdout shows status and generation, the commit receipt ID, source basename and hash, counts, UTC range and issue codes. Prices and volumes stay out of the summary. `REJECTED` prints the authorized summary and exits 2 with the FILE rule on stderr.
+- The default actor alias is `owner`. The actor option selects a grant alias in a local single-user tool whose grants file is controlled by the same user.
+- Affected IDs are P01-T02.9, TC-007i, TC-011a and FR-CLI-001. Compatibility tests are the `tc_007i`, `tc_011a` and `tc_011c` cases in `test_cli_data_import.py`, the `tc_004e` cases in `test_cli_db_migrate.py` and the `tc_007h` receipt and preview cases.
+- Independent reviewer to confirm at the Phase 1 gate.

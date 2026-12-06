@@ -73,6 +73,14 @@ The four P01 parent IDs remain in the matrix. [Child tasks](DEVELOPMENT_PLAN.md)
 
 Shared obligations start in P01. FR-CLI-001 uses TC-004e, TC-007i and TC-010f. NFR-SEC-001 uses TC-004b–c, TC-007b and TC-011a–c. NFR-QA-001 uses TC-004d. NFR-PIT-001 uses TC-008e and TC-009c–d. NFR-DOC-001 requires evidence at each phase gate. The primary rows above retain the later end-to-end checks.
 
+### P01-T02 milestone evidence · 2026-12-06
+
+| Requirement | Evidence |
+|---|---|
+| FR-DATA-002 | TC-007a–i cover parsing, validation, sessions, finality, receipt and offline CLI. See reviewer evidence K–M and Q and the slice 20 checks in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| FR-DATA-003 | TC-008a–e cover revisions, retry and recovery, pinned daily reads and prefix equivalence. See reviewer evidence N–P and R in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+| NFR-RIGHTS-001 | TC-011a–c cover policy, audit and the guarded service. TC-007i and TC-011a/c exercise CLI denial, receipt output and audit failure. See reviewer evidence G–H and S and the slice 20 checks in the [Phase 1 evidence log](PROGRESS.md#phase-1-evidence-log). |
+
 ## Future gates only
 
 | Requirement | Component | Verification and acceptance | Product |

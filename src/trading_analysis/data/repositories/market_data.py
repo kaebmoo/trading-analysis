@@ -4,10 +4,10 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from itertools import batched
-from typing import Any
+from typing import Any, cast
 from uuid import UUID
 
-from sqlalchemy import Connection, func, select
+from sqlalchemy import Connection, func, or_, select
 
 from trading_analysis.database import schema
 from trading_analysis.domain.bars import Disposition, RowIssue, Severity
@@ -20,6 +20,13 @@ class StoredBar:
     timestamp: datetime
     session_start: datetime
     revision: CurrentRevision | None
+
+
+@dataclass(frozen=True)
+class UnmarkedReceipt:
+    id: UUID
+    generation: int
+    imported_at: datetime
 
 
 def lock_series(conn: Connection, series_id: UUID) -> int | None:
@@ -64,6 +71,61 @@ def find_receipt(
             r.location, r.field, r.rule, Severity(r.severity), Disposition(r.disposition), r.detail
         )
         for r in conn.execute(query)
+    )
+
+
+def has_receipt_source(
+    conn: Connection, series_id: UUID, parser_version: str, source_name: str
+) -> bool:
+    receipts = schema.data_imports.c
+    query = select(receipts.id).where(
+        receipts.series_id == series_id,
+        receipts.parser_version == parser_version,
+        receipts.source_name == source_name,
+    )
+    return conn.scalar(select(query.exists())) is True
+
+
+def unmarked_receipts(conn: Connection, series_id: UUID) -> list[UnmarkedReceipt]:
+    receipts = schema.data_imports.c
+    query = (
+        select(receipts.id, receipts.generation, receipts.imported_at)
+        .where(receipts.series_id == series_id, receipts.available_at.is_(None))
+        .order_by(receipts.generation)
+    )
+    return [UnmarkedReceipt(*row) for row in conn.execute(query)]
+
+
+def last_marker(conn: Connection, series_id: UUID) -> datetime | None:
+    receipts = schema.data_imports.c
+    query = (
+        select(receipts.available_at)
+        .where(receipts.series_id == series_id, receipts.available_at.is_not(None))
+        .order_by(receipts.available_at.desc())
+        .limit(1)
+    )
+    return cast(datetime | None, conn.scalar(query))
+
+
+def visible_generation(conn: Connection, series_id: UUID) -> int:
+    """Return the last generation in the series' fully marked prefix."""
+    receipts = schema.data_imports.c
+    first_unmarked = (
+        select(func.min(receipts.generation))
+        .where(receipts.series_id == series_id, receipts.available_at.is_(None))
+        .scalar_subquery()
+    )
+    query = select(func.coalesce(func.max(receipts.generation), 0)).where(
+        receipts.series_id == series_id,
+        or_(first_unmarked.is_(None), receipts.generation < first_unmarked),
+    )
+    return int(conn.execute(query).scalar_one())
+
+
+def receipt_marker(conn: Connection, receipt_id: UUID) -> datetime | None:
+    receipts = schema.data_imports.c
+    return cast(
+        datetime | None, conn.scalar(select(receipts.available_at).where(receipts.id == receipt_id))
     )
 
 

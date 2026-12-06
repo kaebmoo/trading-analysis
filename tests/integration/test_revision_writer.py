@@ -236,7 +236,14 @@ def test_tc_008c_withdraw_reopen_restore_and_admin(store: Store) -> None:
         auth = CorrectionAuthority(ref, "RESTATEMENT", predecessor["id"])
         bar = _bar(values=B, row_number=None, authority=auth)
         checksum = administrative_checksum((bar,))
-        receipt = store.write(9, bar, operation="ADMINISTRATIVE", checksum=checksum)
+        receipt = store.write(
+            9,
+            bar,
+            operation="ADMINISTRATIVE",
+            checksum=checksum,
+            source_name=ref,
+            parser_version="administrative-v1",
+        )
         if rule is not None:
             _rejected(receipt, rule, "2000-01-01")
         else:

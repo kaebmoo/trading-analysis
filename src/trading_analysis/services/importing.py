@@ -12,7 +12,13 @@ from sqlalchemy import Connection, Engine
 
 from trading_analysis.core.canonical import CanonicalValueError, canonical_json
 from trading_analysis.core.clock import Clock
-from trading_analysis.core.errors import InvalidInputError, StalePreviewError
+from trading_analysis.core.errors import (
+    AuthorizationReusedError,
+    InvalidAdministrativeRequestError,
+    InvalidInputError,
+    PublicationPausedError,
+    StalePreviewError,
+)
 from trading_analysis.data.repositories import market_data as repository
 from trading_analysis.database.types import StorageDomainError
 from trading_analysis.domain.bars import Disposition, RowIssue, Severity
@@ -26,6 +32,8 @@ from trading_analysis.domain.revisions import (
     request_digest,
     summarize,
 )
+
+ADMINISTRATIVE_PARSER = "administrative-v1"
 
 
 @dataclass(frozen=True)
@@ -141,23 +149,56 @@ class RevisionWriter:
     def commit(self, request: BatchRequest) -> Receipt:
         """Commit a distinct request or return its prior receipt for an exact retry."""
         try:
+            self.recover(request.series_id)
             with self._engine.begin() as conn:
                 generation = repository.lock_series(conn, request.series_id)
                 if generation is None:
                     raise SeriesNotFoundError("The requested series does not exist")
                 value = self._commit_batch(conn, request, generation)
-            if value.replay:
+            self.recover(request.series_id)
+            if value.available_at is not None:
                 return value
-            with self._engine.begin() as conn:
-                repository.lock_series(conn, request.series_id)
-                available_at = self._clock()
-                if not repository.mark_available(conn, value.id, available_at):
-                    raise RuntimeError("The new receipt could not be marked available")
+            # Another writer can publish this receipt before our recovery gets the lock.
+            with self._engine.connect() as conn:
+                available_at = repository.receipt_marker(conn, value.id)
+            if available_at is None:
+                raise RuntimeError("The committed receipt has no visibility marker")
             return replace(value, available_at=available_at)
         except (StorageDomainError, CanonicalValueError) as exc:
             raise InvalidInputError(str(exc)) from None
 
+    def recover(self, series_id: UUID) -> int:
+        """Publish all pending receipts under one series lock and one clock reading."""
+        with self._engine.connect() as conn:
+            if repository.lock_series(conn, series_id) is None:
+                raise SeriesNotFoundError("The requested series does not exist")
+            pending = repository.unmarked_receipts(conn, series_id)
+            if not pending:
+                # Closing rolls back the no-op SQLite lock update.
+                return 0
+            instant = self._clock()
+            last = repository.last_marker(conn, series_id)
+            if (last is not None and instant < last) or any(
+                instant < receipt.imported_at for receipt in pending
+            ):
+                raise PublicationPausedError()
+            for receipt in pending:
+                if not repository.mark_available(conn, receipt.id, instant):
+                    raise RuntimeError("A pending receipt could not be marked available")
+            conn.commit()
+            return len(pending)
+
     def _commit_batch(self, conn: Connection, request: BatchRequest, generation: int) -> Receipt:
+        administrative = request.operation == "ADMINISTRATIVE"
+        if administrative and (
+            request.parser_version != ADMINISTRATIVE_PARSER
+            or not request.incoming
+            or any(
+                bar.authority is None or bar.authority.reference != request.source_name
+                for bar in request.incoming
+            )
+        ):
+            raise InvalidAdministrativeRequestError()
         definition_hash, profile_hash = repository.series_identity(conn, request.series_id)
         authorities = {
             bar.session_date: bar.authority for bar in request.incoming if bar.authority is not None
@@ -177,6 +218,10 @@ class RevisionWriter:
         prior = repository.find_receipt(conn, request.series_id, digest)
         if prior is not None:
             return _receipt(*prior, replay=True)
+        if administrative and repository.has_receipt_source(
+            conn, request.series_id, ADMINISTRATIVE_PARSER, request.source_name
+        ):
+            raise AuthorizationReusedError()
         if request.expected_generation is not None and request.expected_generation != generation:
             raise StalePreviewError()
 

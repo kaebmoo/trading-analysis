@@ -47,6 +47,33 @@ class AuditUnavailableError(UnavailableError):
         super().__init__(message)
 
 
+class PublicationPausedError(UnavailableError):
+    """The clock is earlier than a receipt import or an existing marker."""
+
+    code: ClassVar[str] = "PUBLICATION_PAUSED"
+
+    def __init__(self) -> None:
+        super().__init__("Publication paused. Correct the clock and retry.")
+
+
+class InvalidAdministrativeRequestError(InvalidInputError):
+    """The request lacks a single, consistently named authorization reference."""
+
+    rule = "INVALID_ADMINISTRATIVE_REQUEST"
+
+    def __init__(self) -> None:
+        super().__init__("An administrative request requires one matching authorization reference")
+
+
+class AuthorizationReusedError(InvalidInputError):
+    """A different request already used the administrative authorization."""
+
+    rule = "AUTHORIZATION_REUSED"
+
+    def __init__(self) -> None:
+        super().__init__("The administrative authorization reference has already been used")
+
+
 class StalePreviewError(InvalidInputError):
     """A distinct request was prepared against an earlier series generation."""
 

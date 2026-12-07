@@ -1,8 +1,8 @@
 # Walk-forward evaluation
 
-V1 proposal · pending independent review · [Documentation index](INDEX.md)
+V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pending independent re-review · [Documentation index](INDEX.md)
 
-Defines analytical outcomes for M1. Use the same [event rules](MARKET_STRUCTURE_METHODOLOGY.md) as continuous analysis and the same [knowledge-time filter](DATA_DICTIONARY.md). No performance is estimated in Phase 0.
+Defines analytical outcomes for M2. Changes from M1 are recorded in the [method decision package](PHASE_2_METHOD_DECISIONS.md). Use the same [event rules](MARKET_STRUCTURE_METHODOLOGY.md) as continuous analysis and the same [knowledge-time filter](DATA_DICTIONARY.md). No performance is estimated in Phase 0.
 
 ## Replay protocol
 
@@ -32,7 +32,7 @@ Compare on shared origins against always-up, last H-session direction and no-cha
 
 ## Denominators
 
-Stratify by mode, vintage, origin timeframe, horizon H ∈ {5,10,20,60}, direction, target ordinal and fold. Primary rates use mature windows with H complete eligible daily sessions even when resolved early. Report partial early outcomes separately. An expected bar delayed within grace keeps the window pending. Missing beyond grace, an opportunity lost to unresolved latency, or an incomplete observation horizon is censored. Count censoring once per origin and publish reasons. Print issued, unavailable, activated, confirmed, skipped, never activated, censored and ambiguous counts. A missing denominator returns NULL. For overlapping observations use paired moving-block bootstrap by issuance date (block ≥ H sessions, 1,000 replicates, fixed seed, percentile 95% interval). Keep all related cards together. Omit intervals with fewer than 10 blocks and disclose dependence and sample limitations.
+Stratify by mode, vintage, origin timeframe, horizon H ∈ {5,10,20,60}, direction, target ordinal, basis of bound and target (TECHNICAL or PROJECTED) and fold. The default H is 20 for daily cards and 60 for weekly and monthly cards. Each armed target carries its distance in daily ATR14 units recorded at arming. A target recorded as ineligible, including one below the minimum distance, never enters N. Distance bands and a distance-matched baseline remain open under P0-BACKTEST-001 for the pre-P04 review. Primary rates use mature windows with H complete eligible daily sessions even when resolved early. Report partial early outcomes separately. An expected bar delayed within grace keeps the window pending. Missing beyond grace, an opportunity lost to unresolved latency, or an incomplete observation horizon is censored. Count censoring once per origin and publish reasons. Print issued, unavailable, activated, confirmed, skipped, never activated, censored and ambiguous counts. A missing denominator returns NULL. For overlapping observations use paired moving-block bootstrap by issuance date (block ≥ H sessions, 1,000 replicates, fixed seed, percentile 95% interval). Keep all related cards together. Omit intervals with fewer than 10 blocks and disclose dependence and sample limitations.
 
 Let N be mature armed targets. Partition into h unambiguous first touches, i invalidated before first touch, e expired without touch, a ambiguous first outcomes. N=h+i+e+a. Let Q be mature cards with at least one armed target. Let U be mature available cards activated at least once, counted once even after resets.
 

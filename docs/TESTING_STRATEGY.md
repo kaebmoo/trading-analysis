@@ -1,6 +1,6 @@
 # Verification strategy
 
-V1 proposal · pending independent review · [Documentation index](INDEX.md)
+V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pending independent re-review · [Documentation index](INDEX.md)
 
 Turns the [acceptance cases](ACCEPTANCE_CRITERIA.md) into independent, repeatable checks. Implementation checks begin only after G0.
 
@@ -9,7 +9,7 @@ Turns the [acceptance cases](ACCEPTANCE_CRITERIA.md) into independent, repeatabl
 | Layer | Oracle and evidence |
 |---|---|
 | Phase 0 | Source hashes, two local CSV reads, source documentation, manual design audit and automated Markdown/ID checks. No application test suite yet |
-| Unit | Parameterized pytest against hand tables in the four technical method documents. Use exact decimals and M1 float tolerances. Test zero, tie, threshold ± one tick, seed boundary, missing prior reading, invalid config and gap |
+| Unit | Parameterized pytest against hand tables in the four technical method documents. Use exact decimals and M2 float tolerances. Test zero, tie, threshold ± one tick, seed boundary, missing prior reading, invalid config and gap |
 | Property and regression | Random valid bars with fixed seeds. Scale price-unit results with positive price scaling, preserve dimensionless signals where thresholds scale too. Mirror signed extensions and events. Compare full/incremental/restarted state |
 | Data and persistence | Synthetic multi-feed fixtures, SQL constraints, migrations both ways or restore, import and aggregation recipes, concurrent lock contention, transaction failures and attempted snapshot updates on SQLite and PostgreSQL |
 | Service and presentation | Frozen clock and transport mocks, contract parity across API/CLI/UI, evidence authorization, report golden files in both languages, browser controls, keyboard labels, previews and partial bars |
@@ -18,7 +18,19 @@ Turns the [acceptance cases](ACCEPTANCE_CRITERIA.md) into independent, repeatabl
 
 ## Independent quantitative oracle
 
-Reviewer derives expected rows with hand arithmetic or a separate scalar implementation/spreadsheet using the exact seed conventions. Store signed synthetic fixtures, source references, revision and expected event times. Never regenerate expected values from production code. For RSI/ATR/ADX include ≥2 smoothing updates after the seed. Check vendor/library disagreements by first-valid index, variance divisor, tie rules and seed origin before changing an expectation.
+Reviewer derives expected rows with hand arithmetic or a separate scalar implementation/spreadsheet using the exact seed conventions. Store signed synthetic fixtures, source references, revision and expected event times. Never regenerate expected values from production code. For RSI/ATR/ADX include ≥2 smoothing updates after the seed. Fixtures A1 to A4 in the [calculation contract](ANALYSIS_METHODOLOGY.md) and the [Fibonacci document](FIBONACCI_METHODOLOGY.md) carry them. Three deliberately wrong variants must fail on the bar stated there: a rolling-mean RSI, a Wilder mean with the EMA factor 2/(n+1) and a directional movement that keeps both moves on an outside bar. Check vendor/library disagreements by first-valid index, variance divisor, tie rules and seed origin before changing an expectation.
+
+Mandatory Phase 2 prefix-equivalence procedure
+
+Cases TC-023b to TC-023e of the [acceptance register](ACCEPTANCE_CRITERIA.md), specified in the [method decision package](PHASE_2_METHOD_DECISIONS.md). For every cutoff T, what the pipeline reports as known at T must not depend on any bar that became available after T.
+
+1. Scope. Every pure Phase 2 output on 1D, 1W and 1M: indicator fields, crossing and alert events, swing candidates and confirmed swings, divergences, structure labels and break events, Fibonacci setups with transitions and levels, zones, trend components with class and flags, and scenario cards with bounds, predicates, targets and eligibility.
+2. Inputs. Hand fixtures B1, B2, F-002, the record-close cards, the gap fixture and one bar that becomes available two sessions late. At least four seeded synthetic series of 2,520 daily bars stored with their SHA-256, two without drift and two with +0.05% per day, with at least one verified closure. Run each series once more with one missing expected session.
+3. Procedure. Run the pipeline on the bars available at or before T. Append the later bars, run on the extended history as of T and compare. Feed the same bars one at a time and compare the state at T. With T on the last session of a week, that week's bar is in both outputs and no output may reflect the following Monday.
+4. Cutoffs. Every bar of each hand fixture. At least 200 per seeded series, including every bar of the last 60, the bars before, at and after each of the first 20 swing confirmations, the last session of at least 20 weeks and 12 months and the session after each, and the bars around the first valid index of each indicator, each setup transition, each card issue, the gap and the closure.
+5. Comparison. Exact equality for statuses, classes, event types and order, bar references, availability and confirmation times, decimal levels, identifiers and reasons. M2 tolerance for floating statistics, and a boundary flip fails. Surrogate identifiers are compared through canonical content keys.
+6. Mutations. Inject each look-ahead alone through a test-only switch and require a failure: a one-bar shift in each stage (indicators, swings, structure, setups, zones, trend, cards), a swing reported as known at its extreme bar, a weekly or monthly bar built from an unfinished period, anchor selection that uses a swing confirmed after T, and a prefix cut by session date instead of availability. A mutation that survives is a defect of the test.
+7. Pass rule. Zero differences without mutation and at least one under every mutation. Run the harness at the gate of each task P02-T01 to P02-T04 for the stages delivered so far and in full at the Phase 2 gate. Record fixture hashes, cutoff and comparison counts and the command.
 
 Mandatory TC-027 procedure
 

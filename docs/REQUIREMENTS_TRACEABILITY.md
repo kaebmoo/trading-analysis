@@ -124,6 +124,26 @@ Four supplementary rows map the audit findings' acceptance pairs to existing req
 | FR-DATA-002, NFR-RIGHTS-001 | V1-G1-004 · permitted source change percentage in private receipt evidence | P01-RW9 | TC-007m | AC-007m | Implemented in `tests/regression/test_gate1_audit.py`. Independent re-review pending. |
 | NFR-DOC-001 | V1-G1-005 · current status of the P1-R1 additions | P01-RW10 | TC-003 recheck | AC-003 | Corrected in `ACCEPTANCE_CRITERIA.md`. Independent re-review pending. |
 
+## Phase 2 method fixtures · C7 slice · 2026-12-07
+
+The twelve P02 parent rows above keep their scope. The children below were defined on 2026-12-07 for the findings due before Phase 2, under the owner's instruction recorded in the [method decision package](PHASE_2_METHOD_DECISIONS.md). The [acceptance checklist](ACCEPTANCE_CRITERIA.md) holds their inputs and pass conditions. They are defined and not implemented. The complete Phase 2 expansion of each bundle follows before implementation under P0-REQ-001.
+
+| Requirement | Findings and rule | Task | Tests | Status |
+|---|---|---|---|---|
+| FR-IND-001 | P0-QUANT-006 crossing rule. Gap rule | P02-T01 | TC-012a–b | Defined. Independent re-review pending |
+| FR-IND-002 | P0-QUANT-004 RSI and MACD fixtures with wrong variants | P02-T01 | TC-013a–c | Defined. Independent re-review pending |
+| FR-IND-003 | P0-QUANT-004 ATR, DI and ADX fixture with wrong variants | P02-T01 | TC-014a–b | Defined. Independent re-review pending |
+| FR-SWING-001 | P0-QUANT-003 ZigZag search. P0-QUANT-008 fixed pivots. Gap rule | P02-T02 | TC-015a–d | Defined. Independent re-review pending |
+| FR-FIB-001 | P0-QUANT-004 exact decimals | P02-T03 | TC-018a | Defined. Independent re-review pending |
+| FR-FIB-002 | P0-QUANT-002 anchor lifecycle. Gap rule | P02-T03 | TC-019a–c | Defined. Independent re-review pending. TC-019c bounds PENDING under O8 |
+| FR-ZONE-001 | P0-DOC-001 reaction seed and reaction count | P02-T04 | TC-020a–b | Defined. Independent re-review pending |
+| FR-TREND-001 | P0-QUANT-001 trend without a setup. P0-QUANT-007 STRONG cap and ADX qualifier | P02-T04 | TC-021a–c | Defined. Independent re-review pending |
+| FR-SCEN-001 | P0-QUANT-005 projected bound and horizons. P0-BACKTEST-001 minimum target distance | P02-T04 | TC-022a–c | Defined. Independent re-review pending |
+| NFR-QUANT-001 | P0-DOC-001 decimal conversion. Determinism of the bundle | P02-T04 | TC-023a | Defined. Independent re-review pending |
+| NFR-PIT-001 | P0-TEST-001 pipeline prefix equivalence with injected look-ahead | P02-T01 to P02-T04 | TC-023b–e and the prefix clauses of TC-015a–b | Defined. Independent re-review pending |
+
+NFR-PIT-001 therefore has Phase 2 cases beside TC-008e and TC-009c–d in Phase 1 and TC-027 at P03-T03. Its primary row retains the end-to-end check. FR-IND-004 and FR-STRUCT-001 gained no child in this slice.
+
 ## Future gates only
 
 | Requirement | Component | Verification and acceptance | Product |

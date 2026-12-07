@@ -78,6 +78,18 @@ The original submission contains 24 child tasks. The owner assigned five additio
 | P01-RW4 | Importable sample, zero-valid warning and bounded late-session summary | TC-007j | DONE |
 | P01-RW5 | First-import README walkthrough and corrected push and CI evidence | TC-004g | DONE |
 
+### Phase 1 exit audit remediation · 2026-12-07
+
+The independent exit audit at `7cc500d` reported findings V1-G1-001 to V1-G1-005. On 2026-12-07 the owner authorized their correction inside Phase 1. Acceptance pairs were defined before implementation. DONE records author evidence on both stores and awaits independent re-review. [Owner record and limits](PROGRESS.md#phase-1-exit-audit-and-remediation-of-v1-g1-001-to-v1-g1-005--2026-12-07)
+
+| Task | Deliverable | Acceptance tests | Status |
+|---|---|---|---|
+| P01-RW6 | V1-G1-001 · later-row confirmation bound to rows accepted at the same generation | TC-007k | DONE |
+| P01-RW7 | V1-G1-002 · one receipt instant through validation, storage and publication | TC-008f | DONE |
+| P01-RW8 | V1-G1-003 · paginated provider reads bound to one source edition | TC-010g | DONE |
+| P01-RW9 | V1-G1-004 · permitted source change percentage in private receipt evidence | TC-007m | DONE |
+| P01-RW10 | V1-G1-005 · current status of the P1-R1 additions in the acceptance checklist | Documentary, TC-003 recheck | DONE |
+
 ## Phase 2 · Technical analysis engine
 
 Produce hand-verifiable technical evidence without storage side effects. Bound configuration and precision. Watch seed drift, repainting and correlated evidence.

@@ -1,6 +1,6 @@
 # Phase 1 verification report
 
-Submitted for independent re-review after P1-R1 · 2026-12-07 · Original reviewer evidence at `3abd749` · [Documentation index](INDEX.md)
+Exit audit recommended REJECTED at `7cc500d` · remediation of V1-G1-001 to V1-G1-005 submitted for independent re-review · 2026-12-07 · Original reviewer evidence at `3abd749` · [Documentation index](INDEX.md)
 
 ## Environment and reproduction
 
@@ -185,3 +185,7 @@ The installed command reproduced the [first import](../README.md#first-import) f
 | `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL .venv/bin/python -m pytest -q -k "tc_004f or tc_004g or tc_007j or tc_009e or tc_011d"` | Exit 0. 105 passed, 84 skipped, 1661 deselected. |
 
 Phase 1 is **submitted for independent re-review**. A different reviewer must examine `92d0c44..HEAD` before the owner's decision. The handoff records each task selection, the acceptor’s earlier PostgreSQL measurement and the outstanding checks. [Remediation evidence and handoff](PROGRESS.md#remediation-evidence-and-handoff--2026-12-07)
+
+## Exit audit and remediation · 2026-12-07
+
+The independent exit audit at `7cc500d` recommended **REJECTED** with three HIGH findings in finality, availability and source identity, one MEDIUM and one LOW. The owner authorized their correction inside Phase 1. The results above predate that audit and do not cover the corrected paths. The author's corrections, regression cases TC-007k, TC-007m, TC-008f and TC-010g, measurements on both stores and the effect on earlier receipts are in the [remediation handoff](PHASE_1_AUDIT_REMEDIATION_HANDOFF.md). Independent re-review and the owner's decision are pending. [Audit](reviews/V1_GATE_1_AUDIT_REPORT.md) · [Gate ledger](PROGRESS.md#phase-1-exit-audit-and-remediation-of-v1-g1-001-to-v1-g1-005--2026-12-07)

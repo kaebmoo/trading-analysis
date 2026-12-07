@@ -1,7 +1,7 @@
 """Typed market data boundary and shared rules for offline daily adapters."""
 
 from collections.abc import Container
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import ClassVar, Literal, Protocol, runtime_checkable
@@ -181,10 +181,13 @@ class _HistoryRequest:
         offset = 0
         next_token = None
         if token is not None or len(eligible) > max_page:
-            # Reject continuation if a source reload shifts the eligible labels.
-            labels = [bar.session_date for bar in eligible]
+            # A cursor continues one source edition. Any reloaded bar field that differs,
+            # in range or not, rejects it, so pages never combine two editions.
+            # ponytail: hashes the whole source per page, same order as its reload.
+            # Cache per edition if large paged syncs become slow.
+            edition = [asdict(bar) for bar in bars]
             scope = canonical_hash(
-                (self.symbol, self.timeframe, self.start, self.end, max_page, labels)
+                (self.symbol, self.timeframe, self.start, self.end, max_page, edition)
             )
 
             def cursor(index: int) -> str:

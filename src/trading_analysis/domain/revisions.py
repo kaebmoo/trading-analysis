@@ -1,7 +1,7 @@
 """Plan successor revisions and identify import requests from canonical inputs."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
@@ -47,11 +47,15 @@ class IncomingBar:
     vintage: str | None = None
     published_at: datetime | None = None
     authority: CorrectionAuthority | None = None
+    # C4 later-row evidence: an accepted row of this batch must start at or after this boundary.
+    witness_from: datetime | None = None
+    may_witness: bool = False
 
     def __post_init__(self) -> None:
-        if any(
-            instant.utcoffset() != timedelta(0) for instant in (self.timestamp, self.session_start)
-        ):
+        bounds = [self.timestamp, self.session_start]
+        if self.witness_from is not None:
+            bounds.append(self.witness_from)
+        if any(instant.utcoffset() != timedelta(0) for instant in bounds):
             raise ValueError("Session bounds must be UTC-aware")
         if self.session_start >= self.timestamp:
             raise ValueError("Session start must precede its scheduled end")
@@ -71,6 +75,8 @@ class IncomingBar:
             )
         if self.evidence_kind == EvidenceKind.LATER_ROW and self.row_number is None:
             raise ValueError("LATER_ROW evidence requires a source row number")
+        if (self.evidence_kind == EvidenceKind.LATER_ROW) != (self.witness_from is not None):
+            raise ValueError("LATER_ROW evidence and a witness boundary require each other")
 
 
 @dataclass(frozen=True)
@@ -156,11 +162,21 @@ def _rejection(bar: IncomingBar, prior: CurrentRevision | None, digest: str) -> 
 def plan_revisions(
     current: Mapping[date, CurrentRevision], incoming: Sequence[IncomingBar]
 ) -> tuple[PlannedBar, ...]:
-    """Plan in session-date order. Raise ValueError for a repeated session date."""
+    """Plan in session-date order. Raise ValueError for a repeated session date.
+
+    A LATER_ROW bar stays final only if this plan accepts a row that may witness it.
+    Without one it is planned as PARTIAL, so a rejected row never confirms another.
+    """
     if len({bar.session_date for bar in incoming}) != len(incoming):
         raise ValueError("A batch may address each session date only once")
     plan = []
-    for bar in sorted(incoming, key=lambda bar: bar.session_date):
+    witness: datetime | None = None
+    # A witness starts after the bar it confirms, so settle the latest sessions first.
+    for bar in sorted(incoming, key=lambda bar: bar.session_start, reverse=True):
+        if bar.witness_from is not None and (witness is None or witness < bar.witness_from):
+            bar = replace(
+                bar, is_final=False, evidence_kind=EvidenceKind.PARTIAL, witness_from=None
+            )
         prior = current.get(bar.session_date)
         digest = content_hash(bar.values, is_final=bar.is_final, withdrawn=bar.values is None)
         rule = _rejection(bar, prior, digest)
@@ -172,8 +188,10 @@ def plan_revisions(
             planned = PlannedBar(bar, Outcome.UNCHANGED, digest, prior, None, None)
         else:
             planned = PlannedBar(bar, Outcome.UPDATED, digest, prior, prior.revision_no + 1, None)
+        if witness is None and bar.may_witness and planned.outcome != Outcome.REJECTED:
+            witness = bar.session_start
         plan.append(planned)
-    return tuple(plan)
+    return tuple(sorted(plan, key=lambda entry: entry.incoming.session_date))
 
 
 def _authority_payload(authority: CorrectionAuthority) -> dict[str, str | UUID | None]:

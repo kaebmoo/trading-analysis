@@ -328,3 +328,52 @@ Apply the first matching rule per session, in ascending session-date order. Repe
 **P1-D28 · Sample dates and summary display · 2026-12-07.** Use `MM/DD/YYYY` in the sample to match the only CSV profile. A commit or preview with zero valid rows keeps exit 0 and adds the fixed line `warning: no valid rows`.
 
 - Show at most five individual `LATE_SESSION` lines. When there are more than five, follow them with one line giving the full count and the first and last label. Preserve stored issues, P1-D09 and TC-007h. P01-RW4, TC-007j / AC-007j.
+
+**P1-D29 · Exit audit remediation scope and change record · 2026-12-07.** The independent Phase 1 exit audit at `7cc500d` reported V1-G1-001 to V1-G1-005. The owner authorized their correction inside Phase 1 on 2026-12-07, without Phase 2, real data, a real provider, a commit or a push. Each change restores behaviour that C4, the dictionary's publication rules or the import contract already require. None alters a table, a column, a hash envelope or a formula, so no migration exists. [Owner record](PROGRESS.md#phase-1-exit-audit-and-remediation-of-v1-g1-001-to-v1-g1-005--2026-12-07) · [Audit](reviews/V1_GATE_1_AUDIT_REPORT.md)
+
+| Task and finding | Old behaviour | New behaviour | Version, migration and regression impact |
+|---|---|---|---|
+| P01-RW6 · V1-G1-001 | The evaluator picked a later-row witness before revision planning. A witness that planning then rejected still finalized the earlier bar. | Planning keeps LATER_ROW only while a row it accepts may witness the bar. Otherwise the bar is planned as PARTIAL. Preview and commit share the plan (P1-D30). | New receipts can store PARTIAL where the audited code stored LATER_ROW. Request identity and content hash are unchanged. One unit fixture changed its evidence kind, with its assertion intact. TC-007k. |
+| P01-RW7 · V1-G1-002 | Validation and storage read the clock separately. A lower second reading backdated the receipt and its marker before the capture. | The batch carries its validation instant and the writer stores it as `imported_at`. Publication waits until the clock reaches it (P1-D31). | `imported_at` is the instant that judged the batch, slightly earlier than the commit. A retry still replays. TC-008f. |
+| P01-RW8 · V1-G1-003 | A continuation token bound the request and the session labels. Pages of two file editions with equal labels combined. | The token binds every field of every bar the source currently holds. A continuation after any change fails before a batch exists (P1-D32). | Tokens are transient and never stored. Sync checksum and request identity are unchanged. TC-010g. |
+| P01-RW9 · V1-G1-004 | The parser read the signed percentage where the CSV profile keeps it. The import dropped it. | The receipt evidence keeps it per parsed source line where the profile keeps the column (P1-D33). | Additive optional key in version 1 evidence. Earlier receipts replay unchanged. TC-007m. |
+| P01-RW10 · V1-G1-005 | The acceptance checklist called the five P1-R1 additions unimplemented. | The sentence states their definition, delivery and re-review. Criteria and dated history are intact. | Documentation only. |
+
+- Earlier sealed receipts and revisions stay as written. The [remediation handoff](PHASE_1_AUDIT_REMEDIATION_HANDOFF.md) gives the read-only rules that identify affected ones.
+- Submit the changes and evidence for independent re-review by a different reviewer. Phase 2 requires separate owner authorization.
+
+**P1-D30 · Later-row confirmation is settled in revision planning · 2026-12-07.** C4 requires an accepted later session of the same export. Acceptance is known only when a row meets the stored revisions under the series lock. The evaluator's LATER_ROW decision is therefore provisional.
+
+- An incoming LATER_ROW bar carries its finality boundary as `witness_from`. Every incoming row carries `may_witness`, true when the profile trusts LATER_ROW under the refresh guarantee, the row is not quarantined and its session started by the capture instant when one is known. A LATER_ROW bar without a boundary cannot be constructed.
+- `plan_revisions` plans the latest session start first. A LATER_ROW bar stays final only if a row already planned with an outcome other than REJECTED has `may_witness` and starts at or after the boundary. Otherwise the bar is planned as PARTIAL and takes the ordinary rules. A stored final then rejects it as `STALE_PARTIAL`, and a rejected row confirms nothing earlier. The plan is returned in session-date order as before.
+- Any accepted outcome counts, including UNCHANGED and an accepted partial under the refresh guarantee. A second accepted later row still confirms the bar when the nearest one is rejected. Rows rejected before planning were already excluded.
+- Preview and commit use the same plan at the same generation. Sync uses the same planner. No stored field records the witness line, as before.
+- Affected IDs are P01-T02.5 to P01-T02.7, P01-T03.1, TC-007g, TC-009b, FR-DATA-002 to FR-DATA-004 and NFR-PIT-001. Compatibility tests are `test_tc_007k_later_row_needs_accepted_witness` in `test_revisions.py` and the `tc_007k` cases in `tests/regression/test_gate1_audit.py`.
+- Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D31 · One receipt instant from validation to publication · 2026-12-07.** C4 judges session state, capture and finality at the receipt instant R. The dictionary forbids backdating receipt and pauses publication on clock regression.
+
+- CSV import and sync read the clock once for R and pass it to the writer as `received_at`. The writer stores it as `imported_at` without reading the clock again. A request without one, such as an administrative batch, is stamped at the writer's clock.
+- The existing recovery rule publishes a receipt only when the clock is at least its `imported_at` and the last marker. With R stored, a marker is never earlier than the validation, the capture or a provider publication. While the clock is behind, the batch stays committed and unpublished, every read withholds it and the call raises `PUBLICATION_PAUSED` (exit 4). After the clock recovers, the same request replays its one receipt and receives its marker.
+- The writer rejects a capture later than the stored receipt instant with `FUTURE_CAPTURE` before writing. This covers callers that prepare batches themselves.
+- No fixed offset is added and the regression check is unchanged.
+- Affected IDs are P01-T02.5, P01-T02.6, P01-T02.8, P01-T04.6, TC-007f, TC-008d, TC-008e, FR-DATA-003 and NFR-PIT-001. Compatibility tests are the `tc_008f` cases in `tests/regression/test_gate1_audit.py` and the existing `tc_008d` recovery cases.
+- Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D32 · Continuation tokens bind one source edition · 2026-12-07.** This amends the token scope in P1-D20. The scope hash now covers symbol, interval, range, page size and every field of every bar the source currently yields, inside and outside the requested range. Equal session labels no longer suffice.
+
+- The bound content is the adapter's validated bars. That includes the CSV adapter's calendar partial flag, which the file bytes do not carry, and treats a reload that differs only by an identical duplicate row as the same edition, as P1-D20 already does.
+- A continuation against changed content fails with `INVALID_PROVIDER_REQUEST` (exit 2), the error a label shift already produced. It is raised while the sync is still fetching, so no receipt, bar or revision exists. Running the sync again reads every page from the current edition.
+- An unchanged source pages as before and an exact retry replays its receipt. The whole source is hashed on each paged request, which costs about as much as the reload it follows.
+- The shared helper applies the rule to the CSV and mock adapters. An external adapter must bind its own edition or vintage before admission under D13. The sync service does not compare editions itself.
+- Affected IDs are P01-T04.1, P01-T04.2, P01-T04.6, TC-010a, TC-010f and FR-DATA-005. Compatibility tests are `test_tc_010g_continuation_needs_the_same_edition` in `test_provider_contract.py` and the `tc_010g` cases in `tests/regression/test_gate1_audit.py`.
+- Independent reviewer to confirm at the Phase 1 gate.
+
+**P1-D33 · Source change percentage in private receipt evidence · 2026-12-07.** The import contract preserves the raw change for audit only and the dictionary keeps it only in permitted private receipt evidence. The existing permission is the CSV profile's `keep_change_percent`, the switch TC-007a already calls “when permitted”. The parser reads the column only when it is set. The grants file controls operations and destinations and has no field-level rule. No right is widened: the value stays in the same database row class as the prices it describes.
+
+- When the profile keeps the column and at least one parsed row supplies a value, `data_imports.evidence` gains `change_percent` with `unit` set to `percentage_points` and `rows` as `[line, value]` pairs in line order for every parsed source line. Values are canonical decimal text with their sign. A blank cell is null. Rows that fail parsing have no entry.
+- Without the permission, or when the file supplies no value, the key is absent. The values never enter a receipt or preview object, the row map, CLI output or the rights log.
+- The key is optional in evidence version 1, as `allow_zero_range` is. Request identity is unchanged, so importing identical bytes again replays the earlier receipt and cannot add percentages to it.
+- Under C6 only the synthetic profile exists. A real source profile sets the switch from the written rights at D02/D03 admission. Open for the owner: confirm the profile switch as the permission, and choose whether evidence should move to version 2.
+- Affected IDs are P01-T02.3, P01-T02.7, TC-007a, TC-007h and FR-DATA-002. Compatibility tests are the `tc_007m` cases in `tests/regression/test_gate1_audit.py`.
+- Independent reviewer to confirm at the Phase 1 gate.

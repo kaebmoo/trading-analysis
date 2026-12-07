@@ -13,6 +13,8 @@ Read [PLAN.md](../PLAN.md) as the master specification. The original Phase 0 pac
 - [Independent re-review R4](reviews/V1_PHASE_0_REVIEW_REPORT_R4.md) — notes N5–N7 and the eight-table baseline before the owner's amendment.
 - [Independent re-review R5](reviews/V1_PHASE_0_REVIEW_REPORT_R5.md) — C1–C5 met at design level. G0 is approved. On 2026-12-05 the owner authorized Phase 1 (P01-T01 to P01-T04) within C6, C7 and the [recorded limits](PROGRESS.md). Phase 2 requires separate owner authorization after independent review of Phase 1.
 - [Phase 1 independent review P1-R1](reviews/V1_PHASE_1_REVIEW_REPORT.md) — findings, owner decisions and remote CI evidence.
+- [Independent Phase 1 exit audit](reviews/V1_GATE_1_AUDIT_REPORT.md) — REJECTED recommendation at `7cc500d`, with the [gate checklist](reviews/V1_GATE_1_CHECKLIST.md) and [Phase 2 readiness report](reviews/V1_PHASE_2_READINESS_REPORT.md).
+- [Phase 1 exit audit remediation handoff](PHASE_1_AUDIT_REMEDIATION_HANDOFF.md) — author's corrections for V1-G1-001 to V1-G1-005, submitted for independent re-review.
 - [Phase 1 pre-implementation baseline](PHASE_1_BASELINE.md) — scope, test coverage and open items at authorization.
 - [Phase 1 summary](PHASE_1_SUMMARY.md) — deliverables, standing limits and review handoff.
 - [Phase 1 verification report](PHASE_1_VERIFICATION_REPORT.md) — reviewer-observed results by acceptance test and child task.

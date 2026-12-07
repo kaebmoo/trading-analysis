@@ -114,6 +114,18 @@ def _quarantine_reason(row: Candidate, received: datetime) -> str | None:
     return None
 
 
+def may_witness(row: Candidate, policy: FinalityPolicy, evidence: BatchEvidence) -> bool:
+    """Whether this row, once accepted, may confirm an earlier label of its export."""
+    start = row.session.start
+    assert start is not None
+    return (
+        policy.refresh_guarantee
+        and EvidenceKind.LATER_ROW in policy.trusted_evidence
+        and _quarantine_reason(row, evidence.received_at) is None
+        and (evidence.captured_at is None or start <= evidence.captured_at)
+    )
+
+
 def _decide(
     row: Candidate,
     policy: FinalityPolicy,
@@ -167,20 +179,22 @@ def _decide(
 def evaluate_finality(
     candidates: Sequence[Candidate], policy: FinalityPolicy, evidence: BatchEvidence
 ) -> tuple[FinalityDecision, ...]:
-    """Return input-ordered decisions or raise InvalidEvidenceError for the whole batch."""
+    """Return input-ordered decisions or raise InvalidEvidenceError for the whole batch.
+
+    A LATER_ROW decision is provisional. Revision planning keeps it only while a
+    witness row is accepted against the stored revisions.
+    """
     _validate_batch(candidates, evidence)
-    use_witnesses = policy.refresh_guarantee and EvidenceKind.LATER_ROW in policy.trusted_evidence
     quarantined: dict[int, str] = {}
     witnesses: dict[str, list[tuple[datetime, int]]] = {}
     for row in candidates:
         reason = _quarantine_reason(row, evidence.received_at)
         if reason is not None:
             quarantined[row.line] = reason
-        elif use_witnesses:
+        elif may_witness(row, policy, evidence):
             start = row.session.start
             assert start is not None
-            if evidence.captured_at is None or start <= evidence.captured_at:
-                witnesses.setdefault(row.export_id, []).append((start, row.line))
+            witnesses.setdefault(row.export_id, []).append((start, row.line))
     for eligible in witnesses.values():
         eligible.sort()
     return tuple(

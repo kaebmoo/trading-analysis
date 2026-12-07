@@ -1,8 +1,8 @@
 # Progress and review handoff
 
-G0 approved · Phase 1 authorized within C6, C7 and recorded limits · Phase 1 submitted for independent re-review after P1-R1 · 2026-12-07 · [Documentation index](INDEX.md)
+G0 approved · Phase 1 authorized within C6, C7 and recorded limits · Phase 1 exit audit recommended REJECTED on 2026-12-07 · owner-authorized remediation of V1-G1-001 to V1-G1-005 submitted for independent re-review · [Documentation index](INDEX.md)
 
-Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-07, Asia/Bangkok. [Current remediation and handoff](#review-p1-r1-and-remediation--2026-12-07)
+Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-07, Asia/Bangkok. [Current remediation record](#phase-1-exit-audit-and-remediation-of-v1-g1-001-to-v1-g1-005--2026-12-07) · [Earlier P1-R1 remediation](#review-p1-r1-and-remediation--2026-12-07)
 
 ## G0 approved for Phase 0 only · 2026-12-05
 
@@ -705,3 +705,66 @@ Slice 01 (`8cc7c21`) recorded the scope, acceptance pairs and corrected push and
 **Still open with the owner.** The authorization records for the `598d1ea` push and for the 2026-12-05 baseline push remain missing. Remote CI for `6e5af5b` and for the commit that adds this record was not read.
 
 **Gate.** The merge and the pushes are not an approval. Phase 1 remains submitted for independent re-review. Approver evidence is absent, Phase 1 is not approved and G1 has not been reached. The earliest permitted gate action is independent re-review of `92d0c44..6e5af5b` by a different reviewer, followed by the owner's explicit decision. Phase 2 requires separate owner authorization.
+
+## Phase 1 exit audit and remediation of V1-G1-001 to V1-G1-005 · 2026-12-07
+
+The independent Phase 1 exit audit at `7cc500d` recommended **REJECTED** and rated Phase 2 **NOT_READY**. It reported three HIGH findings (V1-G1-001 to V1-G1-003), one MEDIUM (V1-G1-004) and one LOW (V1-G1-005). The audit, its checklist and the readiness report are preserved unchanged. [Audit](reviews/V1_GATE_1_AUDIT_REPORT.md) · [Gate checklist](reviews/V1_GATE_1_CHECKLIST.md) · [Phase 2 readiness](reviews/V1_PHASE_2_READINESS_REPORT.md)
+
+**Owner authorization**, written by the owner in chat on 2026-12-07 (Asia/Bangkok) and recorded verbatim before any code change.
+
+> ผมเป็นเจ้าของโครงการและอนุมัติให้แก้ V1-G1-001 ถึง V1-G1-005 ภายใน Phase 1 รวมถึงเพิ่ม regression tests และปรับเอกสารที่เกี่ยวข้อง ให้ลงมือแก้ ทดสอบ และส่งหลักฐานสำหรับ independent re-review การอนุมัตินี้ไม่ครอบคลุมการเริ่ม Phase 2 การใช้ข้อมูลตลาดจริง การเชื่อมต่อผู้ให้บริการจริง หรือการ commit/push
+
+**Scope.** Correct the five findings inside Phase 1, add permanent regression tests, update the affected documents, run the checks on both stores and submit the evidence for independent re-review. The finding IDs stay as issued so each result traces back to the audit.
+
+**Limits stated by the owner in the same message.**
+
+- No Phase 2 work, no real market data, no real provider connection, no commit and no push.
+- Synthetic data and disposable stores only. For PostgreSQL create this run's own cluster on `127.0.0.1:54329`, confirm `data_directory` before use, then stop and delete only that cluster. Port 5432, `data/raw`, real databases and the documents restricted under C6/A7 are excluded.
+- Each HIGH finding needs a permanent regression test that fails on the unfixed code because of the defect, then passes on SQLite and PostgreSQL. Expected values come from the audit's cases, never from the production code's output.
+- Sealed history is never overwritten. A material change to schema, contract, rights or methodology goes to the owner as an old/new proposal first.
+- V1-G1-004 stores the source percentage only where the existing policy permits it and never widens rights. If the contract cannot express that permission, record the options and ask the owner about that point alone.
+- No self-approval, no gate closure. The run ends at “ready for independent re-review”.
+
+**Git state at the start of this run.** `master` at `7cc500db72adbe1401f038d19785ba11d06d69d8`, equal to the audited revision. The worktree held the auditor's four uncommitted paths: one added index row in `docs/REVIEW_REPORT.md` and the three new audit documents under `docs/reviews/`. No other tracked or untracked change existed, so every finding applies to the current HEAD as audited. Those four paths belong to the auditor and stay as found.
+
+### Audit remediation tasks
+
+The five tasks sit inside the existing milestones P01-T02 and P01-T04. Their acceptance pairs were defined on 2026-12-07 before implementation. DONE records the author's evidence on both stores and awaits independent re-review. `TC-007l` is skipped because it reads like `TC-0071`. [Acceptance checklist](ACCEPTANCE_CRITERIA.md) · [Change record P1-D29 to P1-D33](DECISIONS.md) · [Traceability matrix](REQUIREMENTS_TRACEABILITY.md)
+
+| Task | Finding | Deliverable | Test / acceptance | Status |
+|---|---|---|---|---|
+| P01-RW6 | V1-G1-001 | Later-row confirmation bound to rows accepted by revision planning at the same generation | TC-007k / AC-007k | DONE |
+| P01-RW7 | V1-G1-002 | One receipt instant from validation through storage and publication | TC-008f / AC-008f | DONE |
+| P01-RW8 | V1-G1-003 | Paginated provider reads bound to one source edition | TC-010g / AC-010g | DONE |
+| P01-RW9 | V1-G1-004 | Source change percentage kept in private receipt evidence where the CSV profile permits | TC-007m / AC-007m | DONE |
+| P01-RW10 | V1-G1-005 | Current status of the five P1-R1 additions in the acceptance checklist | Documentary check under TC-003 / AC-003 | DONE |
+
+### Audit remediation evidence and handoff · 2026-12-07
+
+**Status: submitted for independent re-review.** The [remediation handoff](PHASE_1_AUDIT_REMEDIATION_HANDOFF.md) gives each finding's root cause, changed files, before and after results, residual risk and the effect on earlier sealed history. Decisions P1-D29 to P1-D33 record old and new behaviour. No schema, migration, dependency, hash envelope or methodology changed.
+
+**Measured by Claude, author of this remediation, on 2026-12-07, macOS arm64, CPython 3.13.9, worktree on `7cc500d`.** PostgreSQL results use a 16.4 cluster created for this run on `127.0.0.1:54329`. `SHOW data_directory` returned the run's temporary directory before first use. Port 5432 was never contacted. All inputs were synthetic.
+
+| Check | SQLite only | SQLite and PostgreSQL |
+|---|---|---|
+| New cases on the audited source `7cc500d` (`git archive` tree first on `PYTHONPATH`) | – | exit 1, 21 failed, 7 passed. The failures reproduce V1-G1-001 to V1-G1-004 on both stores. The passes are the controls |
+| `make check` | exit 0, 1424 passed, 458 skipped | exit 0, 1882 passed, 0 skipped |
+| `make migration-check` | exit 0, 330 passed, 230 skipped | exit 0, 560 passed |
+| `-k tc_007k` · `tc_007m` · `tc_008f` · `tc_010g` | 4 · 3 · 3 · 7 passed, 3 skipped each | 7 · 6 · 6 · 10 passed |
+| `make negative-control` | exit 0, injected failure detected, clean run passed | not run |
+| `make audit` | exit 0, no known vulnerabilities | – |
+
+Ruff lint, formatting on 106 files, mypy on 106 files and the tracked secret scan passed inside `make check`. A direct `detect-secrets-hook` run over every changed and new path exited 0. Every skip is `BLOCKED: no disposable PostgreSQL instance`.
+
+**Remaining issues.** Four points await the owner: the permission reading for V1-G1-004, the optional evidence version 2, the error code for a changed edition and the Phase 1 decision itself. Remote CI for these changes, local Python 3.12, real data and live providers remain unverified. Earlier receipts written by the audited code are not rewritten. The handoff gives read-only rules to identify affected ones.
+
+**Git state at submission.** `master` at `7cc500d` with nothing staged, committed or pushed. Six source files, two existing unit test files and eleven documents were modified. `tests/regression/test_gate1_audit.py` and `docs/PHASE_1_AUDIT_REMEDIATION_HANDOFF.md` were new. The auditor's four uncommitted paths were as found. The disposable PostgreSQL cluster was stopped and its data directory deleted.
+
+**Commit, on the owner's instruction.** After the submission summary the owner wrote in chat on 2026-12-07 “commit”. This supersedes the no-commit limit above for these changes. The no-push limit stands. The instruction named no scope or branch. Claude's reading was the whole worktree, on a new branch because `master` is the default branch. Claude created `claude/gate1-audit-remediation` from `master` at `7cc500d` and made two local commits, staging explicit paths only.
+
+1. The auditor's four paths with their bytes unchanged: the three audit documents under `docs/reviews/` and the index row in `docs/REVIEW_REPORT.md`. They are kept apart because the auditor wrote them and the remediation documents link to them.
+2. This remediation, including this record.
+
+`master` stays at `7cc500d`. Nothing was pushed or merged, and either commit can be dropped before any push. The three restricted paths stayed ignored and untracked. Before committing, `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make check` exited 0 with 1424 passed and 458 skipped. The PostgreSQL cluster had already been deleted. The source and test files are byte-identical to those of the two-store measurement above, and only documents changed after it.
+
+**Gate and independence.** This is the author's submission. It is not a review and approves nothing. The same model family planned, accepted and reviewed earlier Phase 1 work. Approver evidence is absent, Phase 1 is not approved and G1 has not been reached. A commit is not an approval. The earliest permitted action is independent re-review of `7cc500d..HEAD` on `claude/gate1-audit-remediation` by a different reviewer, followed by the owner's explicit decision. Phase 2 requires separate owner authorization and the C7 and D07 dispositions.

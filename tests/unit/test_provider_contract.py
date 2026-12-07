@@ -321,3 +321,31 @@ def test_tc_010a_offline_imports() -> None:
     for module in (base, csv_provider, mock_provider):
         source = inspect.getsource(module)
         assert all(name not in source for name in forbidden)
+
+
+EDITION_CHANGES = {
+    "price": (b"09/18/2048,19,18,20,17,2", b"09/18/2048,19.5,18,20,17,2"),
+    "volume": (b"09/16/2048,16,13,17,12,", b"09/16/2048,16,13,17,12,7"),
+}
+
+
+@pytest.mark.parametrize("change", ["unchanged", "price", "volume", "partial_flag"])
+def test_tc_010g_continuation_needs_the_same_edition(profile: SessionProfile, change: str) -> None:
+    """V1-G1-003: equal labels alone never continue a read across source editions."""
+    data = FILE.read_bytes()
+    old, new = EDITION_CHANGES.get(change, (b"", b""))
+    assert old in data
+    # The calendar partial flag is finality evidence that the file bytes do not carry.
+    clock = Mock(side_effect=[BEFORE if change == "partial_flag" else AFTER, AFTER])
+    csv = csv_adapter(
+        profile, Mock(side_effect=[data, data.replace(old, new)]), clock=clock, max_page=2
+    )
+    first = csv.fetch_history(SYMBOL, "1D", START, END)
+    assert first.bars == EXPECTED[:2] and first.next_token is not None
+    if change == "unchanged":
+        second = csv.fetch_history(SYMBOL, "1D", START, END, page_token=first.next_token)
+        assert second.bars == EXPECTED[2:4] and second.next_token is not None
+        return
+    with pytest.raises(base.InvalidProviderRequestError) as caught:
+        csv.fetch_history(SYMBOL, "1D", START, END, page_token=first.next_token)
+    assert_error(caught, "INVALID_PROVIDER_REQUEST", 2)

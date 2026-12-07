@@ -112,6 +112,18 @@ Five supplementary rows map the new acceptance pairs to existing requirements. T
 | FR-CLI-001, FR-DATA-003, FR-DATA-004, NFR-PIT-001, NFR-RIGHTS-001 | Guarded point-in-time daily and period output | P01-RW3 | TC-009e | AC-009e | Implemented in `tests/integration/test_cli_data_show.py`. Independent re-review pending. |
 | FR-CLI-001, NFR-RIGHTS-001, NFR-SEC-001 | Fixed error hints, private audit path and zero market writes on failure | P01-RW1 | TC-011d | AC-011d | Implemented in `tests/unit/test_error_hints.py`, `tests/integration/test_cli_error_hints.py`. Independent re-review pending. |
 
+### Phase 1 exit audit remediation · 2026-12-07
+
+Four supplementary rows map the audit findings' acceptance pairs to existing requirements. V1-G1-005 is a documentary correction under NFR-DOC-001 with no automated case. [Finding detail and evidence](PHASE_1_AUDIT_REMEDIATION_HANDOFF.md)
+
+| Requirements | Finding and deliverable | Task | Test | Criterion | Status |
+|---|---|---|---|---|---|
+| FR-DATA-002, FR-DATA-003, FR-DATA-004, NFR-PIT-001 | V1-G1-001 · later-row finality only with a witness accepted at the same generation | P01-RW6 | TC-007k | AC-007k | Implemented in `tests/regression/test_gate1_audit.py`, `tests/unit/test_revisions.py`. Independent re-review pending. |
+| FR-DATA-003, NFR-PIT-001 | V1-G1-002 · one receipt instant through validation, storage and publication | P01-RW7 | TC-008f | AC-008f | Implemented in `tests/regression/test_gate1_audit.py`. Independent re-review pending. |
+| FR-DATA-005, FR-DATA-003 | V1-G1-003 · paginated provider read bound to one source edition | P01-RW8 | TC-010g | AC-010g | Implemented in `tests/regression/test_gate1_audit.py`, `tests/unit/test_provider_contract.py`. Independent re-review pending. |
+| FR-DATA-002, NFR-RIGHTS-001 | V1-G1-004 · permitted source change percentage in private receipt evidence | P01-RW9 | TC-007m | AC-007m | Implemented in `tests/regression/test_gate1_audit.py`. Independent re-review pending. |
+| NFR-DOC-001 | V1-G1-005 · current status of the P1-R1 additions | P01-RW10 | TC-003 recheck | AC-003 | Corrected in `ACCEPTANCE_CRITERIA.md`. Independent re-review pending. |
+
 ## Future gates only
 
 | Requirement | Component | Verification and acceptance | Product |

@@ -56,7 +56,7 @@ Admission is **BLOCKED** for both candidates. The project owner owns the D13 dec
 
 ## Boundary
 
-`MarketDataProvider` offers `fetch_history(symbol, timeframe, start, end)` over [start,end), `fetch_latest(symbol,timeframe)` and `health_check()`. Resolve provider symbols through a versioned instrument profile. Return typed bars with provenance, source revision/finality and times when supplied, pagination token, capability metadata or typed errors. Latest may be partial. Reject unsupported intervals. Use HTTPX with allowlisted hosts, TLS, 5 s connect/20 s read, bounded pages, maximum three attempts for safe transient failures, exponential jitter and Retry-After. Enforce configured weighted minute/day budgets and stop at cost cap. Log feed, lag, attempts and sanitized status. CSV works offline.
+`MarketDataProvider` offers `fetch_history(symbol, timeframe, start, end)` over [start,end), `fetch_latest(symbol,timeframe)` and `health_check()`. Resolve provider symbols through a versioned instrument profile. Return typed bars with provenance, source revision/finality and times when supplied, pagination token, capability metadata or typed errors. A pagination token continues one source edition and is rejected once any bar field changes. Latest may be partial. Reject unsupported intervals. Use HTTPX with allowlisted hosts, TLS, 5 s connect/20 s read, bounded pages, maximum three attempts for safe transient failures, exponential jitter and Retry-After. Enforce configured weighted minute/day budgets and stop at cost cap. Log feed, lag, attempts and sanitized status. CSV works offline.
 
 ## Import contract
 

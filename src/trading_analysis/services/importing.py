@@ -4,6 +4,7 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime
+from decimal import Decimal
 from operator import attrgetter
 from sqlite3 import Connection as SQLiteConnection
 from typing import Any, cast
@@ -24,6 +25,7 @@ from trading_analysis.data.repositories import market_data as repository
 from trading_analysis.data.repositories.registry import fetch_series
 from trading_analysis.database.types import StorageDomainError
 from trading_analysis.domain.bars import Disposition, RowIssue, Severity
+from trading_analysis.domain.finality import InvalidEvidenceError
 from trading_analysis.domain.registry import SeriesNotFoundError
 from trading_analysis.domain.revisions import (
     CorrectionAuthority,
@@ -66,6 +68,10 @@ class BatchRequest:
     expected_generation: int | None = None
     file_issue: RowIssue | None = None
     allow_zero_range: bool | None = None
+    # The receipt instant that judged session state and finality. None: the writer reads its clock.
+    received_at: datetime | None = None
+    # Source percentage points by line, kept as private evidence. None: not kept or not supplied.
+    change_percent: tuple[tuple[int, Decimal | None], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -361,7 +367,10 @@ class RevisionWriter:
     def _store_batch(
         self, conn: Connection, request: BatchRequest, generation: int, plan: _BatchPlan
     ) -> Receipt:
-        receipt_id, imported_at = self._id_factory(), self._clock()
+        # Store the instant that judged the batch. Publication then waits for the clock to reach it.
+        receipt_id, imported_at = self._id_factory(), request.received_at or self._clock()
+        if request.captured_at is not None and request.captured_at > imported_at:
+            raise InvalidEvidenceError("FUTURE_CAPTURE")
         revision_ids = {
             entry.incoming.session_date: self._id_factory()
             for entry in plan.entries
@@ -378,6 +387,8 @@ class RevisionWriter:
         evidence = {name: getattr(request, name) for name in evidence_fields}
         if request.allow_zero_range is not None:
             evidence["allow_zero_range"] = request.allow_zero_range
+        if request.change_percent is not None:
+            evidence["change_percent"] = dict(unit="percentage_points", rows=request.change_percent)
         receipt_fields = ("series_id", "checksum", "source_name", "parser_version")
         row = dict(
             **{name: getattr(request, name) for name in receipt_fields},

@@ -125,12 +125,13 @@ class SyncService:
                     line, item.session, checksum, bar.provider_final, bar.published_at
                 )
             )
-        decisions = finality.evaluate_finality(
-            candidates, policy, finality.BatchEvidence(received_at)
-        )
+        evidence = finality.BatchEvidence(received_at)
+        decisions = finality.evaluate_finality(candidates, policy, evidence)
         issues = list(sessions.issues)
         incoming = []
-        for entry, decision in zip(sessions.scheduled, decisions, strict=True):
+        for entry, candidate, decision in zip(
+            sessions.scheduled, candidates, decisions, strict=True
+        ):
             row, session = entry.row, entry.session
             if decision.state == finality.FinalityState.QUARANTINE:
                 issue = RowIssue(
@@ -155,6 +156,10 @@ class SyncService:
                     decision.state == finality.FinalityState.FINAL,
                     decision.evidence_kind,
                     published_at=bars[row.line - 1].published_at,
+                    witness_from=session.finality_boundary
+                    if decision.evidence_kind == finality.EvidenceKind.LATER_ROW
+                    else None,
+                    may_witness=finality.may_witness(candidate, policy, evidence),
                 )
             )
         notes = tuple(
@@ -174,6 +179,7 @@ class SyncService:
             len(bars),
             request.actor,
             request.grant_version,
+            received_at=received_at,
         )
 
     def commit(self, batch: BatchRequest) -> Receipt:

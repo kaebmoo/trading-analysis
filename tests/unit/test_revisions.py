@@ -37,6 +37,18 @@ def _bar(day: date = D1, **changes: Any) -> IncomingBar:
     return replace(base, **changes)
 
 
+def _witnessed(day: date = D1, **changes: Any) -> IncomingBar:
+    """A LATER_ROW final that needs an accepted row starting at or after its scheduled end."""
+    end = _bar(day).timestamp
+    return _bar(day, evidence_kind=Evidence.LATER_ROW, witness_from=end, **changes)
+
+
+def _newest(day: date, **changes: Any) -> IncomingBar:
+    """The newest row of an export: partial, and able to witness earlier labels."""
+    partial = dict(is_final=False, evidence_kind=Evidence.PARTIAL, may_witness=True)
+    return _bar(day, **(partial | changes))
+
+
 def _step(
     current: dict[date, CurrentRevision],
     bar: IncomingBar,
@@ -175,7 +187,8 @@ def test_tc_008b_overlap_and_authorized_reversion() -> None:
     before = current.copy()
     _step(current, _bar(), Outcome.REJECTED, rule="FINAL_VALUE_CONFLICT")
     assert current == before
-    newer = _bar(values=B, evidence_kind=Evidence.LATER_ROW, vintage="edition-2", row_number=8)
+    # TC-007k covers LATER_ROW, which now needs an accepted witness in its own batch.
+    newer = _bar(values=B, evidence_kind=Evidence.PROVIDER, vintage="edition-2", row_number=8)
     _step(current, newer, Outcome.UNCHANGED)
     restore = CorrectionAuthority("correction-2", "RESTORE")
     _step(current, _bar(authority=restore), Outcome.UPDATED, 3)
@@ -309,7 +322,10 @@ def test_tc_008c_administrative_checksum_invalid_record(changes: dict[str, Any])
         (_bar(is_final=False, evidence_kind=Evidence.PARTIAL), "values", None),
         (_bar(values=None, is_final=False, evidence_kind=Evidence.WITHDRAWAL), "is_final", True),
         (_bar(values=None, is_final=False, evidence_kind=Evidence.WITHDRAWAL), "values", A),
-        (_bar(evidence_kind=Evidence.LATER_ROW), "row_number", None),
+        (_witnessed(), "row_number", None),
+        (_witnessed(), "witness_from", None),
+        (_witnessed(), "witness_from", _bar().timestamp.replace(tzinfo=None)),
+        (_bar(), "witness_from", _bar().timestamp),
         (_bar(), "session_start", _bar().timestamp),
         (_bar(), "session_start", _bar(D2).timestamp),
         (_bar(), "timestamp", _bar().timestamp.replace(tzinfo=None)),
@@ -352,3 +368,57 @@ def test_tc_008b_summarize_excludes_rejected_ends() -> None:
     plan = plan_revisions({}, [unknown])
     expected = Counts(1, 0, 1, 0, 0, 0, 0, None, None)
     assert summarize(plan, original=1, rejected_before=0, duplicates=0) == expected
+
+
+def test_tc_007k_later_row_needs_accepted_witness() -> None:
+    """V1-G1-001: only a row accepted by this plan can confirm an earlier label."""
+    stored = CurrentRevision(
+        UUID(int=1), 1, content_hash(A, is_final=True, withdrawn=False), True, False
+    )
+    later, partial = Evidence.LATER_ROW, Evidence.PARTIAL
+
+    def states(
+        current: dict[date, CurrentRevision], *batch: IncomingBar
+    ) -> list[tuple[Outcome, str | None, Evidence]]:
+        plan = plan_revisions(current, batch)
+        assert plan == plan_revisions(current, batch[::-1])
+        assert [entry.incoming.session_date for entry in plan] == sorted(
+            bar.session_date for bar in batch
+        )
+        for entry in plan:
+            bar = entry.incoming
+            assert bar.is_final == (bar.evidence_kind != partial)
+            assert (bar.witness_from is not None) == (bar.evidence_kind == later)
+            assert entry.content_hash == content_hash(
+                bar.values, is_final=bar.is_final, withdrawn=False
+            )
+        return [(e.outcome, e.rule, e.incoming.evidence_kind) for e in plan]
+
+    inserted_final, inserted_partial = (
+        (Outcome.INSERTED, None, later),
+        (Outcome.INSERTED, None, partial),
+    )
+    stale = (Outcome.REJECTED, "STALE_PARTIAL", partial)
+    # An accepted newest row confirms the earlier label.
+    assert states({}, _witnessed(D1), _newest(D2)) == [inserted_final, inserted_partial]
+    # The only later row reopens a stored final and is rejected, so D1 stays partial.
+    assert states({D2: stored}, _witnessed(D1), _newest(D2)) == [inserted_partial, stale]
+    # Another accepted later row still confirms it.
+    assert states({D2: stored}, _witnessed(D1), _newest(D2), _newest(D3)) == [
+        inserted_final,
+        stale,
+        inserted_partial,
+    ]
+    # A row that loses its witness and then conflicts is rejected and confirms nothing itself.
+    everything = {D1: stored, D2: stored, D3: stored}
+    chain = (_witnessed(D1, may_witness=True), _witnessed(D2, may_witness=True), _newest(D3))
+    assert states(everything, *chain) == [stale, stale, stale]
+    # A row that may not witness, or that starts before the boundary, confirms nothing.
+    assert states({}, _witnessed(D1), _newest(D2, may_witness=False)) == [inserted_partial] * 2
+    early = _bar(D1, evidence_kind=later, witness_from=_bar(D2).timestamp)
+    assert states({}, early, _newest(D2)) == [inserted_partial] * 2
+    # A witnessed identical state attaches to the stored final as distinct evidence.
+    assert states({D1: stored}, _witnessed(D1), _newest(D2)) == [
+        (Outcome.UNCHANGED, None, later),
+        inserted_partial,
+    ]

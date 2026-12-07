@@ -18,9 +18,11 @@ from trading_analysis.domain.bars import Disposition, RowIssue, Severity
 from trading_analysis.domain.finality import (
     BatchEvidence,
     Candidate,
+    EvidenceKind,
     FinalityPolicy,
     FinalityState,
     evaluate_finality,
+    may_witness,
     policy_from_rules,
 )
 from trading_analysis.domain.registry import SeriesNotFoundError
@@ -129,7 +131,9 @@ class CsvImportService:
 
         issues = [*parsed.issues, *validated.issues, *sessions.issues]
         incoming = []
-        for entry, decision in zip(sessions.scheduled, decisions, strict=True):
+        for entry, candidate, decision in zip(
+            sessions.scheduled, candidates, decisions, strict=True
+        ):
             row, session = entry.row, entry.session
             if decision.state == FinalityState.QUARANTINE:
                 issue = RowIssue(
@@ -155,6 +159,10 @@ class CsvImportService:
                     decision.evidence_kind,
                     vintage=request.vintage,
                     authority=request.corrections.get(row.session_date),
+                    witness_from=session.finality_boundary
+                    if decision.evidence_kind == EvidenceKind.LATER_ROW
+                    else None,
+                    may_witness=may_witness(candidate, policy, evidence),
                 )
             )
         if request.corrections.keys() - {bar.session_date for bar in incoming}:
@@ -167,10 +175,16 @@ class CsvImportService:
         notes.extend(
             importing.SourceRowNote(line, "DUPLICATE", None) for line in validated.duplicate_lines
         )
+        # The parser reads this column only where the CSV profile permits keeping it.
+        percents = sorted((row.line, row.change_percent) for row in parsed.rows)
         return replace(
             batch,
             incoming=tuple(incoming),
             issues=tuple(issues),
             notes=tuple(notes),
             original=parsed.original,
+            received_at=received_at,
+            change_percent=tuple(percents)
+            if any(value is not None for _, value in percents)
+            else None,
         )

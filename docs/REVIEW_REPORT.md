@@ -21,6 +21,7 @@ Reviewer note, R6: the record above, the rights logging amendment and the N11 an
 | 2026-12-05 | V1 · Phase 0 re-review R5 of the D05/D06 amendment and the C3–C5 drafts | [V1_PHASE_0_REVIEW_REPORT_R5.md](reviews/V1_PHASE_0_REVIEW_REPORT_R5.md) | APPROVED WITH CONDITIONS, unchanged. C1–C5 met | 0 / 0 / 17 / 11 / 3 | G0 approved for Phase 0 only on 2026-12-05, see [Progress](PROGRESS.md). Phase 1 not authorized |
 | 2026-12-05 | V1 · Phase 0 re-review R6 of the G0 record, the rights logging amendment and N11/N12 | [V1_PHASE_0_REVIEW_REPORT_R6.md](reviews/V1_PHASE_0_REVIEW_REPORT_R6.md) | APPROVED WITH CONDITIONS, unchanged. C1–C5 met | 0 / 0 / 17 / 11 / 3 | Phase 1 authorization pending |
 | 2026-12-06 | V1 · Phase 0 and Phase 1 independent review P1-R1 (revision `598d1ea`, synthetic data only) | [V1_PHASE_1_REVIEW_REPORT.md](reviews/V1_PHASE_1_REVIEW_REPORT.md) | APPROVED WITH CONDITIONS (recommendation) | 0 / 0 / 3 / 4 / 7 | Pending. Not G1. Phase 2 not authorized |
+| 2026-12-07 | V1 · Independent Phase 1 exit audit and remediation re-review at `7cc500d` | [Audit and conflict register](reviews/V1_GATE_1_AUDIT_REPORT.md) · [Gate checklist](reviews/V1_GATE_1_CHECKLIST.md) · [Phase 2 readiness](reviews/V1_PHASE_2_READINESS_REPORT.md) | REJECTED (recommendation). Phase 2 NOT_READY | 0 / 3 / 1 / 1 / 0 | Owner decision pending. Product G1 remains outstanding. |
 
 ## Latest review · V1 Phase 1 independent review P1-R1 · 2026-12-06
 

@@ -122,9 +122,22 @@ def _summary(result: Receipt | Preview, command: str) -> str:
             f"range: {bounds}",
         )
     )
-    lines.extend(
-        f"issue: {i.location} {i.rule} {i.severity} {i.disposition}" for i in result.issues
-    )
+    if command == "import" and result.status != "REJECTED" and counts.valid == 0:
+        lines.append("warning: no valid rows")
+
+    late_locations = [issue.location for issue in result.issues if issue.rule == "LATE_SESSION"]
+    late_shown = 0
+    for issue in result.issues:
+        if issue.rule == "LATE_SESSION":
+            if late_shown == 5:
+                continue
+            late_shown += 1
+        lines.append(f"issue: {issue.location} {issue.rule} {issue.severity} {issue.disposition}")
+        if issue.rule == "LATE_SESSION" and late_shown == 5 and len(late_locations) > 5:
+            lines.append(
+                f"issue: LATE_SESSION total={len(late_locations)} first={min(late_locations)} "
+                f"last={max(late_locations)} shown=5"
+            )
     return "\n".join(lines) + "\n"
 
 

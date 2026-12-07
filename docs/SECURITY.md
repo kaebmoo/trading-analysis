@@ -21,6 +21,10 @@ The Phase 0 [ignore rules](../.gitignore) exclude raw data, local documents quot
 
 P01-T01 reserves the ignored path `.private/audit/rights.jsonl`. Create private directories with owner-only access and a mode-0600 file. Resolve the configured path inside that root and reject symlinks. Check ignore coverage before enabling the project-local sink. The proposed path rule belongs to P0-SEC-002 in P01-T01.
 
+Keep the local grants file `.private/rights/grants.json` and the audit log `.private/audit/rights.jsonl` at mode 0600. Create `.private`, `.private/rights` and `.private/audit` at mode 0700. If the audit writer finds group or other permissions on an audit directory or the log, its fixed second diagnostic line is `hint: make the audit directories owner-only (chmod 700) and the audit log owner-only (chmod 600), then retry`.
+
+Under P1-D25 the registry commands manage metadata without a rights gate or rights audit record. Under P1-D26 `data show` authorizes operation `query` at `local_session` for terminal output and `local_file` for a pipe or redirect. It rechecks current rights immediately before writing the buffered CSV.
+
 From P01-T02 use one policy function for import, preview, sync, storage, receipt reads, backups and disclosure. Inputs are actor, series, purpose, destination, current grant version and expiry. Missing, ambiguous, expired or revoked rights deny the operation. Validate before access and again before commit, display or transmission. Serialize grant updates with the final local publish check. Historical cutoffs never restore a revoked grant.
 
 Apply the [owner's post-R5 decision](DECISIONS.md) at the service boundary. Check the actual effects and destination of the whole request. A caller-supplied “local” flag is insufficient.

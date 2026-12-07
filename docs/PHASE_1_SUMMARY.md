@@ -1,6 +1,6 @@
 # Phase 1 summary
 
-READY_FOR_INDEPENDENT_REVIEW · Submitted 2026-12-06 (not approved) · Code range `a260764..3abd749` · [Verification report](PHASE_1_VERIFICATION_REPORT.md) · [Documentation index](INDEX.md)
+Submitted for independent re-review after P1-R1 · 2026-12-07 · Original submission code range `a260764..3abd749` · [Verification report](PHASE_1_VERIFICATION_REPORT.md) · [Documentation index](INDEX.md)
 
 ## Scope and authorization
 
@@ -53,6 +53,8 @@ The reviewer observed seven application tables at migration head `0002` on both 
 ## Local commands
 
 - `trading-analysis db migrate` applies pending migrations and reports the previous and current revisions.
+- `trading-analysis registry` registers profiles, instruments and series, enables or disables instruments, and lists registry metadata (2026-12-07).
+- `trading-analysis data show` prints authorized daily, weekly or monthly CSV (2026-12-07).
 - `trading-analysis data import` previews or imports a synthetic CSV for a registered series.
 - `trading-analysis data sync` synchronizes a daily range for a registered series when a Python caller injects an adapter.
 
@@ -102,7 +104,7 @@ For command arguments and output, see the [repository overview](../README.md).
 4. **C6.** Synthetic fixtures only. The PLAN §25 / G1 actual-file exercise is out of scope and remains undone. Phase 1 imported, parsed or copied no restricted file. P0-DATA-003 stays OPEN.
 5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Evidence Y gives detailed PostgreSQL results for Python 3.12 at `b7b63b6`. At `598d1ea`, both CI jobs passed the PostgreSQL-enabled workflow. Per-job counts were not verified (corrected 2026-12-07).
 6. **Permissions.** Permission tests assume a non-root runner.
-7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The original submission contained no registry command. The 2026-12-07 remediation assigns it to P01-RW2.
+7. **Registry setup (corrected 2026-12-07).** The original console check used the service API to create the rows required by `data import` and `data sync`. P01-RW2 now exposes profile, instrument and series registration through the CLI. [First import](../README.md#first-import)
 8. **Sync adapter.** `data sync` works only with an adapter injected by a Python caller. The console script has none and returns `PROVIDER_NOT_CONFIGURED`.
 
 ## Implementation and review record
@@ -123,4 +125,16 @@ At the 2026-12-06 submission, independent review was the earliest permitted acti
 
 ## Review P1-R1 and remediation
 
-On 2026-12-06 the P1-R1 reviewer recommended **APPROVED WITH CONDITIONS**. Phase 1 remains **submitted for independent review**. The original submission covered 24 child tasks, 36 TC/AC pairs and 23 decisions. The owner’s remediation plan adds five tasks, five acceptance pairs and five decisions. The new pairs await implementation and verification. After remediation the status will be **submitted for independent re-review** by a different reviewer. [Owner decisions, remediation tasks and CI evidence](PROGRESS.md#review-p1-r1-and-remediation--2026-12-07)
+On 2026-12-06 the P1-R1 reviewer recommended **APPROVED WITH CONDITIONS**. At that time Phase 1 was **submitted for independent review**. The original submission covered 24 child tasks, 36 TC/AC pairs and 23 decisions. The owner’s remediation plan adds five tasks, five acceptance pairs and five decisions. The dated handoff below records the implementation and verification of those pairs. [Owner decisions, remediation tasks and CI evidence](PROGRESS.md#review-p1-r1-and-remediation--2026-12-07)
+
+### Remediation verification · 2026-12-07
+
+The installed command reproduced the [first import](../README.md#first-import) from an empty SQLite directory. It registered the calendar, enabled the instrument, registered the series and inserted seven synthetic rows. Three guarded reads printed the documented daily, weekly and monthly bars, including incomplete periods. TC-004g also checks the printed values and finality against hand-written expectations.
+
+| Re-review command | Implementer's SQLite result on this slice |
+| --- | --- |
+| `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make check` | Exit 0. Ruff lint and formatting, mypy and the tracked secret scan passed. Pytest reported 1404 passed and 446 skipped. |
+| `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL .venv/bin/python -m pytest -q -k "tc_004g"` | Exit 0. 1 passed, 0 skipped, 1849 deselected. |
+| `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL .venv/bin/python -m pytest -q -k "tc_004f or tc_004g or tc_007j or tc_009e or tc_011d"` | Exit 0. 105 passed, 84 skipped, 1661 deselected. |
+
+Phase 1 is **submitted for independent re-review**. A different reviewer must examine `92d0c44..HEAD` before the owner's decision. The handoff records each task selection, the acceptor’s earlier PostgreSQL measurement and the outstanding checks. [Remediation evidence and handoff](PROGRESS.md#remediation-evidence-and-handoff--2026-12-07)

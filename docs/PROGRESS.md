@@ -1,6 +1,6 @@
 # Progress and review handoff
 
-G0 approved · Phase 1 authorized within C6, C7 and recorded limits · Phase 1 READY_FOR_INDEPENDENT_REVIEW (submitted 2026-12-06, not approved) · [Documentation index](INDEX.md)
+G0 approved · Phase 1 authorized within C6, C7 and recorded limits · Phase 1 submitted for independent re-review after P1-R1 · 2026-12-07 · [Documentation index](INDEX.md)
 
 Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-07, Asia/Bangkok. [Current remediation and handoff](#review-p1-r1-and-remediation--2026-12-07)
 
@@ -210,7 +210,7 @@ P01-T01 starts after this record. C6 and C7 remain in force. Only the P01-T01 pa
 4. **C6.** Synthetic fixtures only. The PLAN §25 / G1 actual-file exercise is out of scope and remains undone. Phase 1 imported, parsed or copied no restricted file. P0-DATA-003 stays OPEN.
 5. **PostgreSQL.** The reviewer used a disposable local PostgreSQL 16.4 cluster created for this project. Evidence Y gives detailed PostgreSQL results for Python 3.12 at `b7b63b6`. At `598d1ea`, both CI jobs passed the PostgreSQL-enabled workflow. Per-job counts were not verified (corrected 2026-12-07).
 6. **Permissions.** Permission tests assume a non-root runner.
-7. **Registry setup.** Phase 1 ships no command to register an instrument, a session profile or a series. `data import` and `data sync` require these rows to exist. The tests and the reviewer's console check create them through the service API. The original submission contained no registry command. The 2026-12-07 remediation assigns it to P01-RW2.
+7. **Registry setup (corrected 2026-12-07).** The original console check used the service API to create the rows required by `data import` and `data sync`. P01-RW2 now exposes profile, instrument and series registration through the CLI. [First import](../README.md#first-import)
 8. **Sync adapter.** `data sync` works only with an adapter injected by a Python caller. The console script has none and returns `PROVIDER_NOT_CONFIGURED`.
 
 ## Phase 1 evidence log
@@ -617,7 +617,7 @@ Notes on the table: a test name may carry more than one ID, so the rows overlap 
 
 ## Review P1-R1 and remediation · 2026-12-07
 
-Phase 1 remains **submitted for independent review**. P1-R1 reported 0 CRITICAL, 0 HIGH, 3 MEDIUM, 4 LOW and 7 INFORMATIONAL findings. **APPROVED WITH CONDITIONS** was the reviewer's recommendation. After remediation the handoff status will be **submitted for independent re-review**. A different reviewer must inspect the changes and verification evidence. Phase 2 still requires separate owner authorization. [Independent review, §§5, 6 and 10](reviews/V1_PHASE_1_REVIEW_REPORT.md)
+Phase 1 is **submitted for independent re-review**. P1-R1 reported 0 CRITICAL, 0 HIGH, 3 MEDIUM, 4 LOW and 7 INFORMATIONAL findings. **APPROVED WITH CONDITIONS** was the reviewer's recommendation. A different reviewer must inspect the changes and verification evidence. Phase 2 still requires separate owner authorization. [Independent review, §§5, 6 and 10](reviews/V1_PHASE_1_REVIEW_REPORT.md)
 
 **Owner decisions 1–7**, stated by the owner in chat on 2026-12-07 (Asia/Bangkok).
 
@@ -645,11 +645,11 @@ The original submission covered 24 child tasks, 36 TC/AC pairs and 23 implementa
 
 | Task | Deliverable | Findings | Test / acceptance | Status |
 |---|---|---|---|---|
-| P01-RW1 | Fixed error hints | P1R-001, P1R-003 | TC-011d / AC-011d | IN_PROGRESS |
-| P01-RW2 | Registry commands | P1R-001 | TC-004f / AC-004f | IN_PROGRESS |
-| P01-RW3 | Guarded `data show` | P1R-002 | TC-009e / AC-009e | IN_PROGRESS |
-| P01-RW4 | Sample dates and import summary display | P1R-004, P1R-005 | TC-007j / AC-007j | IN_PROGRESS |
-| P01-RW5 | README first-import walkthrough and corrected push and CI records | P1R-001, P1R-006 | TC-004g / AC-004g | IN_PROGRESS |
+| P01-RW1 | Fixed error hints | P1R-001, P1R-003 | TC-011d / AC-011d | DONE |
+| P01-RW2 | Registry commands | P1R-001 | TC-004f / AC-004f | DONE |
+| P01-RW3 | Guarded `data show` | P1R-002 | TC-009e / AC-009e | DONE |
+| P01-RW4 | Sample dates and import summary display | P1R-004, P1R-005 | TC-007j / AC-007j | DONE |
+| P01-RW5 | README first-import walkthrough and corrected push and CI records | P1R-001, P1R-006 | TC-004g / AC-004g | DONE |
 
 ### P1-R1 remote CI evidence
 
@@ -671,3 +671,25 @@ This supersedes the earlier remote-verification limit for the P1-D23 runner. Per
 `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make check` exited 0. Ruff lint and format, mypy and the tracked secret scan passed. Pytest reported 1,299 passed and 362 skipped with the disposable PostgreSQL URL unset. These results cover the existing suite. The five remediation pairs await implementation.
 
 The decision, CI-run and acceptance-ID greps exited 0. The approval-claim grep returned no matches (exit 1, expected). `git diff --check` and `git status --porcelain` exited 0. The worktree on `ai/delegate-20261207-0626` has nine modified documentation files and nothing staged. The next action is independent inspection of this documentation diff and repetition of the slice acceptance commands. All five remediation tasks remain IN_PROGRESS.
+
+### Remediation evidence and handoff · 2026-12-07
+
+Slice 01 (`8cc7c21`) recorded the scope, acceptance pairs and corrected push and CI evidence. The implementer ran each selection below on the slice 06 worktree with `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL .venv/bin/python -m pytest -q -k SELECTOR`. Each command exited 0. Skips were disposable PostgreSQL cases.
+
+| Task | Implementation commit | Selector | Passed | Skipped | Deselected |
+| --- | --- | --- | ---: | ---: | ---: |
+| P01-RW1 · fixed hints | `9ec9520` | `tc_011d` | 15 | 4 | 1831 |
+| P01-RW2 · registry | `d0b0699` | `tc_004f` | 37 | 37 | 1776 |
+| P01-RW3 · bar display | `34b8129` | `tc_009e` | 44 | 35 | 1771 |
+| P01-RW4 · sample and summary | `e203d0b` | `tc_007j` | 8 | 8 | 1834 |
+| P01-RW5 · README and closing records | this slice (uncommitted) | `tc_004g` | 1 | 0 | 1849 |
+
+**Implementer, SQLite, macOS arm64, CPython 3.13.9.** `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make check` exited 0 with 1404 passed and 446 skipped. Ruff lint, formatting on 105 files, mypy on 105 files and the tracked secret scan passed. The combined command `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL .venv/bin/python -m pytest -q -k "tc_004f or tc_004g or tc_007j or tc_009e or tc_011d"` exited 0 with 105 passed, 84 skipped and 1661 deselected. In an empty directory outside the checkout, the installed console script inserted all seven sample rows, then printed seven daily, two weekly and two monthly bars. The README examples matched all printed fields after substituting the documented UUID and hash placeholders.
+
+**Measured by Claude, planner and acceptor of this run, at `e203d0b` on 2026-12-07, macOS arm64, CPython 3.13.9.** The acceptor reported that `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make check` exited 0 with 1403 passed and 446 skipped. Ruff lint, formatting on 104 files, mypy on 104 files and the tracked secret scan passed. With `TRADING_ANALYSIS_TEST_POSTGRES_URL` pointing to the disposable PostgreSQL 16.4 cluster the acceptor created on `127.0.0.1:54329`, the full suite exited 0 with 1849 passed and 0 skipped. The acceptor never contacted port 5432. The acceptor will repeat both runs on this slice's final commit and report those results to the owner. Those measurements are pending.
+
+**Verification limits.** PostgreSQL was unverified in the implementer sandbox. Owner decision 3 defers TLS, D13 primary evidence, two clean installs on the reviewer machine and real-data verification until before real data use. The `make ci` dependency audit needs network access and was not run in this remediation. Remote CI for these commits remains unverified. Nothing was pushed.
+
+**Git state.** Branch `ai/delegate-20261207-0626`, HEAD `e203d0b`, local `origin/master` at `598d1ea`. Modified paths were `README.md`, `docs/SECURITY.md`, `docs/PROGRESS.md`, `docs/DEVELOPMENT_PLAN.md`, `docs/REQUIREMENTS_TRACEABILITY.md`, `docs/PHASE_1_SUMMARY.md`, `docs/PHASE_1_VERIFICATION_REPORT.md` and `docs/RISK_REGISTER.md`. The new untracked file was `tests/regression/test_readme_walkthrough.py`. Nothing was staged.
+
+**Gate and independence.** Phase 1 is submitted for independent re-review. Approver evidence is absent. Phase 1 is not approved and G1 has not been reached. The acceptor belongs to the model family that wrote the earlier Phase 1 code, and P1-R1 was written in the same session. These measurements do not constitute independent review. The earliest permitted gate action is independent re-review of `92d0c44..HEAD` by a different reviewer once this slice is committed, followed by the owner's explicit decision. Phase 2 requires separate owner authorization.

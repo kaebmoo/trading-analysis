@@ -106,11 +106,11 @@ Five supplementary rows map the new acceptance pairs to existing requirements. T
 
 | Requirements | Deliverable | Task | Test | Criterion | Status |
 |---|---|---|---|---|---|
-| FR-CLI-001, FR-DATA-001 | Register and list profiles, instruments and series | P01-RW2 | TC-004f | AC-004f | defined, not yet implemented |
-| NFR-DOC-001, FR-CLI-001, FR-DATA-005 | First import from an empty directory through all three bar displays | P01-RW5 | TC-004g | AC-004g | defined, not yet implemented |
-| FR-DATA-002, FR-DATA-005, FR-CLI-001 | Synthetic sample, zero-valid warning and late-session display | P01-RW4 | TC-007j | AC-007j | defined, not yet implemented |
-| FR-CLI-001, FR-DATA-003, FR-DATA-004, NFR-PIT-001, NFR-RIGHTS-001 | Guarded point-in-time daily and period output | P01-RW3 | TC-009e | AC-009e | defined, not yet implemented |
-| FR-CLI-001, NFR-RIGHTS-001, NFR-SEC-001 | Fixed error hints, private audit path and zero market writes on failure | P01-RW1 | TC-011d | AC-011d | defined, not yet implemented |
+| FR-CLI-001, FR-DATA-001 | Register and list profiles, instruments and series | P01-RW2 | TC-004f | AC-004f | Implemented in `tests/integration/test_cli_registry.py`. Independent re-review pending. |
+| NFR-DOC-001, FR-CLI-001, FR-DATA-005 | First import from an empty directory through all three bar displays | P01-RW5 | TC-004g | AC-004g | Implemented in `tests/regression/test_readme_walkthrough.py`. Independent re-review pending. |
+| FR-DATA-002, FR-DATA-005, FR-CLI-001 | Synthetic sample, zero-valid warning and late-session display | P01-RW4 | TC-007j | AC-007j | Implemented in `tests/integration/test_cli_summary_display.py`. Independent re-review pending. |
+| FR-CLI-001, FR-DATA-003, FR-DATA-004, NFR-PIT-001, NFR-RIGHTS-001 | Guarded point-in-time daily and period output | P01-RW3 | TC-009e | AC-009e | Implemented in `tests/integration/test_cli_data_show.py`. Independent re-review pending. |
+| FR-CLI-001, NFR-RIGHTS-001, NFR-SEC-001 | Fixed error hints, private audit path and zero market writes on failure | P01-RW1 | TC-011d | AC-011d | Implemented in `tests/unit/test_error_hints.py`, `tests/integration/test_cli_error_hints.py`. Independent re-review pending. |
 
 ## Future gates only
 

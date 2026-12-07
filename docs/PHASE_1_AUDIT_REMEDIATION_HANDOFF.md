@@ -1,6 +1,6 @@
 # Phase 1 exit audit remediation handoff
 
-Submitted for independent re-review · 2026-12-07 (Asia/Bangkok) · base `7cc500d`, committed locally on `claude/gate1-audit-remediation`, not pushed · [Gate ledger](PROGRESS.md#phase-1-exit-audit-and-remediation-of-v1-g1-001-to-v1-g1-005--2026-12-07) · [Documentation index](INDEX.md)
+Submitted for independent re-review · 2026-12-07 (Asia/Bangkok) · base `7cc500d`, committed as `80d85cb` and `a1e6143`, merged into local `master`, not pushed · [Gate ledger](PROGRESS.md#phase-1-exit-audit-and-remediation-of-v1-g1-001-to-v1-g1-005--2026-12-07) · [Documentation index](INDEX.md)
 
 Author's handoff for findings V1-G1-001 to V1-G1-005 of the [independent exit audit](reviews/V1_GATE_1_AUDIT_REPORT.md). The audit, its [checklist](reviews/V1_GATE_1_CHECKLIST.md) and the [readiness report](reviews/V1_PHASE_2_READINESS_REPORT.md) are unchanged. This document is not a review and approves nothing. Phase 1 stays unapproved and Phase 2 stays unauthorized.
 
@@ -101,7 +101,7 @@ No table, column, constraint, hash envelope or request identity changed, and not
 
 ## Git state
 
-`master` stays at `7cc500db72adbe1401f038d19785ba11d06d69d8`. On the owner's instruction “commit” of 2026-12-07, branch `claude/gate1-audit-remediation` holds two local commits on top of it. The first is the auditor's four paths with their bytes unchanged: `docs/REVIEW_REPORT.md` (one index row) and the three audit documents under `docs/reviews/`. The second is this remediation. Nothing is pushed or merged. [Commit record](PROGRESS.md#audit-remediation-evidence-and-handoff--2026-12-07)
+The base is `7cc500db72adbe1401f038d19785ba11d06d69d8`. On the owner's instruction “commit” of 2026-12-07, branch `claude/gate1-audit-remediation` holds two local commits on top of it, `80d85cb` and `a1e6143`. On the owner's instruction “merge” of the same day, local `master` was fast-forwarded to `a1e6143`. The first is the auditor's four paths with their bytes unchanged: `docs/REVIEW_REPORT.md` (one index row) and the three audit documents under `docs/reviews/`. The second is this remediation. Local `origin/master` stays at `7cc500d` and nothing is pushed. [Commit record](PROGRESS.md#audit-remediation-evidence-and-handoff--2026-12-07)
 
 | Path | Change |
 |---|---|
@@ -116,4 +116,4 @@ No table, column, constraint, hash envelope or request identity changed, and not
 | `docs/ACCEPTANCE_CRITERIA.md`, `DEVELOPMENT_PLAN.md`, `REQUIREMENTS_TRACEABILITY.md`, `DECISIONS.md`, `DATA_DICTIONARY.md`, `DATA_SOURCES.md`, `RISK_REGISTER.md`, `PROGRESS.md`, `INDEX.md`, `PHASE_1_SUMMARY.md`, `PHASE_1_VERIFICATION_REPORT.md` | Authorization, acceptance pairs, task ledger, decisions, contracts and evidence |
 | `docs/PHASE_1_AUDIT_REMEDIATION_HANDOFF.md` | New. This document |
 
-**Earliest permitted action.** Independent re-review of `7cc500d..HEAD` on `claude/gate1-audit-remediation` by a different reviewer, then the owner's explicit Phase 1 decision.
+**Earliest permitted action.** Independent re-review of `7cc500d..a1e6143`, on `master` and on `claude/gate1-audit-remediation`, by a different reviewer, then the owner's explicit Phase 1 decision.

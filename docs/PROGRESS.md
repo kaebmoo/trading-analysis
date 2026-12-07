@@ -1,8 +1,8 @@
 # Progress and review handoff
 
-G0 approved · Phase 1 authorized within C6, C7 and recorded limits · Phase 1 exit audit recommended REJECTED on 2026-12-07 · owner-authorized remediation of V1-G1-001 to V1-G1-005 submitted for independent re-review · [Documentation index](INDEX.md)
+G0 approved · Phase 1 exit recommendation APPROVED_WITH_CONDITIONS within C6 · R2-001 independently closed in R4 · owner resolved V1-G1-004 for synthetic imports · Phase 1 exit awaits the owner's decision · Phase 2 NOT_READY · [R4 evidence](reviews/V1_GATE_1_RE_REVIEW_R4.md) · [Documentation index](INDEX.md)
 
-Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-07, Asia/Bangkok. [Current remediation record](#phase-1-exit-audit-and-remediation-of-v1-g1-001-to-v1-g1-005--2026-12-07) · [Earlier P1-R1 remediation](#review-p1-r1-and-remediation--2026-12-07)
+Gate ledger for the [development plan](DEVELOPMENT_PLAN.md). Last author check 2026-12-07, Asia/Bangkok. [Agent team test of the R2-001 correction](#agent-team-test-of-the-r2-001-correction--2026-12-07) · [Follow-up R3 on R2-001](#follow-up-r3-and-second-correction-of-r2-001--2026-12-07) · [Re-review R2 and R2-001](#re-review-r2-and-correction-of-r2-001--2026-12-07) · [Audit remediation record](#phase-1-exit-audit-and-remediation-of-v1-g1-001-to-v1-g1-005--2026-12-07) · [Earlier P1-R1 remediation](#review-p1-r1-and-remediation--2026-12-07)
 
 ## G0 approved for Phase 0 only · 2026-12-05
 
@@ -769,4 +769,118 @@ Ruff lint, formatting on 106 files, mypy on 106 files and the tracked secret sca
 
 **Merge, on the owner's instruction.** The owner then wrote in chat on 2026-12-07 “merge”. Claude fast-forwarded local `master` from `7cc500d` to `a1e6143` at 18:42:13 +0700 with `git merge --ff-only claude/gate1-audit-remediation`. There was no merge commit and no conflict. `master` now holds the two commits recorded above: `80d85cb` with the auditor's documents and `a1e6143` with this remediation. No other branch was unmerged. On merged `master`, `env -u TRADING_ANALYSIS_TEST_POSTGRES_URL make check` exited 0 with 1424 passed and 458 skipped. PostgreSQL was not rerun after the merge. Local `origin/master` stays at `7cc500d` and nothing was pushed. This supersedes the statements above that `master` stays at `7cc500d` and that nothing was merged. The owner then wrote “commit”, and Claude committed this merge record on `master` by explicit path. Nothing was pushed.
 
+**Pushes, correction.** The commit and merge records above say that nothing was pushed. The local reflog shows otherwise. It records `update by push` for `origin/claude/gate1-audit-remediation` at `a1e6143` at 18:41:30 +0700, for `origin/master` at `a1e6143` at 18:42:28 +0700, fifteen seconds after the fast-forward, and for `origin/master` at `c681331`, the merge record, at 18:44:14 +0700. Claude ran no push in this run, wrote both records from a check made before the pushes appeared, and holds no record of who made them. That record stays with the owner. The owner's authorization excluded pushes and no later instruction to Claude named one. Remote CI for these commits was not read. This supersedes every statement in this section and in the remediation handoff that nothing was pushed.
+
 **Gate and independence.** This is the author's submission. It is not a review and approves nothing. The same model family planned, accepted and reviewed earlier Phase 1 work. Approver evidence is absent, Phase 1 is not approved and G1 has not been reached. A commit or a merge is not an approval. The earliest permitted action is independent re-review of `7cc500d..a1e6143`, on `master` and on `claude/gate1-audit-remediation`, by a different reviewer, followed by the owner's explicit decision. Phase 2 requires separate owner authorization and the C7 and D07 dispositions.
+
+### Re-review R2 and correction of R2-001 · 2026-12-07
+
+**Independent re-review R2.** Codex, who wrote the exit audit and none of the remediation, re-reviewed `a1e6143` with the same code on `c681331`. The recommendation is **APPROVED_WITH_CONDITIONS** for the Phase 1 exit within the authorized synthetic scope, with Phase 2 **NOT_READY**. It is a recommendation. The owner's Phase 1 decision is not recorded. [R2 report](reviews/V1_GATE_1_RE_REVIEW_R2.md)
+
+| Finding | Status after R2 |
+|---|---|
+| V1-G1-001, V1-G1-002, V1-G1-003 · HIGH | Resolved for new batches |
+| V1-G1-004 · MEDIUM | Technical verification passed, owner disposition pending. The owner decides whether the CSV profile switch permits keeping the source change percentage |
+| V1-G1-005 · LOW | Resolved |
+| R2-001 · MEDIUM · new | The handoff's third recovery rule told an operator to supersede an unverified receipt with a fresh sync. Documentation corrected in this entry, reviewer confirmation pending |
+
+**Owner instruction**, pasted by the owner in chat on 2026-12-07. Scope: correct R2-001 in Phase 1 documents only, keep the pending work in the working tree, record the correction here, and change no production code, sealed history or reviewer report. No staging, commit, push or Phase 2. On the lower findings the instruction reads:
+
+> คง V1-G1-004 เป็น “technical verification passed, owner disposition pending” ให้เจ้าของตัดสินเรื่องสิทธิ์เก็บ Change % ส่วน evidence v1 และ exit code 2 คงตามสัญญาปัจจุบัน
+
+Evidence version 1 with the optional `change_percent` key and exit code 2 for a changed source edition therefore stay as the current contract. P1-D32 and P1-D33 are unchanged.
+
+**Correction.** Only the [remediation handoff](PHASE_1_AUDIT_REMEDIATION_HANDOFF.md#effect-on-earlier-sealed-history) and this ledger changed. No acceptance pair is added: the correction is documentary and R2 names its three-generation case as the acceptance example.
+
+- Rule 3 no longer says to supersede an unverified receipt with a fresh sync. It states that a sync carries no correction authority, that a changed price on a final bar is rejected with `FINAL_VALUE_CONFLICT`, and that the sync still issues a receipt and a generation. A new generation, receipt or matching checksum is therefore insufficient for using those prices.
+- Without an authoritative edition, the receipt and the cutoffs and watermarks from its generation onward are recorded as unverified and the sessions are left out of calculations.
+- With a verified edition and correction authority, the existing correction is used with the stored revision named as predecessor, then row dispositions, revision IDs and prices read back are checked, including replay of the earlier view.
+- The same section's replay row said an import with new evidence corrects an affected bar. It now says that changing a final bar needs explicit correction authority. Three open-decision lines carry the status above.
+
+**Document check against the reviewer's example.** Each element was compared with the corrected text.
+
+| Element confirmed by the reviewer on both stores | Handoff statement | Author's reproduction on SQLite |
+|---|---|---|
+| Generation 1 holds mixed closes (20, 25) | Example row 1 | (20, 25). Thursday final by LATER_ROW, Friday partial |
+| Generation 2 syncs the verified (21, 25) edition. Thursday is rejected with `FINAL_VALUE_CONFLICT`, Friday is UNCHANGED and reads stay (20, 25) | Example row 2 and the recovery paragraph | Same dispositions. Receipt `WITH_ISSUES`, valid 1, rejected 1. Latest read (20, 25) |
+| A correction naming the predecessor gives generation 3 with (21, 25) | Step 3, step 4 and example row 3 | Thursday UPDATED as revision 2 with `previous_id` equal to the named revision. Friday UNCHANGED on its first revision. Latest read (21, 25) |
+| The earlier watermark or cutoff still returns (20, 25) | Step 4 and the sentence after the example | Watermark 1, watermark 2 and the original cutoff each return (20, 25) |
+| Without source evidence the receipt and cutoffs stay unverified and out of calculations | First recovery bullet | Not a runnable case |
+
+The author's reproduction used a temporary SQLite file outside the repository and synthetic values. The archived `7cc500d` source, first on the import path, wrote generation 1. This worktree wrote generations 2 and 3. The author did not rerun PostgreSQL: the two-store confirmation is the reviewer's. The script was temporary and is not in the repository.
+
+**Limits found while checking.** A correction import records the named predecessor and does not compare it: a preview with a wrong predecessor on a source row still planned UPDATED. Only the administrative correction rejects a mismatch. The console's `--correction` option carries no predecessor and Phase 1 has no administrative command. The handoff states these limits and makes the `previous_id` check part of the procedure. No code was changed.
+
+**Checks.** `git diff --stat` shows this correction in two paths, `docs/PHASE_1_AUDIT_REMEDIATION_HANDOFF.md` and `docs/PROGRESS.md`. No file under `src/`, `tests/` or `alembic/` differs from `c681331`. The reviewer's report and the review register have the SHA-256 values they had before the correction, `a7ec2539…cf7470cb` and `02dc2112…78623b5f`. Local links in both changed documents resolve. No test was run, because no code or test changed.
+
+**Git state.** `master` at `c681331`, equal to local `origin/master`. Nothing staged, committed or pushed by this correction. The working tree holds the author's uncommitted edits to the handoff and this ledger, including the earlier push correction, and the reviewer's two uncommitted paths: the R2 report and its row in `docs/REVIEW_REPORT.md`.
+
+**Gate.** R2 is a recommendation and this correction is the author's. Neither approves Phase 1. Approver evidence is absent. The earliest permitted action is the owner's Phase 1 disposition on the R2 evidence, with reviewer confirmation of this R2-001 correction and the owner's V1-G1-004 disposition still open. Phase 2 requires separate owner authorization and the C7 and D07 dispositions.
+
+### Follow-up R3 and second correction of R2-001 · 2026-12-07
+
+**Independent follow-up R3.** The reviewer inspected the working-tree handoff and this ledger on `c681331` and kept **R2-001 open, MEDIUM**. The three-generation description is correct when Friday stays partial. Two instructions still led to a wrong acceptance decision. The Phase 1 recommendation stays APPROVED_WITH_CONDITIONS within C6 and Phase 2 stays NOT_READY. [R3 report](reviews/V1_GATE_1_RE_REVIEW_R3.md)
+
+**Owner instruction**, pasted by the owner in chat on 2026-12-07. Correct the documents to close R2-001 under R3, editing only the handoff and this ledger. Keep the pending working-tree work. Change no code, reviewer report or sealed history. No staging, commit, push or Phase 2. Keep V1-G1-004 as “technical verification passed, owner disposition pending”. The owner also asked for an agent team to test the corrected text.
+
+**Correction in the [remediation handoff](PHASE_1_AUDIT_REMEDIATION_HANDOFF.md#effect-on-earlier-sealed-history).**
+
+| R3 point and owner item | Earlier text | Corrected text |
+|---|---|---|
+| Rule 3 and recovery step 1 · item 1 | Equality showed that the receipt read the edition alone. Step 1 ended with “nothing further is needed” | Equality shows only that the input bars hashed for the range agree. It shows neither a single file nor the acceptance of any row. Dispositions, revision IDs, finality and read-back at the watermark are checked in every case |
+| Recovery step 4 and the example · item 2 | Every other row had to be UNCHANGED | Each row is checked against the outcome its own evidence predicts. The example keeps Friday UNCHANGED while it is still partial and adds the outcome where a trusted capture makes it final and UPDATED. Both read (21, 25) at generation 3 and (20, 25) at watermarks 1 and 2 |
+| CSV correction · item 3 | The named predecessor was checked only after the write | Preview and note the generation, read the stored revision ID at that generation and compare it with the intended predecessor, commit with `expected_generation`, then check `previous_id`. The statement that the console's `--correction` carries no predecessor stays |
+
+The corrected text also says that the hashed bars include the adapter's calendar partial flag, so a checksum is rebuilt as of the receipt's instant, and that a REJECTED row leaves its session unverified. R3 did not ask for these two sentences.
+
+**Status.** R2-001: documentation corrected, reviewer confirmation pending. The author does not close it. V1-G1-004: technical verification passed, owner disposition pending. Evidence version 1 and exit code 2 stay as the current contract. The V1-G1-004 status here follows the instruction above and was written before the next subsection, which another session added at 19:51:03 +0700. See the concurrent-edit note in the [agent team test record](#agent-team-test-of-the-r2-001-correction--2026-12-07).
+
+### V1-G1-004 owner decision on Change Percent
+
+**2026-12-07 · V1-G1-004 resolved for synthetic Phase 1 imports under C6.** The project owner replied “ได้” followed by “สำหรับ change %” in this chat when asked whether the CSV profile should control retention once import and storage are permitted. With those permissions in place, `keep_change_percent=true` permits retaining supplied source percentages in private receipt evidence for audit. With the switch disabled, the importer omits the field. Real-source retention requires separate written rights for that source. The independent R2 review verified both settings under TC-007m. [Decision P1-D33](DECISIONS.md) · [R2 evidence](reviews/V1_GATE_1_RE_REVIEW_R2.md)
+
+### Agent team test of the R2-001 correction · 2026-12-07
+
+At the owner's request, four subagents of the remediation author tested the corrected handoff text after the edit. They belong to the author's model family and were briefed by the author, so their results are author evidence and not independent review. Each agent could only read the repository and wrote under the session's temporary directory. All data were synthetic. PostgreSQL ran on a 16.4 cluster created for this test on `127.0.0.1:54329`. `SHOW data_directory` returned the test directory before use and port 5432 was not contacted. Generation 1 of every store was written by the archived `7cc500d` source, placed first on the import path, and the later generations by this worktree.
+
+| Agent | Scope | Result |
+|---|---|---|
+| SQLite | Rule 3, the recovery steps and both generation 3 outcomes through the services | 9 of 9 items passed |
+| PostgreSQL | The same items with separately written scripts in its own schemas | 9 of 9 items passed. Its schemas were dropped afterwards |
+| Console | The step 3 guard, the stale case, option syntax and stored facts, through the console command on SQLite | 8 of 8 steps passed on behaviour |
+| Suite and documents | Regression, scope, links and the text against the R3 criteria | `make check` exit 0 with 1424 passed and 458 skipped on SQLite, and 1882 passed with 0 skipped on both stores. `make migration-check` 330 passed and 230 skipped, then 560 passed. `tc_007k`, `tc_007m`, `tc_008f` and `tc_010g` gave 7, 6, 6 and 10 passed on both stores. Both R3 required edits, its predecessor paragraphs and its closure criteria were judged met on the text |
+
+**Observed on both stores.**
+
+- Generation 1 stores (20, 25) with Thursday final by LATER_ROW and Friday partial. Its checksum equals that of an edition C (20, 25) that was never read, and differs from editions A and B.
+- Generation 2 rejects Thursday with `FINAL_VALUE_CONFLICT` and leaves Friday UNCHANGED. The receipt is `WITH_ISSUES` with valid 1 and rejected 1 and carries edition B's checksum. The latest read and the read at watermark 2 return (20, 25).
+- Generation 3 with Friday still partial: Thursday UPDATED as revision 2 with `previous_id` equal to its generation 1 revision, Friday UNCHANGED on its first revision. With a trusted capture at or after Friday's finality boundary: both rows UPDATED and Friday final at 25. Both outcomes read (21, 25), and watermark 1, watermark 2 and the original cutoff read (20, 25).
+- The guard works: the preview reports the generation, the pinned daily read returns the stored revision ID, and the commit with `expected_generation` succeeds. After an intervening batch the commit is refused and every table count and the series generation are unchanged.
+- A correction import with a wrong named predecessor is planned UPDATED and stores the wrong value in `authority.corrections`. An administrative correction with a wrong predecessor has its row rejected with `PREDECESSOR_MISMATCH`.
+
+**Refinements made after the tests.** No tested statement was contradicted by the code. The agents found wording that was imprecise or incomplete, and the handoff now says the following.
+
+- The calendar partial flag is set at the adapter's reading when it loads the file, at or just before `imported_at`. A receipt taken across a finality boundary can show a false mismatch, which errs toward unverified.
+- A matching receipt is still unverified until the checks pass, and the handoff states when a session passes. Unverified applies per session and watermark.
+- A trusted capture finalizes a stored partial only at or after the session's finality boundary, its close plus grace.
+- A stale commit raises the rule `STALE_PREVIEW` in the service. The console prints `INVALID_INPUT: The series generation has changed since preview` with exit 2.
+- A request identical to a committed one is replayed whatever `expected_generation` says, so a correction must be a new request. A sync whose bars hash to an earlier receipt's checksum is likewise a replay.
+- Step 2 covers every disposition, and a session without correction authority stays unverified.
+- The intended predecessor and each row's expected outcome are fixed before the preview.
+- An administrative `PREDECESSOR_MISMATCH` still commits a receipt and a generation and uses up its authorization reference.
+- The console prints counts and issue lines only. Per-row dispositions, evidence kinds and `previous_id` are read from the store. `data sync` has no preview.
+- The example's reads include partial bars. Rule 3 needs the operator's record of the adapter, which is not a stored fact.
+
+**Concurrent edit.** At 19:51:03 +0700, while the agents were running, another session wrote `docs/DECISIONS.md`, this ledger and the handoff. It added the subsection “V1-G1-004 owner decision on Change Percent” above, changed one line of P1-D33 and replaced the first open-decision line of the handoff. This author made none of those edits, did not witness the owner reply they cite and left them as written. The pending V1-G1-004 status in the two entries before that subsection follows the instructions given to this author and predates it. The owner settles which record stands. The R2-001 text was not touched by that edit.
+
+**Checks after the refinements.** Local links in the handoff and this ledger resolve. This author's changes are confined to those two documents. No file under `src/`, `tests/` or `alembic/` differs from `c681331`. The reviewer's R2 report, R3 report and review register keep their SHA-256 values, beginning `a7ec2539`, `ebfa1207` and `168eaf6a`. Nothing is staged. The test cluster was stopped and its data directory deleted.
+
+**Git state.** `master` at `c681331`, equal to local `origin/master`. Nothing staged, committed or pushed in this correction. The working tree holds this author's uncommitted edits to the handoff and this ledger, the other session's edits to `docs/DECISIONS.md`, the handoff and this ledger, and the reviewer's three uncommitted paths.
+
+**Gate.** R2-001: documentation corrected and tested by the author's agents, reviewer confirmation pending. The author does not close it. Nothing here approves Phase 1. The earliest permitted action is independent confirmation of the R2-001 correction, then the owner's Phase 1 disposition. Phase 2 requires separate owner authorization and the C7 and D07 dispositions.
+
+### Independent confirmation R4 · 2026-12-07
+
+Codex independently verified the revised recovery procedure and closed R2-001. The two-store `make check` passed all 1,882 tests and the separate focused run passed all 18 cases. The [owner's Change Percent decision](#v1-g1-004-owner-decision-on-change-percent) is the current disposition for V1-G1-004. The earlier pending entries record its status before the owner replied. The reviewer recommendation is APPROVED_WITH_CONDITIONS within C6. The next gate decision belongs to the owner for Phase 1 exit. C7, D07 and separate authorization still govern Phase 2. [R4 report](reviews/V1_GATE_1_RE_REVIEW_R4.md)
+
+**Pre-commit review · 2026-12-07.** The owner asked for another review and a commit if it passed. At `67a4450` on `master`, the source, tests and migrations matched the R4 baseline and the handoff matched the SHA-256 recorded in R4. Codex reran `make check` (1,882 passed) and the focused R4 cases (18 passed) on SQLite and a disposable PostgreSQL 16.4 cluster, with zero skips. The seven Phase 1 documentation files passed the link and secret checks. The owner's instruction covers this local documentation commit. Phase 1 exit awaits the owner's separate decision.

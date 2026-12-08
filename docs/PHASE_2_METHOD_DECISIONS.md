@@ -1,8 +1,18 @@
 # Phase 2 method decisions · proposal for the pre-P02 review
 
-V1 proposal · documentation only · decides nothing and approves nothing · [Documentation index](INDEX.md)
+V1 proposal · documentation only · pre-P02 design verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) · approves no phase · [Documentation index](INDEX.md)
 
 Prepared on 2026-12-07 (Asia/Bangkok) by an implementation-side AI agent session at the owner's request. Evidence revision: working tree on `c681331`. Under each "Current rule" in §3 to §14 the quoted text and the line numbers are those of the M1 documents as committed at `c681331`. Six of those documents were revised to M2 on 2026-12-07 after the owner's authorization, see "Method documents revised" below. The package answers items 2 to 4 of "Decisions due before implementation" in the [Phase 2 readiness report](reviews/V1_PHASE_2_READINESS_REPORT.md), condition C7 in the [review register](REVIEW_REPORT.md) and the deferred decision D07 in the [decision log](DECISIONS.md).
+
+## Current status · 2026-12-08
+
+The dated records below describe each step as it stood at the time. Where an earlier record says that findings stay OPEN, that rows await review, that O2 is not yet recorded or that TC-019c is PENDING, this section supersedes it.
+
+- D07: the owner's selections O1 to O8 and the decisions of 2026-12-08 are recorded in the [decision log](DECISIONS.md), including COMPLETED as the sixth setup state.
+- Independent review: the first review recomputed the fixtures and measured O8. R2 repeated the daily measurements. The second found two acceptance discrepancies, AC-020c (zone role when a bar only touches the zone edge) and AC-023f (manifest identity of every output). The acceptance register carries both corrections. The structure document also clarifies the zone example. Both corrections passed the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md).
+- Findings: the [review register](REVIEW_REPORT.md) records P0-QUANT-001 to 008 as VERIFIED for the pre-P02 design, and the pre-P02 parts of P0-TEST-001, P0-DOC-001, P0-REQ-001, P0-TEST-002 and P0-BACKTEST-001 as verified with later evidence still due. All eleven technical defaults of §16 are accepted for design.
+- Tests: 59 TC/AC pairs are registered. None is implemented. Executable evidence, including the look-ahead mutations, is due at each delivered task and in full at Phase 2 exit.
+- Gates: the pre-P02 part of C7 is met. Phase 1 exit and a separate Phase 2 scope still await the owner. Nothing in this document authorizes either.
 
 ## Status and limits
 
@@ -92,7 +102,7 @@ The [independent C7 review](reviews/V1_PRE_P02_C7_M2_REVIEW.md) recomputed the M
 
 - O8: the daily medium bounds (empty at most 10%, median age at most 60 bars, 90th percentile at most 180 bars) are approved and are now the pass marks of TC-019c. Weekly and monthly stay report-only.
 - P0-TEST-001: the reviewed test design is accepted before Phase 2. The executable test with its mutations runs at the delivery of each task and in full before Phase 2 closes. Recorded in the [testing strategy](TESTING_STRATEGY.md) and in TC-023d.
-- AC-019a: the mirror of F-002 now reflects prices through bar 46 only and then uses a positive tail close of 0.01. The exhaustion test stays on the UP fixture. The sentence in §5 that reflected every price is superseded by this correction.
+- AC-019a: the mirror of F-002 now reflects prices through bar 46 only and then uses a positive tail close of 0.01. The exhaustion test stays on the UP fixture. The sentence in §5 was corrected accordingly.
 - ZigZag B2: the [swing document](SWING_DETECTION_METHODOLOGY.md) and AC-015b state that with spacing 2 the swing is the most extreme spacing-eligible bar, here 99, and not the true extreme 104.
 - Coverage: 31 further TC/AC pairs for the remaining items of TC-012 to TC-023, including divergence (TC-016a–c) and structure (TC-017a–f), in the [acceptance register](ACCEPTANCE_CRITERIA.md) and the [traceability matrix](REQUIREMENTS_TRACEABILITY.md). Their expected values are the existing worked examples of the method documents.
 - The [decision log](DECISIONS.md) carries the same decisions under D07.
@@ -387,7 +397,7 @@ After bar 46 the next swing to be confirmed is a high above 140, because the clo
 
 Exhaustion check on F4, boundary 280.9: a close of 280.89 keeps it ACTIVE. A close of 280.9 or 281 makes it COMPLETED with reason LEG_EXHAUSTED. After that the leg S1→S2 fails E5 forever, and with every other leg breached the slot reports NO_ACTIVE_SETUP with reason NO_ELIGIBLE_PAIR.
 
-**Fixture vectors.** F-002 as above for TC-019, with the six transitions: selection, no change, promotion, replacement by P3, origin breach with re-selection, and exhaustion at the boundary and one tick either side. Add the mirrored DOWN-first fixture by reflecting every price p to 250 − p. In the mirror the first leg is DOWN 150→100 and its exhaustion boundary is 100 − 130.9 = −30.9, which is not positive, so the mirror also asserts that step 3 never fires for such a leg. The existing example in line 48 of the method document (UP 100→150, close 142, C = 120 gives X(1) = 170, close 100 invalidates) keeps its results.
+**Fixture vectors.** F-002 as above for TC-019, with the six transitions: selection, no change, promotion, replacement by P3, origin breach with re-selection, and exhaustion at the boundary and one tick either side. Add the mirrored DOWN-first fixture by reflecting every price through bar 46 to 250 − p. In the mirror the first leg is DOWN 150→100 and its exhaustion boundary is 100 − 130.9 = −30.9. After bar 46 the mirror uses a positive tail close of 0.01, which keeps the setup ACTIVE, so the mirror asserts that step 3 never fires for such a leg while every close stays positive. This sentence was corrected on 2026-12-08 after the independent review. The existing example in line 48 of the method document (UP 100→150, close 142, C = 120 gives X(1) = 170, close 100 invalidates) keeps its results.
 
 **Old and new behaviour.**
 

@@ -884,3 +884,14 @@ At the owner's request, four subagents of the remediation author tested the corr
 Codex independently verified the revised recovery procedure and closed R2-001. The two-store `make check` passed all 1,882 tests and the separate focused run passed all 18 cases. The [owner's Change Percent decision](#v1-g1-004-owner-decision-on-change-percent) is the current disposition for V1-G1-004. The earlier pending entries record its status before the owner replied. The reviewer recommendation is APPROVED_WITH_CONDITIONS within C6. The next gate decision belongs to the owner for Phase 1 exit. C7, D07 and separate authorization still govern Phase 2. [R4 report](reviews/V1_GATE_1_RE_REVIEW_R4.md)
 
 **Pre-commit review · 2026-12-07.** The owner asked for another review and a commit if it passed. At `67a4450` on `master`, the source, tests and migrations matched the R4 baseline and the handoff matched the SHA-256 recorded in R4. Codex reran `make check` (1,882 passed) and the focused R4 cases (18 passed) on SQLite and a disposable PostgreSQL 16.4 cluster, with zero skips. The seven Phase 1 documentation files passed the link and secret checks. The owner's instruction covers this local documentation commit. Phase 1 exit awaits the owner's separate decision.
+
+## Pre-P02 D07 owner selections
+
+**2026-12-08 · Owner choices O1–O8 recorded.** On 2026-12-07 the owner selected **“ตามที่แนะนำ”** in the proposal session and assigned the central record to **“session หลัก”**. Commit `67a4450` contains the source response, M2 proposal and C7 acceptance slice. [Full D07 decision](DECISIONS.md#d07-owner-selections-for-m2) · [Source response](PHASE_2_METHOD_DECISIONS.md#owner-response--2026-12-07)
+
+- **O1–O3.** Restart after a missing expected session. Use anchor replacement option B with `COMPLETED` as the sixth state under PLAN §10.4. Apply no age limit to the active grid.
+- **O4–O5.** Keep the documented windows and use the available zone term for F when there is no setup. STRONG requires same-direction structure. ADX is a qualifier.
+- **O6–O7.** Label a 2 × ATR projection for one missing bound. Use 20, 60 and 60 daily sessions by daily, weekly and monthly origin. The default minimum target distance is 0.5 × daily ATR14 at confirmation.
+- **O8.** The trend-class availability pass mark is 100% where S, A and M are available. Setup-slot bounds remain unapproved pending independent remeasurement.
+
+**Next gate action.** An independent reviewer checks the revised methods, recomputes the fixtures and setup-slot measurements, and assesses the eleven technical defaults. C7 remains open. Phase 1 exit awaits the owner's decision and Phase 2 implementation requires separate authorization.

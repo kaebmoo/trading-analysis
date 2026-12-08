@@ -49,6 +49,7 @@ Read [PLAN.md](../PLAN.md) as the master specification. The original Phase 0 pac
 
 ## Methods and verification
 
+- [Phase 2 method decision proposal](PHASE_2_METHOD_DECISIONS.md) — M2 options, worked examples and fixtures for the pre-P02 C7 review. [Recorded D07 owner selections O1–O8](DECISIONS.md#d07-owner-selections-for-m2)
 - [Calculation contract and trend classification](ANALYSIS_METHODOLOGY.md)
 - [Fibonacci levels and persistent setups](FIBONACCI_METHODOLOGY.md)
 - [Swing detection and confirmation](SWING_DETECTION_METHODOLOGY.md)

@@ -55,7 +55,7 @@ On 2026-12-05 (Asia/Bangkok) the project owner accepted all 15 proposed disposit
 | D04 | Approve knowledge-time boundaries and distinct modes | APPROVED | Project owner · 2026-12-05 |
 | D05 | Approve the modular monolith and phased local allocation above | APPROVED | Project owner · 2026-12-05 |
 | D06 | Approve append-only history and reproducible manifests, subject to C3 column review | APPROVED | Project owner · 2026-12-05 |
-| D07 | Defer method rules to the pre-P02 review | DEFERRED | Project owner · 2026-12-05 |
+| D07 | Defer method rules to the pre-P02 review. See the [subsequent M2 owner selections](#d07-owner-selections-for-m2). | DEFERRED | Project owner · 2026-12-05 |
 | D08 | Defer delayed-batch and target timing to the pre-P03 review | DEFERRED | Project owner · 2026-12-05 |
 | D09 | Defer evaluation protocol to the pre-P04 review | DEFERRED | Project owner · 2026-12-05 |
 | D10 | Defer interpretation policy to the pre-P07 review | DEFERRED | Project owner · 2026-12-05 |
@@ -92,6 +92,23 @@ For D07–D12 and the operating budgets in D15, a pre-phase review occurs at the
 | Operations/owner, P09 | Recovery/performance budgets, capacity, production deployment and license compliance | Production gate conditional on verified targets |
 
 No preexisting approved designs were found. Record future decisions with date, approver, affected IDs, alternatives, compatibility tests and superseding ID. Retain superseded records.
+
+## D07 owner selections for M2
+
+On 2026-12-07 the project owner replied **“ตามที่แนะนำ”** to the eight owner questions in the pre-P02 proposal. On 2026-12-08 the main session entered the following M2 selections from commit `67a4450` in this register. The C2 table retains the original 2026-12-05 deferral. [Owner response](PHASE_2_METHOD_DECISIONS.md#owner-response--2026-12-07) · [Gate ledger](PROGRESS.md#pre-p02-d07-owner-selections)
+
+| ID | Owner decision |
+|---|---|
+| O1 | Use strict restart after a missing expected session. Start a new continuity segment. A scheduled market closure preserves continuity. |
+| O2 | Select Fibonacci anchor replacement option B. Add `COMPLETED` as the sixth setup lifecycle state, refining the five states in PLAN §10.4. |
+| O3 | Keep the active Fibonacci grid without an age limit. |
+| O4 | Without an active Fibonacci setup, use the available zone term alone for the trend component F. Keep the documented windows and accept sparse weekly and monthly setups. |
+| O5 | Require same-direction structure for a STRONG trend class. ADX qualifies the reported trend. |
+| O6 | Label the 2 × ATR projection when one scenario bound is missing. Set default horizons to 20, 60 and 60 eligible scheduled daily sessions for daily, weekly and monthly origins respectively. |
+| O7 | Set the default minimum target distance at confirmation to 0.5 × daily ATR14. A target exactly at that minimum meets the distance criterion. |
+| O8 | Require a trend class on 100% of bars where S, A and M are available. On the reference walks, the proposed daily medium-window setup-slot bounds are at most 10% of bars empty, median age at most 60 bars and 90th-percentile age at most 180 bars. These bounds remain pending independent remeasurement and approval. Weekly and monthly measurements are reported without a pass mark. |
+
+**Review status.** M2 is proposed for independent C7 review. The eleven technical defaults in §16 and the O8 setup-slot measurements remain with the reviewer. The 28 child TC/AC cases are registered for verification. Phase 1 exit and authorization to implement Phase 2 remain separate owner decisions. [Review tasks and proposed thresholds](PHASE_2_METHOD_DECISIONS.md#16-who-decides-what-to-recompute-what-was-not-verified)
 
 ## Owner decisions at Phase 1 start · 2026-12-05 to 2026-12-06
 

@@ -1,6 +1,6 @@
 # Walk-forward evaluation
 
-V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pending independent re-review · [Documentation index](INDEX.md)
+V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pre-P02 design verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) · [Documentation index](INDEX.md)
 
 Defines analytical outcomes for M2. Changes from M1 are recorded in the [method decision package](PHASE_2_METHOD_DECISIONS.md). Use the same [event rules](MARKET_STRUCTURE_METHODOLOGY.md) as continuous analysis and the same [knowledge-time filter](DATA_DICTIONARY.md). No performance is estimated in Phase 0.
 

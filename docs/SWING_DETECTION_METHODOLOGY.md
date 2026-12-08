@@ -1,6 +1,6 @@
 # Swing detection and confirmation
 
-V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pending independent re-review · [Documentation index](INDEX.md)
+V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pre-P02 design verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) · [Documentation index](INDEX.md)
 
 Proposed causal detectors for [structure](MARKET_STRUCTURE_METHODOLOGY.md) and [anchors](FIBONACCI_METHODOLOGY.md). Apply the shared M2 numerical and gap rules. Changes from M1 are recorded in the [method decision package](PHASE_2_METHOD_DECISIONS.md).
 
@@ -21,9 +21,9 @@ Default ATR14, multiplier k=2, minimum extreme spacing m=1. Alternative p=3% rev
 1. Initialize without a direction. From the first threshold-eligible bar maintain a running low and high with their own thresholds. Earliest wins ties. A low confirms on a **later** bar t with C[t] ≥ low+d. A high confirms with C[t] ≤ high−d. Update extremes before checking. If both qualify, discard both and restart on the next bar. If one qualifies discard the other and seek the opposite type.
 2. When a swing with extreme bar i is confirmed on bar t, search the opposite type over bars i+1 to t, which are already known. A bar j is an acceptable candidate only if j−i ≥ m and its threshold is usable. Take the most extreme acceptable bar: least L seeking LOW, greatest H seeking HIGH, earliest on ties. Freeze its threshold at that bar. With no acceptable bar the candidate stays empty until the first acceptable bar arrives. Never confirm twice on one bar.
 3. On each later bar u, an acceptable bar that is strictly more extreme than the candidate, or that meets an empty candidate, becomes the candidate with its own frozen threshold and suppresses reversal on that same bar. Otherwise apply the close test of step 1 to the candidate. After a confirmation continue with step 2. A wick alone never confirms. End of sample leaves the candidate pending.
-4. No price condition against the last confirmed swing applies. With m ≥ 2 a confirmed HIGH can lie at or below the previous LOW, or a LOW at or above the previous HIGH. Keep such a swing, flag its leg INVERTED and never use the leg as a Fibonacci anchor. With m = 1 the confirmation bar is always acceptable and lies on the correct side, so no leg inverts.
+4. No price condition against the last confirmed swing applies. With m ≥ 2 a confirmed HIGH can lie at or below the previous LOW, or a LOW at or above the previous HIGH. Keep such a swing, flag its leg INVERTED and never use the leg as a Fibonacci anchor. With m ≥ 2 a swing is the most extreme bar among those that satisfy the spacing, which need not be the true extreme of the move. With m = 1 the confirmation bar is always acceptable and lies on the correct side, so no leg inverts.
 
-This is a heuristic variant. Close confirmation delays turns. With m ≥ 2 the spacing can exclude the true extreme of a move. On seeded synthetic walks in ATR mode with m = 1 the median confirmation lag was 3 daily bars and the longest 27. That figure is the author's simulation and awaits independent reproduction. No guarantee of matching a chart vendor's ZigZag.
+This is a heuristic variant. Close confirmation delays turns. With m ≥ 2 the spacing can exclude the true extreme of a move. On seeded synthetic walks in ATR mode with m = 1 the median confirmation lag was 3 daily bars and the longest 27 in the author's simulation, and 3 and 29 in the [independent C7 review](reviews/V1_PRE_P02_C7_M2_REVIEW.md). No guarantee of matching a chart vendor's ZigZag.
 
 ## Acceptance vectors
 
@@ -47,4 +47,4 @@ B1 with m = 1 or 2 gives LOW 100 @1 (2), HIGH 110 @3 (6) and LOW 100 @5 (7). Bar
 | Low | 100 | 100.4 | 90 | 85 | 80 | 79 | 83 | 89 | 100 | 107 | 109 | 103 |
 | Close | 100.2 | 103.6 | 91 | 86 | 81 | 83 | 89 | 100 | 107 | 111 | 110 | 104 |
 
-B2 with m = 1 gives LOW 100 @1 (2), HIGH 104 @2 (3), LOW 79 @6 (7) and HIGH 113 @11 (12), with pending candidate LOW 103 at bar 12 and d = 3.09. The tests are 103.6 ≥ 103, 91 ≤ 104 − 3.12 = 100.88, 89 ≥ 79 + 2.37 = 81.37 and 104 ≤ 113 − 3.39 = 109.61. B2 with m = 2 gives LOW 100 @1 (2), HIGH 99 @3 (4) with its leg flagged INVERTED, LOW 79 @6 (7) and HIGH 113 @11 (12), because bar 2 is only one bar after the low. Every prefix of B1 and B2 must return the confirmed swings of the full run filtered by confirmation bar.
+B2 with m = 1 gives LOW 100 @1 (2), HIGH 104 @2 (3), LOW 79 @6 (7) and HIGH 113 @11 (12), with pending candidate LOW 103 at bar 12 and d = 3.09. The tests are 103.6 ≥ 103, 91 ≤ 104 − 3.12 = 100.88, 89 ≥ 79 + 2.37 = 81.37 and 104 ≤ 113 − 3.39 = 109.61. B2 with m = 2 gives LOW 100 @1 (2), HIGH 99 @3 (4) with its leg flagged INVERTED, LOW 79 @6 (7) and HIGH 113 @11 (12), because bar 2 is only one bar after the low. The high 99 is the highest high among the spacing-eligible bars. The true extreme 104 at bar 2 is excluded by the spacing. Every prefix of B1 and B2 must return the confirmed swings of the full run filtered by confirmation bar.

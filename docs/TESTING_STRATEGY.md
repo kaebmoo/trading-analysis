@@ -1,6 +1,6 @@
 # Verification strategy
 
-V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pending independent re-review · [Documentation index](INDEX.md)
+V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pre-P02 design verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) · [Documentation index](INDEX.md)
 
 Turns the [acceptance cases](ACCEPTANCE_CRITERIA.md) into independent, repeatable checks. Implementation checks begin only after G0.
 
@@ -31,6 +31,7 @@ Cases TC-023b to TC-023e of the [acceptance register](ACCEPTANCE_CRITERIA.md), s
 5. Comparison. Exact equality for statuses, classes, event types and order, bar references, availability and confirmation times, decimal levels, identifiers and reasons. M2 tolerance for floating statistics, and a boundary flip fails. Surrogate identifiers are compared through canonical content keys.
 6. Mutations. Inject each look-ahead alone through a test-only switch and require a failure: a one-bar shift in each stage (indicators, swings, structure, setups, zones, trend, cards), a swing reported as known at its extreme bar, a weekly or monthly bar built from an unfinished period, anchor selection that uses a swing confirmed after T, and a prefix cut by session date instead of availability. A mutation that survives is a defect of the test.
 7. Pass rule. Zero differences without mutation and at least one under every mutation. Run the harness at the gate of each task P02-T01 to P02-T04 for the stages delivered so far and in full at the Phase 2 gate. Record fixture hashes, cutoff and comparison counts and the command.
+8. Evidence timing. On 2026-12-08 the owner decided that this reviewed design is accepted before Phase 2 starts, that the executable test with its mutations must run and pass in CI when each task is delivered, and that the full run is required before Phase 2 closes. A task without that evidence is not DONE.
 
 Mandatory TC-027 procedure
 

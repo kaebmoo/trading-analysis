@@ -1,6 +1,6 @@
 # Fibonacci levels and persistent setups
 
-V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pending independent re-review · [Documentation index](INDEX.md)
+V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pre-P02 design verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) · [Documentation index](INDEX.md)
 
 Defines exact price geometry and proposed selection rules. Only eligible [swings](SWING_DETECTION_METHODOLOGY.md) enter automated confirmed setups. Changes from M1 and the owner's selections are recorded in the [method decision package](PHASE_2_METHOD_DECISIONS.md).
 
@@ -69,7 +69,7 @@ stateDiagram-v2
     COMPLETED --> ARCHIVED
 ```
 
-COMPLETED is a sixth state that refines PLAN §10.4. The owner selected it on 2026-12-07 as decision O2 of the decision package. Its record in the decision log is pending.
+COMPLETED is a sixth state that refines PLAN §10.4. The owner selected it on 2026-12-07 as decision O2 of the decision package. The [D07 decision record](DECISIONS.md#d07-owner-selections-for-m2) records that selection.
 
 At each new completed timeframe close apply these steps in order.
 
@@ -107,6 +107,6 @@ Closes from bar 21 to bar 46: 146, 139, 142, 136, 129, 123, 126, 128, 131, 134, 
 | 42 | 121 | S5 confirmed. Highs lower and lows 120 then 110 lower, so the shape is DOWN. DOWN legs S2→S3 and S4→S5 both have amplitude 6 and the newest B wins | F3 ACTIVE: DOWN, A = 140, B = 110, boundary 31.46. F2 SUPERSEDED by P3 |
 | 46 | 141 | 141 ≥ 140. S1→S2 is eligible with amplitude 10, S2→S3 with 6, S3→S4 was breached at bars 39 to 41 and S4→S5 is breached | F3 INVALIDATED, ORIGIN_BREACHED. F4 ACTIVE under a new ID: UP, A = 100, B = 150, C = 120 |
 
-The mirrored fixture reflects every price p to 250 − p. Its first leg is DOWN 150→100 with boundary 100 − 130.9 = −30.9, so exhaustion can never fire for it.
+The mirrored fixture reflects every price through bar 46 to 250 − p. Its first leg is DOWN 150→100 with boundary 100 − 130.9 = −30.9. After bar 46 the mirror uses a positive tail close such as 0.01, which keeps the setup ACTIVE because a positive price cannot reach that boundary. The exhaustion test at 280.89 and 280.9 belongs to the UP fixture only. Every close of both fixtures is positive.
 
-Known limitations: setups are sparse on weekly and monthly windows, an incumbent can outlive its window, and a large DOWN leg cannot be exhausted. On seeded synthetic walks with the daily medium window the slot was empty on 3–6% of bars with a median age of 27–33 bars since B. Those figures are the author's simulation and await independent reproduction.
+Known limitations: setups are sparse on weekly and monthly windows, an incumbent can outlive its window, and a large DOWN leg cannot be exhausted. On seeded synthetic walks with the daily medium window the slot was empty on 3–6% of bars with a median age of 27–33 bars since B in the author's simulation, and on 2.61–4.93% with a median age of 29–35 and a 90th percentile of 77–117 in the [independent C7 review](reviews/V1_PRE_P02_C7_M2_REVIEW.md). The owner approved the daily pass marks on 2026-12-08: empty on at most 10% of bars, median age at most 60 bars and 90th percentile at most 180 bars. Weekly and monthly figures are reported without a pass mark.

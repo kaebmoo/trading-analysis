@@ -84,6 +84,21 @@ The author committed this file and the eight documents named in the two records 
 
 The commit is not an approval and changes no gate.
 
+## Owner decisions after the independent C7 review · 2026-12-08
+
+Recorded by the author of this package. Only the owner can confirm it.
+
+The [independent C7 review](reviews/V1_PRE_P02_C7_M2_REVIEW.md) recomputed the M2 fixtures and measured O8 on ten walks of its own. The owner then wrote in the author's session: “อนุมัติเกณฑ์ O8 รายวันตามที่แนะนำ ส่วน test ข้อมูลอนาคตให้รันตอนส่งแต่ละส่วนและรันครบก่อนปิด Phase 2 แก้ AC-019a กับถ้อยคำ ZigZag B2 เติมเกณฑ์ที่ยังขาด”. The sentence ended with an unfinished clause that named no further action. Under that instruction the author changed the following in the working tree.
+
+- O8: the daily medium bounds (empty at most 10%, median age at most 60 bars, 90th percentile at most 180 bars) are approved and are now the pass marks of TC-019c. Weekly and monthly stay report-only.
+- P0-TEST-001: the reviewed test design is accepted before Phase 2. The executable test with its mutations runs at the delivery of each task and in full before Phase 2 closes. Recorded in the [testing strategy](TESTING_STRATEGY.md) and in TC-023d.
+- AC-019a: the mirror of F-002 now reflects prices through bar 46 only and then uses a positive tail close of 0.01. The exhaustion test stays on the UP fixture. The sentence in §5 that reflected every price is superseded by this correction.
+- ZigZag B2: the [swing document](SWING_DETECTION_METHODOLOGY.md) and AC-015b state that with spacing 2 the swing is the most extreme spacing-eligible bar, here 99, and not the true extreme 104.
+- Coverage: 31 further TC/AC pairs for the remaining items of TC-012 to TC-023, including divergence (TC-016a–c) and structure (TC-017a–f), in the [acceptance register](ACCEPTANCE_CRITERIA.md) and the [traceability matrix](REQUIREMENTS_TRACEABILITY.md). Their expected values are the existing worked examples of the method documents.
+- The [decision log](DECISIONS.md) carries the same decisions under D07.
+
+Limits of this record: no finding status was changed, the corrected rows and the 31 new pairs have not been independently reviewed, [Progress](PROGRESS.md) and the [review register](REVIEW_REPORT.md) were not edited because another session had uncommitted changes there, and neither Phase 1 exit nor Phase 2 is approved by any of this.
+
 ## 1. Decision sheet
 
 One row per decision. "Owner" means the choice changes what the product shows and needs the owner's recorded answer. "Reviewer" means a technical default that the independent reviewer can confirm and the owner only needs to accept. The recommended option follows the reviewer's proposed correction unless the row says otherwise. Details, examples and numbers are in the section named in the first column.

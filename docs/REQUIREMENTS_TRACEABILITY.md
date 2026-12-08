@@ -126,23 +126,42 @@ Four supplementary rows map the audit findings' acceptance pairs to existing req
 
 ## Phase 2 method fixtures · C7 slice · 2026-12-07
 
-The twelve P02 parent rows above keep their scope. The children below were defined on 2026-12-07 for the findings due before Phase 2, under the owner's instruction recorded in the [method decision package](PHASE_2_METHOD_DECISIONS.md). The [acceptance checklist](ACCEPTANCE_CRITERIA.md) holds their inputs and pass conditions. They are defined and not implemented. The complete Phase 2 expansion of each bundle follows before implementation under P0-REQ-001.
+The twelve P02 parent rows above keep their scope. The children below were defined on 2026-12-07 for the findings due before Phase 2, under the owner's instruction recorded in the [method decision package](PHASE_2_METHOD_DECISIONS.md). The [acceptance checklist](ACCEPTANCE_CRITERIA.md) holds their inputs and pass conditions. They are defined and not implemented. The remaining coverage appears in the next table under P0-REQ-001.
 
 | Requirement | Findings and rule | Task | Tests | Status |
 |---|---|---|---|---|
-| FR-IND-001 | P0-QUANT-006 crossing rule. Gap rule | P02-T01 | TC-012a–b | Defined. Independent re-review pending |
-| FR-IND-002 | P0-QUANT-004 RSI and MACD fixtures with wrong variants | P02-T01 | TC-013a–c | Defined. Independent re-review pending |
-| FR-IND-003 | P0-QUANT-004 ATR, DI and ADX fixture with wrong variants | P02-T01 | TC-014a–b | Defined. Independent re-review pending |
-| FR-SWING-001 | P0-QUANT-003 ZigZag search. P0-QUANT-008 fixed pivots. Gap rule | P02-T02 | TC-015a–d | Defined. Independent re-review pending |
-| FR-FIB-001 | P0-QUANT-004 exact decimals | P02-T03 | TC-018a | Defined. Independent re-review pending |
-| FR-FIB-002 | P0-QUANT-002 anchor lifecycle. Gap rule | P02-T03 | TC-019a–c | Defined. Independent re-review pending. TC-019c bounds PENDING under O8 |
-| FR-ZONE-001 | P0-DOC-001 reaction seed and reaction count | P02-T04 | TC-020a–b | Defined. Independent re-review pending |
-| FR-TREND-001 | P0-QUANT-001 trend without a setup. P0-QUANT-007 STRONG cap and ADX qualifier | P02-T04 | TC-021a–c | Defined. Independent re-review pending |
-| FR-SCEN-001 | P0-QUANT-005 projected bound and horizons. P0-BACKTEST-001 minimum target distance | P02-T04 | TC-022a–c | Defined. Independent re-review pending |
-| NFR-QUANT-001 | P0-DOC-001 decimal conversion. Determinism of the bundle | P02-T04 | TC-023a | Defined. Independent re-review pending |
-| NFR-PIT-001 | P0-TEST-001 pipeline prefix equivalence with injected look-ahead | P02-T01 to P02-T04 | TC-023b–e and the prefix clauses of TC-015a–b | Defined. Independent re-review pending |
+| FR-IND-001 | P0-QUANT-006 crossing rule. Gap rule | P02-T01 | TC-012a–b | Defined. Pre-P02 design verified in R3 |
+| FR-IND-002 | P0-QUANT-004 RSI and MACD fixtures with wrong variants | P02-T01 | TC-013a–c | Defined. Pre-P02 design verified in R3 |
+| FR-IND-003 | P0-QUANT-004 ATR, DI and ADX fixture with wrong variants | P02-T01 | TC-014a–b | Defined. Pre-P02 design verified in R3 |
+| FR-SWING-001 | P0-QUANT-003 ZigZag search. P0-QUANT-008 fixed pivots. Gap rule | P02-T02 | TC-015a–d | Defined. Pre-P02 design verified in R3 |
+| FR-FIB-001 | P0-QUANT-004 exact decimals | P02-T03 | TC-018a | Defined. Pre-P02 design verified in R3 |
+| FR-FIB-002 | P0-QUANT-002 anchor lifecycle. Gap rule | P02-T03 | TC-019a–c | Defined. Recomputed in the [independent C7 review](reviews/V1_PRE_P02_C7_M2_REVIEW.md). TC-019a mirror corrected and TC-019c daily bounds approved by the owner on 2026-12-08 |
+| FR-ZONE-001 | P0-DOC-001 reaction seed and reaction count | P02-T04 | TC-020a–b | Defined. Pre-P02 design verified in R3 |
+| FR-TREND-001 | P0-QUANT-001 trend without a setup. P0-QUANT-007 STRONG cap and ADX qualifier | P02-T04 | TC-021a–c | Defined. Pre-P02 design verified in R3 |
+| FR-SCEN-001 | P0-QUANT-005 projected bound and horizons. P0-BACKTEST-001 minimum target distance | P02-T04 | TC-022a–c | Defined. Pre-P02 design verified in R3 |
+| NFR-QUANT-001 | P0-DOC-001 decimal conversion. Determinism of the bundle | P02-T04 | TC-023a | Defined. Pre-P02 design verified in R3 |
+| NFR-PIT-001 | P0-TEST-001 pipeline prefix equivalence with injected look-ahead | P02-T01 to P02-T04 | TC-023b–e and the prefix clauses of TC-015a–b | Defined. Pre-P02 design verified in R3 |
 
-NFR-PIT-001 therefore has Phase 2 cases beside TC-008e and TC-009c–d in Phase 1 and TC-027 at P03-T03. Its primary row retains the end-to-end check. FR-IND-004 and FR-STRUCT-001 gained no child in this slice.
+NFR-PIT-001 therefore has Phase 2 cases beside TC-008e and TC-009c–d in Phase 1 and TC-027 at P03-T03. Its primary row retains the end-to-end check. By the owner's decision of 2026-12-08 the design of TC-023b–e is accepted before Phase 2 and its executable evidence is due at each delivered task and at Phase 2 exit.
+
+### Remaining Phase 2 coverage · 2026-12-08
+
+Children added on the owner's instruction for the enumerated items outside the C7 slice. Pre-P02 design verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md). Execution is due at task delivery.
+
+| Requirement | Coverage | Task | Tests |
+|---|---|---|---|
+| FR-IND-001 | SMA and EMA seeds, diagnostics, golden and death cross | P02-T01 | TC-012c–d |
+| FR-IND-002 | RSI zero cases, MACD seed and defaults, stochastic, ROC, short series | P02-T01 | TC-013d–g |
+| FR-IND-003 | ATR%, DI and ADX zero cases, Bollinger, rolling volatility, optional volume | P02-T01 | TC-014c–f |
+| FR-SWING-001 | Raw fixed pivots, ZigZag candidate vectors and edge inputs | P02-T02 | TC-015e–g |
+| FR-IND-004 | Bullish and bearish divergence, negative cases | P02-T02 | TC-016a–c |
+| FR-STRUCT-001 | Labels, break confirmation, failed breakout, CHoCH, range breakout, buffer, gap | P02-T02 | TC-017a–f |
+| FR-FIB-001 | Hand tables, invalid and optional geometry | P02-T03 | TC-018b–c |
+| FR-FIB-002 | Replacement by a larger leg, manual anchors | P02-T03 | TC-019d–e |
+| FR-ZONE-001 | Clustering, families, prior periods, empty input | P02-T04 | TC-020c–d |
+| FR-TREND-001 | Independent timeframes, short history, boundaries | P02-T04 | TC-021d |
+| FR-SCEN-001 | Card content and unavailable cases | P02-T04 | TC-022d |
+| NFR-QUANT-001 | Output metadata and dependency handling | P02-T04 | TC-023f |
 
 ## Future gates only
 

@@ -110,6 +110,16 @@ On 2026-12-07 the project owner replied **“ตามที่แนะนำ�
 
 **Review status.** M2 is proposed for independent C7 review. The eleven technical defaults in §16 and the O8 setup-slot measurements remain with the reviewer. The 28 child TC/AC cases are registered for verification. Phase 1 exit and authorization to implement Phase 2 remain separate owner decisions. [Review tasks and proposed thresholds](PHASE_2_METHOD_DECISIONS.md#16-who-decides-what-to-recompute-what-was-not-verified)
 
+**Owner decisions after the independent C7 review · 2026-12-08.** The owner wrote “อนุมัติเกณฑ์ O8 รายวันตามที่แนะนำ ส่วน test ข้อมูลอนาคตให้รันตอนส่งแต่ละส่วนและรันครบก่อนปิด Phase 2 แก้ AC-019a กับถ้อยคำ ZigZag B2 เติมเกณฑ์ที่ยังขาด” after reading the [independent C7 review](reviews/V1_PRE_P02_C7_M2_REVIEW.md). Recorded by the author of the M2 proposal. Only the owner can confirm it.
+
+| Item | Owner decision |
+|---|---|
+| O8 daily bounds | Approved as recommended by the reviewer: on the daily medium window an empty slot on at most 10% of bars, median age at most 60 bars and 90th-percentile age at most 180 bars. Weekly and monthly stay reported without a pass mark |
+| P0-TEST-001 evidence timing | The reviewed prefix-equivalence and mutation design is accepted before Phase 2. The executable test runs at the delivery of each Phase 2 task and in full before Phase 2 closes |
+| Corrections | AC-019a mirror input corrected to keep every close positive. ZigZag B2 wording states that with spacing 2 the swing is the most extreme spacing-eligible bar. Remaining TC-012 to TC-023 coverage added to the acceptance register |
+
+On 2026-12-08 the owner authorized closing pre-P02 C7 and committing after a passing independent review. The [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) verified the corrected criteria and all eleven technical defaults. Phase 1 exit and authorization of a Phase 2 scope remain separate owner decisions.
+
 ## Owner decisions at Phase 1 start · 2026-12-05 to 2026-12-06
 
 On 2026-12-05 the project owner authorized P01-T01 to P01-T04 and their 24 children within C6, C7 and the recorded limits. The [gate ledger](PROGRESS.md) contains the verbatim authorization, subsequent owner replies and Git record. Phase 2 requires separate owner authorization after independent review of Phase 1.

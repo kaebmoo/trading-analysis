@@ -25,6 +25,9 @@ Reviewer note, R6: the record above, the rights logging amendment and the N11 an
 | 2026-12-07 | V1 · Independent re-review of Phase 1 exit remediation at `a1e6143`, same code on `c681331` | [R2 evidence, findings and gate checklist](reviews/V1_GATE_1_RE_REVIEW_R2.md) | APPROVED_WITH_CONDITIONS (recommendation). Phase 2 NOT_READY | 0 / 0 / 2 / 0 / 0 open | Phase 1 owner decision pending. Product G1 remains outstanding. |
 | 2026-12-07 | V1 · Follow-up on the R2-001 recovery procedure, working-tree documents on `c681331` | [R3 evidence and criteria for closure](reviews/V1_GATE_1_RE_REVIEW_R3.md) | APPROVED_WITH_CONDITIONS (recommendation). Phase 2 NOT_READY | 0 / 0 / 2 / 0 / 0 open | R2-001 remains open. V1-G1-004 awaits owner disposition. |
 | 2026-12-07 | V1 · Independent closure of the Phase 1 recovery finding, working-tree handoff on `c681331` | [R4 closure evidence](reviews/V1_GATE_1_RE_REVIEW_R4.md) | APPROVED_WITH_CONDITIONS (recommendation). Phase 2 NOT_READY | 0 / 0 / 0 / 0 / 0 open in the exit-audit remediation set | R2-001 verified. Owner resolved V1-G1-004 for synthetic Phase 1 imports. Phase 1 exit awaits the owner's decision. |
+| 2026-12-08 | Independent pre-P02 C7 review of M2 and O8 at `70be814` | [Calculations, O8 measurements and open criteria](reviews/V1_PRE_P02_C7_M2_REVIEW.md) | C7 OPEN. Phase 2 NOT_READY | One new MEDIUM fixture correction | O8 setup-slot bounds await owner disposition. |
+| 2026-12-08 | C7 follow-up on the revised 59 acceptance pairs | [Independent M2 re-review](reviews/V1_PRE_P02_C7_M2_REVIEW_R2.md) | C7 OPEN | 1 MEDIUM, 1 LOW acceptance discrepancy | Daily O8 bounds and CI evidence timing recorded. Phase approvals pending. |
+| 2026-12-08 | Pre-P02 closure of C7 | [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) | APPROVED for pre-P02 design | Both R2 findings VERIFIED | Owner authorized closure on a passing review. Phase 1 exit and Phase 2 authorization remain pending. |
 
 ## Latest review · V1 Phase 1 independent review P1-R1 · 2026-12-06
 
@@ -160,7 +163,7 @@ The verdict does not authorize Phase 1.
 | C4 | Finality rule for date-only files before the importer. **Met, verified in R5** | P0-DATA-002 |
 | C5 | Phase 1 glossary terms and observable Phase 1 acceptance criteria before implementation. **Met, verified in R5** | P0-DOC-001, P0-REQ-001, P0-TEST-002 |
 | C6 | D02 rights hold approved. Use synthetic fixtures only until actual source rights and a session exception list are approved | P0-DATA-001, P0-DATA-004 |
-| C7 | No Phase 2 start before P0-QUANT-001 to 005 and P0-TEST-001 are resolved and re-reviewed. Same rule for Phase 3 (P0-TEMPORAL-001) and Phase 4 (P0-BACKTEST-001, 002) | as listed |
+| C7 | No Phase 2 start before P0-QUANT-001 to 005 and P0-TEST-001 are resolved and re-reviewed. **Pre-P02 condition met in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md).** Same rule for Phase 3 (P0-TEMPORAL-001) and Phase 4 (P0-BACKTEST-001, 002) | as listed |
 
 ## Finding register
 
@@ -173,26 +176,26 @@ Status values: OPEN, RESOLVED, VERIFIED, ACCEPTED_RISK, DEFERRED. Only the owner
 | P0-REQ-002 | MEDIUM | "The brief" is cited as a scope source but absent | G0 | VERIFIED (R3) |
 | P0-DATA-003 | MEDIUM | Dictionary lacks column-level definitions and a Phase 1 table list | P01-T01 | OPEN |
 | P0-DATA-002 | MEDIUM | Finality rule for date-only rows unspecified | P01-T02 | VERIFIED (R5) |
-| P0-DOC-001 | MEDIUM | No glossary, ambiguous normative rules | P01 (Phase 1 terms), P02 (rest) | OPEN |
-| P0-REQ-001 | MEDIUM | Bundle-level traceability and coarse tasks | Start of each phase | OPEN |
+| P0-DOC-001 | MEDIUM | No glossary, ambiguous normative rules | P01 (Phase 1 terms), P02 (rest) | Phase 1 terms and pre-P02 method portion VERIFIED |
+| P0-REQ-001 | MEDIUM | Bundle-level traceability and coarse tasks | Start of each phase | Pre-P02 coverage VERIFIED in R3. OPEN for later phases |
 | P0-DATA-001 | MEDIUM | Session exception list and holiday prints unresolved | Actual-file ingestion | OPEN |
-| P0-QUANT-001 | MEDIUM | Trend class depends on an active setup, monthly windows almost never yield one | P02-T03 | OPEN |
-| P0-QUANT-002 | MEDIUM | Anchor replacement rule ambiguous, stale or empty slot | P02-T03 | OPEN |
-| P0-QUANT-003 | MEDIUM | ZigZag search start drops known extremes and can omit a leg | P02-T02 | OPEN |
-| P0-QUANT-004 | MEDIUM | Indicator fixtures stop at the seed | P02-T01 | OPEN |
-| P0-QUANT-005 | MEDIUM | Scenario cards unavailable at price extremes, one horizon for all timeframes | P02-T04 | OPEN |
-| P0-TEST-001 | MEDIUM | No pipeline-level prefix-equivalence test at the Phase 2 gate | Phase 2 gate | OPEN |
+| P0-QUANT-001 | MEDIUM | Trend class depends on an active setup, monthly windows almost never yield one | P02-T03 | VERIFIED (R3, pre-P02 design) |
+| P0-QUANT-002 | MEDIUM | Anchor replacement rule ambiguous, stale or empty slot | P02-T03 | VERIFIED (R3, pre-P02 design) |
+| P0-QUANT-003 | MEDIUM | ZigZag search start drops known extremes and can omit a leg | P02-T02 | VERIFIED (R3, pre-P02 design) |
+| P0-QUANT-004 | MEDIUM | Indicator fixtures stop at the seed | P02-T01 | VERIFIED (R3, pre-P02 design) |
+| P0-QUANT-005 | MEDIUM | Scenario cards unavailable at price extremes, one horizon for all timeframes | P02-T04 | VERIFIED (R3, pre-P02 design) |
+| P0-TEST-001 | MEDIUM | No pipeline-level prefix-equivalence test at the Phase 2 gate | Phase 2 gate | Pre-P02 design VERIFIED in R3. OPEN for CI evidence per task and at Phase 2 exit |
 | P0-TEMPORAL-001 | MEDIUM | Live batch cannot arm pre-registered targets | P03-T02 | OPEN |
-| P0-BACKTEST-001 | MEDIUM | Hit rate not normalized by target distance, no minimum distance | P04-T02 (minimum distance at P02-T04) | OPEN |
+| P0-BACKTEST-001 | MEDIUM | Hit rate not normalized by target distance, no minimum distance | P04-T02 (minimum distance at P02-T04) | Pre-P02 distance rule VERIFIED in R3. OPEN for later evidence |
 | P0-BACKTEST-002 | MEDIUM | No class-prior baseline for five-class trend accuracy | P04-T02 | OPEN |
-| P0-QUANT-006 | LOW | Crossing rule can emit duplicate or ghost events at zero | P02-T01 | OPEN |
-| P0-QUANT-007 | LOW | STRONG class reachable without structure, ADX unused | P02-T04 | OPEN |
-| P0-QUANT-008 | LOW | Fixed-pivot alternation can anchor on a non-extreme | P02-T02 | OPEN |
+| P0-QUANT-006 | LOW | Crossing rule can emit duplicate or ghost events at zero | P02-T01 | VERIFIED (R3, pre-P02 design) |
+| P0-QUANT-007 | LOW | STRONG class reachable without structure, ADX unused | P02-T04 | VERIFIED (R3, pre-P02 design) |
+| P0-QUANT-008 | LOW | Fixed-pivot alternation can anchor on a non-extreme | P02-T02 | VERIFIED (R3, pre-P02 design) |
 | P0-ARCH-002 | LOW | Read cap of 500 rows conflicts with chart needs | P05-T01 | OPEN |
 | P0-BACKTEST-003 | LOW | Sample-size limits and repeated daily cards | P04-T03 | OPEN |
 | P0-REQ-003 | LOW | Decision log has no owner disposition | G0 | VERIFIED (R3) |
 | P0-AI-001 | LOW | Claim-template approach underspecified | P07-T01 | OPEN |
-| P0-TEST-002 | LOW | Some acceptance results not measurable | Start of each phase | OPEN |
+| P0-TEST-002 | LOW | Some acceptance results not measurable | Start of each phase | Pre-P02 criteria VERIFIED in R3. OPEN for later phases |
 | P0-REQ-004 | LOW | Minor inconsistencies | P01-T01 | RESOLVED |
 | P0-REQ-005 | LOW | Full first-review report is local-only, finding details and fixtures unversioned (R2) | Before another checkout or agent relies on it | VERIFIED (R3) |
 | P0-SEC-002 | LOW | Ignore rules cover three named paths only (R2) | P01-T01 | RESOLVED |
@@ -266,17 +269,19 @@ Reviewer note, R2: the classification above is correct and the hash matches. The
 
 ### Before Phase 2
 
-- [ ] P0-QUANT-004 — Adopt the Appendix A fixtures or independently derived equivalents. Add mutation tests with a rolling-mean RSI and an EMA-alpha Wilder variant.
-- [ ] P0-QUANT-003 — Start the opposite search at the bar after the extreme, apply spacing to candidate acceptance, define or remove the eligibility clause. Add Appendix B vectors to TC-015.
-- [ ] P0-QUANT-002 — Rewrite the replacement rule as explicit predicates. Add a terminal state for an exhausted setup.
-- [ ] P0-QUANT-001 — Define component F without an active setup, or resize windows. Separate "no setup" from insufficient history. Add the availability property test.
-- [ ] P0-QUANT-005 — Define behaviour at a record close. Set default horizon per origin timeframe.
-- [ ] P0-TEST-001 — Add the Phase 2 prefix-equivalence property test with an injected look-ahead mutation.
-- [ ] P0-QUANT-006, 007, 008 — Sign-carrying crossing rule, explicit STRONG-class rule and ADX role, fixed-pivot alternation statement.
-- [ ] P0-DOC-001 — Numbered steps and one worked example for each remaining ambiguous rule.
+Design requirements verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md). Executable evidence follows the D07 schedule.
+
+- [x] P0-QUANT-004 — Adopt the Appendix A fixtures or independently derived equivalents. Add mutation tests with a rolling-mean RSI and an EMA-alpha Wilder variant.
+- [x] P0-QUANT-003 — Start the opposite search at the bar after the extreme, apply spacing to candidate acceptance, define or remove the eligibility clause. Add Appendix B vectors to TC-015.
+- [x] P0-QUANT-002 — Rewrite the replacement rule as explicit predicates. Add a terminal state for an exhausted setup.
+- [x] P0-QUANT-001 — Define component F without an active setup, or resize windows. Separate "no setup" from insufficient history. Add the availability property test.
+- [x] P0-QUANT-005 — Define behaviour at a record close. Set default horizon per origin timeframe.
+- [x] P0-TEST-001 — Add the Phase 2 prefix-equivalence property test with an injected look-ahead mutation.
+- [x] P0-QUANT-006, 007, 008 — Sign-carrying crossing rule, explicit STRONG-class rule and ADX role, fixed-pivot alternation statement.
+- [x] P0-DOC-001 — Numbered steps and one worked example for each remaining ambiguous rule.
   - Reviewer note, R3: brief section 8 asks for known limitations and an output schema per method. State both when the method documents are revised.
-- [ ] P0-BACKTEST-001 (part) — Minimum target distance and recorded distance at arming.
-- [ ] Independent re-review of the revised method documents.
+- [x] P0-BACKTEST-001 (part) — Minimum target distance and recorded distance at arming.
+- [x] Independent re-review of the revised method documents.
 
 ### Before Phase 4
 

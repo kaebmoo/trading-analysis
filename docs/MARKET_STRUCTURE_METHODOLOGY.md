@@ -1,6 +1,6 @@
 # Structure, zones and conditional scenarios
 
-V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pending independent re-review · [Documentation index](INDEX.md)
+V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pre-P02 design verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) · [Documentation index](INDEX.md)
 
 Proposed heuristics over M2 completed bars and [confirmed legs](SWING_DETECTION_METHODOLOGY.md). Changes from M1 and the owner's selections are recorded in the [method decision package](PHASE_2_METHOD_DECISIONS.md). The outcome ledger below is shared by continuous analysis and [backtests](BACKTESTING_METHODOLOGY.md).
 
@@ -22,7 +22,7 @@ At cutoff collect accepted swing prices in horizon, eligible active retracements
 2. Price above upper → SUPPORT, below lower → RESISTANCE, otherwise IN_ZONE. Signed distance = center−C, also report percent of C. Deduplicate by source reference. Strength = number of distinct families after collapsing evidence with identical origin (e.g. ratio 0 and the B swing count once as a turn). Confluence requires ≥2 families. The count does not assert statistical independence.
 3. Count prior visits within the lookback by the reaction-count steps below. This descriptive retrospective count never changes historic events. Emit bounds, center, role, member IDs, methods, timeframes, distances, count and strength. Rebuild per snapshot. Alert only on crossing a previously frozen outer boundary by close. Optional cross-timeframe overlay uses the base ATR and eligible completed periods, never feeds back into individual scores.
 
-At ATR=4, prices 100 (MA),101 (MA),102 (Fib interior),103 (turn) give [100,102] and [103,103]. At C=104 first zone is support, distance −3 and strength 2. Touching 102 is IN_ZONE. Change τ and rerun sensitivity. Without ATR or evidence return empty zones with reason.
+At ATR=4, prices 100 (MA),101 (MA),102 (Fib interior),103 (turn) give [100,102] and [103,103]. At C=104 first zone is support, distance −3 and strength 2. For the first zone, a bar with L = 102, H = 105 and C = 104 overlaps the zone and remains SUPPORT at the close. With the same range and C = 102 the role is IN_ZONE. Change τ and rerun sensitivity. Without ATR or evidence return empty zones with reason.
 
 Reaction seed:
 

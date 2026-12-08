@@ -1,6 +1,6 @@
 # Calculation contract and trend classification
 
-V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pending independent re-review · [Documentation index](INDEX.md)
+V1 proposal · contract M2 · owner selections of 2026-12-07 applied · pre-P02 design verified in the [independent R3 review](reviews/V1_PRE_P02_C7_M2_REVIEW_R3.md) · [Documentation index](INDEX.md)
 
 Shared numerical rules for indicators and independent 1D, 1W and 1M summaries. [Structure and scenarios](MARKET_STRUCTURE_METHODOLOGY.md) use these outputs. [Backtesting](BACKTESTING_METHODOLOGY.md) defines labels and denominators.
 
